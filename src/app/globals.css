@@ -202,35 +202,73 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
 .nav {
   position: fixed; top: 0; left: 0; right: 0; z-index: 50;
   border-bottom: 1px solid transparent;
-  transition: background var(--med) var(--ease), border-color var(--med), backdrop-filter var(--med);
+  transition: transform 500ms var(--ease), background var(--med) var(--ease), border-color var(--med), backdrop-filter var(--med);
 }
-.nav.is-scrolled, .nav.is-open {
-  background: rgba(7, 15, 32, 0.94);
-  backdrop-filter: saturate(160%) blur(16px);
-  -webkit-backdrop-filter: saturate(160%) blur(16px);
-  border-bottom-color: var(--line);
+.nav.is-hidden { transform: translateY(calc(-100% - 16px)); }
+/* The open mobile menu covers the page completely, so nothing shows through it */
+.nav.is-open { background: var(--bg); border-bottom-color: var(--line); }
+.nav-inner {
+  display: flex; align-items: center; gap: 24px; height: var(--nav-h);
+  border: 1px solid transparent; border-radius: 0;
+  transition: height 500ms var(--ease), margin 500ms var(--ease), padding 500ms var(--ease), max-width 500ms var(--ease),
+    background var(--med) var(--ease), border-color var(--med), border-radius 500ms var(--ease), box-shadow var(--med);
 }
-.nav-inner { display: flex; align-items: center; gap: 24px; height: var(--nav-h); }
+/* Scrolled (tablet and up): the bar condenses into a floating capsule */
+@media (min-width: 861px) {
+  .nav.is-scrolled .nav-inner {
+    height: 62px; margin-top: 12px; max-width: min(1120px, calc(100% - 32px)); padding: 0 8px 0 22px;
+    background: rgba(9, 18, 38, 0.97);
+    backdrop-filter: saturate(160%) blur(18px); -webkit-backdrop-filter: saturate(160%) blur(18px);
+    border-color: rgba(212, 178, 106, 0.2); border-radius: 999px;
+    box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+}
+/* Phones: a solid bar once scrolled */
+@media (max-width: 860px) {
+  .nav.is-scrolled {
+    background: rgba(7, 15, 32, 0.94);
+    backdrop-filter: saturate(160%) blur(16px); -webkit-backdrop-filter: saturate(160%) blur(16px);
+    border-bottom-color: var(--line);
+  }
+}
 .nav-logo { display: inline-flex; min-height: 44px; align-items: center; border-radius: 8px; }
 .logo { display: inline-flex; align-items: center; gap: 12px; }
 .logo-word { font-weight: 600; letter-spacing: 0.32em; font-size: 15px; }
-.nav-desktop { margin-left: auto; }
-.nav-links { display: flex; align-items: center; gap: 4px; }
+.nav-desktop { position: relative; margin-left: auto; }
+.nav-links { display: flex; align-items: center; gap: 2px; }
+/* Pill that slides to the hovered or active link */
+.nav-pill {
+  position: absolute; left: 0; top: 50%; height: 38px; margin-top: -19px; border-radius: 999px; pointer-events: none;
+  background: rgba(212, 178, 106, 0.13); border: 1px solid rgba(212, 178, 106, 0.22);
+  transition: transform 450ms var(--ease), width 450ms var(--ease), opacity 250ms;
+}
 .nav-link {
-  position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px;
+  position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px;
   font-size: 14.5px; font-weight: 600; color: var(--muted); transition: color var(--fast);
 }
-.nav-link::after {
-  content: ""; position: absolute; left: 14px; right: 14px; bottom: 10px; height: 1.5px; background: var(--gold);
-  transform: scaleX(0); transform-origin: left; transition: transform var(--med) var(--ease);
+.nav-link:hover, .nav-link:focus-visible { color: var(--text); }
+.nav-link.is-active { color: var(--gold-light); }
+/* Dot before the active section's link */
+.nav-link::before {
+  content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--gold); flex: none;
+  margin-left: -6px; transform: scale(0); transition: transform 350ms var(--ease);
 }
-.nav-link:hover { color: var(--text); }
-.nav-link:hover::after { transform: scaleX(1); }
+.nav-link.is-active::before { transform: scale(1); }
+.nav-cta { transition: transform var(--fast) var(--ease), background var(--med) var(--ease), box-shadow var(--med); }
 .nav-toggle {
   display: none; margin-left: auto;
   width: 46px; height: 46px; align-items: center; justify-content: center;
   border-radius: 12px; border: 1px solid var(--line-strong); background: rgba(7, 15, 32, 0.6);
 }
+.burger { position: relative; width: 20px; height: 12px; }
+.burger i {
+  position: absolute; left: 0; right: 0; height: 1.75px; border-radius: 2px; background: currentColor;
+  transition: transform 400ms var(--ease), top 400ms var(--ease), width 400ms var(--ease);
+}
+.burger i:first-child { top: 0; }
+.burger i:last-child { top: 10px; width: 70%; left: auto; }
+.nav.is-open .burger i:first-child { top: 5px; transform: rotate(45deg); }
+.nav.is-open .burger i:last-child { top: 5px; width: 100%; transform: rotate(-45deg); }
 .nav-mobile { border-top: 1px solid var(--line); padding: 12px var(--gutter) 28px; height: calc(100dvh - var(--nav-h)); overflow-y: auto; }
 .nav-mobile[hidden] { display: none; }
 .nav-mobile ul { margin-bottom: 24px; }
@@ -241,6 +279,8 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
   border-bottom: 1px solid var(--line);
 }
 .nav-mobile-index { font-family: var(--sans); font-size: 12px; color: var(--gold); letter-spacing: 0.16em; font-weight: 700; }
+.nav-mobile-arrow { margin-left: auto; align-self: center; color: var(--gold); opacity: 0.6; }
+.nav-mobile a[aria-current] { color: var(--gold-light); }
 @keyframes menu-in { from { opacity: 0; transform: translateY(10px); } }
 
 /* ==========================================================================

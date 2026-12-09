@@ -1,29 +1,90 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Logo } from "./Logo";
-import { ArrowRight, Close, Menu } from "./Icons";
+import { ArrowRight } from "./Icons";
 
 const links = [
-  { href: "/#services", label: "Services" },
-  { href: "/#work", label: "Work" },
-  { href: "/#team", label: "Team" },
-  { href: "/#process", label: "Process" },
+  { id: "services", href: "/#services", label: "Services" },
+  { id: "work", href: "/#work", label: "Work" },
+  { id: "team", href: "/#team", label: "Team" },
+  { id: "process", href: "/#process", label: "Process" },
 ];
 
+/**
+ * Site navigation.
+ * - Over the top of the page it is transparent; once scrolled it becomes a floating capsule.
+ * - It slides away while scrolling down and returns on scroll up (or when focused).
+ * - On the homepage the link for the section in view is highlighted, and a pill slides
+ *   to whichever link is hovered or active.
+ */
 export function Nav() {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const [active, setActive] = useState<string | null>(null);
+  const [hover, setHover] = useState<string | null>(null);
+  const [pill, setPill] = useState<{ x: number; w: number } | null>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  // After a nav link is clicked the page scrolls down on its own; keep the bar visible meanwhile.
+  const holdUntil = useRef(0);
 
+  // Scroll state: capsule, hide on scroll down, active section.
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    let last = window.scrollY;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const y = window.scrollY;
+      setScrolled(y > 12);
+      if (y < 120 || Date.now() < holdUntil.current) setHidden(false);
+      else if (y > last + 8) setHidden(true);
+      else if (y < last - 8) setHidden(false);
+      last = y;
 
+      if (pathname !== "/") {
+        setActive(null);
+        return;
+      }
+      const line = window.innerHeight * 0.4;
+      let current: string | null = null;
+      for (const l of links) {
+        const r = document.getElementById(l.id)?.getBoundingClientRect();
+        if (r && r.top <= line && r.bottom > line) current = l.id;
+      }
+      setActive(current);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [pathname]);
+
+  // Move the pill under the hovered link, else the active one.
+  const target = hover ?? active;
+  const measure = useCallback(() => {
+    const list = listRef.current;
+    const el = target ? list?.querySelector<HTMLElement>(`[data-id="${target}"]`) : null;
+    setPill(el ? { x: el.offsetLeft, w: el.offsetWidth } : null);
+  }, [target]);
+  useLayoutEffect(measure, [measure, scrolled]);
+  useEffect(() => {
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [measure]);
+
+  // Mobile menu: Escape closes and returns focus; widening to desktop closes it.
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -45,23 +106,50 @@ export function Nav() {
   }, [open]);
 
   const close = () => setOpen(false);
+  const hold = () => {
+    holdUntil.current = Date.now() + 1500;
+    setHidden(false);
+  };
+  const cls = ["nav", scrolled && "is-scrolled", open && "is-open", hidden && !open && "is-hidden"]
+    .filter(Boolean)
+    .join(" ");
 
   return (
-    <header className={`nav${scrolled ? " is-scrolled" : ""}${open ? " is-open" : ""}`}>
+    // Keyboard users tabbing into a hidden bar bring it back.
+    <header className={cls} onFocusCapture={() => setHidden(false)}>
       <div className="container nav-inner">
         <Link href="/" aria-label="Veltrix AI Solutions, home" className="nav-logo" onClick={close}>
           <Logo />
         </Link>
 
         <nav aria-label="Main" className="nav-desktop">
-          <ul className="nav-links">
+          {/* Positioned against .nav-desktop, so link offsets line up with it. */}
+          <span
+            className="nav-pill"
+            aria-hidden="true"
+            style={pill ? { opacity: 1, transform: `translateX(${pill.x}px)`, width: pill.w } : { opacity: 0 }}
+          />
+          <ul className="nav-links" ref={listRef} onMouseLeave={() => setHover(null)}>
             {links.map((l) => (
-              <li key={l.href}><Link href={l.href} className="nav-link">{l.label}</Link></li>
+              <li key={l.href}>
+                <Link
+                  href={l.href}
+                  data-id={l.id}
+                  className={`nav-link${active === l.id ? " is-active" : ""}`}
+                  aria-current={active === l.id ? "true" : undefined}
+                  onClick={hold}
+                  onMouseEnter={() => setHover(l.id)}
+                  onFocus={() => setHover(l.id)}
+                  onBlur={() => setHover(null)}
+                >
+                  {l.label}
+                </Link>
+              </li>
             ))}
           </ul>
         </nav>
 
-        <Link href="/#contact" className="btn btn-sm nav-cta">
+        <Link href="/#contact" className="btn btn-sm nav-cta" onClick={hold}>
           Start a project <ArrowRight size={16} />
         </Link>
 
@@ -74,7 +162,7 @@ export function Nav() {
           aria-label={open ? "Close menu" : "Open menu"}
           onClick={() => setOpen((v) => !v)}
         >
-          {open ? <Close size={22} /> : <Menu size={22} />}
+          <span className="burger" aria-hidden="true"><i /><i /></span>
         </button>
       </div>
 
@@ -82,9 +170,10 @@ export function Nav() {
         <ul>
           {links.map((l, i) => (
             <li key={l.href} style={{ ["--i" as string]: i }}>
-              <Link href={l.href} onClick={close}>
+              <Link href={l.href} onClick={close} aria-current={active === l.id ? "true" : undefined}>
                 <span className="nav-mobile-index">{String(i + 1).padStart(2, "0")}</span>
                 {l.label}
+                <ArrowRight size={22} className="nav-mobile-arrow" />
               </Link>
             </li>
           ))}
