@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
-import { Mark } from "@/components/Logo";
 import { ProjectArt } from "@/components/ProjectArt";
 import { CopyEmail } from "@/components/CopyEmail";
 import { OrbitBadge, RingText, StarBadge } from "@/components/Badge";
@@ -27,7 +26,7 @@ export default function Home() {
     <>
       <Nav />
       <main id="main">
-        {/* Scene 1, hero. Pinned: the medallion grows, the type fills with texture, then we fly through it. */}
+        {/* Scene 1, hero. Pinned: the type dims, fills with texture, then we fly through it. */}
         <section className="scene hero" data-scrub aria-labelledby="hero-title">
           <div className="stage hero-stage">
             <div className="hero-bg" aria-hidden="true">
@@ -41,12 +40,6 @@ export default function Home() {
               </h1>
               <div className="hero-title hero-tex" aria-hidden="true">
                 <HeroLines />
-              </div>
-              <div className="hero-medal" aria-hidden="true">
-                <span className="medal-ring" />
-                <span className="medal-disc">
-                  <Mark size={120} outer="#FFFFFF" inner="#D4B26A" />
-                </span>
               </div>
             </div>
 

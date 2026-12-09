@@ -289,19 +289,6 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
   -webkit-background-clip: text; background-clip: text;
 }
 .hero-tex .ht { color: transparent; }
-.hero-medal {
-  position: absolute; left: 50%; top: 49%; z-index: 2;
-  width: min(15vw, 25vh); aspect-ratio: 1;
-  transform: translate(-50%, -50%);
-}
-.medal-ring { position: absolute; inset: -16%; border-radius: 50%; border: 1px dashed rgba(212, 178, 106, 0.55); animation: spin 36s linear infinite; }
-.medal-disc {
-  position: absolute; inset: 0; display: grid; place-items: center; border-radius: 50%;
-  background: radial-gradient(circle at 35% 28%, #1e3463, #0a1428 72%);
-  border: 1px solid var(--gold-line);
-  box-shadow: 0 0 0 10px rgba(212, 178, 106, 0.05), 0 30px 90px -10px rgba(212, 178, 106, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-}
-.medal-disc svg { width: 54%; height: auto; }
 .hero-foot {
   position: relative; z-index: 3;
   display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; flex-wrap: wrap;
@@ -613,7 +600,6 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
   .ht-1 { font-size: 9.4vw; }
   .ht-2 { font-size: 17.4vw; }
   .ht-3 { font-size: 11.6vw; }
-  .hero-medal { width: 26vw; }
   .hero-actions { width: 100%; }
   .hero-actions .btn { flex: 1 1 100%; }
   .st-a { font-size: 14vw; }
@@ -654,8 +640,6 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
     --c: clamp(0, calc((var(--p, 0) - 0.6) / 0.4), 1);
   }
   .js .hero-glow { opacity: calc(0.6 + var(--a) * 0.4); transform: scale(calc(0.85 + var(--a) * 0.5)); }
-  .js .hero-medal { transform: translate(-50%, -50%) scale(calc(1 + var(--a) * 0.9)); opacity: calc(1 - var(--b) * 1.5); }
-  .js .medal-ring { rotate: calc(var(--p, 0) * 240deg); }
   .js .hero-title:not(.hero-tex) { opacity: calc(1 - var(--a) * 0.7 - var(--b) * 0.3); }
   .js .hero-tex { opacity: var(--b); background-position: 0 0, calc(var(--p, 0) * 160%) 50%; }
   .js .hero-center {
