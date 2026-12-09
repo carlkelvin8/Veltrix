@@ -667,6 +667,18 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
   text-align: center; margin-bottom: -0.08em; user-select: none;
   background: linear-gradient(180deg, rgba(212, 178, 106, 0.22), transparent 85%);
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  position: relative;
+}
+/* Hover glow: a bright gold copy of the word, lit around the pointer (--mx/--my from Effects.tsx) */
+.footer-word::after {
+  content: attr(data-text); position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle min(34vw, 560px) at var(--mx, 50%) var(--my, 40%), #fff4d6, var(--gold-light) 18%, var(--gold) 38%, rgba(212, 178, 106, 0.25) 62%, transparent 80%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 18px rgba(212, 178, 106, 0.55)) drop-shadow(0 0 60px rgba(212, 178, 106, 0.35));
+  opacity: 0; transition: opacity 600ms var(--ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .footer-word:hover::after { opacity: 1; }
 }
 
 /* ==========================================================================

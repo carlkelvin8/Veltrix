@@ -44,7 +44,7 @@ export function Footer() {
           </a>
         </div>
       </div>
-      <p className="footer-word" aria-hidden="true">VELTRIX</p>
+      <p className="footer-word" data-pointer data-text="VELTRIX" aria-hidden="true">VELTRIX</p>
     </footer>
   );
 }

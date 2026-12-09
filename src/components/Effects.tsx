@@ -9,7 +9,7 @@ import { useEffect } from "react";
  * - `data-scrub`: writes the scroll progress through a tall section to `--p` (0 to 1),
  *   which the CSS uses to drive pinned, scroll-linked scenes
  * - `data-hscroll`: also writes `--shift`, the horizontal distance its `.hscroll-track` must travel
- * - `.spot`: feeds the pointer position to cards for the hover spotlight
+ * - `.spot` / `[data-pointer]`: feeds the pointer position (--mx, --my) for hover lighting
  * Without JavaScript, or with reduced motion, the CSS falls back to a static, fully readable layout.
  */
 export function Effects() {
@@ -88,7 +88,7 @@ export function Effects() {
   useEffect(() => {
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
-      const card = (e.target as Element | null)?.closest?.<HTMLElement>(".spot");
+      const card = (e.target as Element | null)?.closest?.<HTMLElement>(".spot, [data-pointer]");
       if (!card) return;
       const r = card.getBoundingClientRect();
       card.style.setProperty("--mx", `${e.clientX - r.left}px`);
