@@ -1,89 +1,233 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { ArrowDown, ArrowUpRight } from "./Icons";
 
-const INTERACTIVE = "a, button, [role='button'], label, summary, input, select, textarea";
-
-/**
- * Custom cursor: a dot pinned to the exact pointer position (so clicks stay precise)
- * and a ring that trails it. The ring grows over links and buttons and shows a label
- * over elements with `data-cursor="View"`.
+/*
+ * Custom cursor.
  *
- * Only runs for a mouse or trackpad with motion allowed; everywhere else the native cursor stays.
+ * A dot sits on the real pointer position (so clicks stay precise); a ring follows it and
+ * changes with what is underneath. The nearest matching ancestor of the hovered element wins:
+ *
+ *   [data-cursor-hide]   ring hides; the element is pulled toward the pointer (round CTA)
+ *   STICK                ring morphs around the element; focal buttons are also magnetic
+ *   [data-cursor]        gold disc with a label, plus an icon from data-cursor-icon
+ *   BIG                  large inverting spotlight over giant headlines
+ *   LINK                 filled, inverting disc
+ *   otherwise            small ring that stretches with pointer speed
+ *
+ * Runs only for a mouse or trackpad with motion allowed; touch and reduced-motion users
+ * keep the system cursor.
  */
+
+type Mode = "default" | "link" | "big" | "label" | "stick" | "hidden";
+
+const STICK = ".btn, .nav-link, .to-top, .back, .footer-col a, .footer-email, [data-cursor-stick]";
+const MAGNET = ".btn, [data-cursor-hide]";
+const BIG = ".mega, .hero-title, .st-line, .band, .step-row h3, .next-title, .case h1, .not-found h1";
+const LINK = "a, button, [role='button'], label, summary";
+
+const SIZE: Record<Exclude<Mode, "stick">, number> = { default: 34, link: 58, big: 150, label: 96, hidden: 10 };
+const MAGNET_PULL = 0.3;
+const MAGNET_MAX = 10;
+
+type Hit = { mode: Mode; el: HTMLElement | null; text: string; icon: string };
+
+function resolve(start: Element | null): Hit {
+  for (let el = start as HTMLElement | null; el && el !== document.body; el = el.parentElement) {
+    if (el.hasAttribute("data-cursor-hide")) return { mode: "hidden", el, text: "", icon: "" };
+    if (el.matches(STICK)) return { mode: "stick", el, text: "", icon: "" };
+    if (el.dataset.cursor) return { mode: "label", el, text: el.dataset.cursor, icon: el.dataset.cursorIcon ?? "" };
+    if (el.matches(BIG)) return { mode: "big", el, text: "", icon: "" };
+    if (el.matches(LINK)) return { mode: "link", el, text: "", icon: "" };
+  }
+  return { mode: "default", el: null, text: "", icon: "" };
+}
+
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const clamp = (v: number, max: number) => Math.max(-max, Math.min(max, v));
+
 export function Cursor() {
-  const dotRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
-  const labelRef = useRef<HTMLSpanElement>(null);
+  const dotRef = useRef<HTMLDivElement>(null);
+  const textRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const media = window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
-    const dot = dotRef.current;
     const ring = ringRef.current;
-    const label = labelRef.current;
-    if (!dot || !ring || !label) return;
+    const dot = dotRef.current;
+    const text = textRef.current;
+    if (!ring || !dot || !text) return;
+    const root = document.documentElement;
 
     let enabled = false;
     let frame = 0;
-    let x = -100, y = -100;   // pointer
-    let rx = -100, ry = -100; // ring (eased)
+    let x = -200, y = -200;            // pointer
+    let cx = -200, cy = -200;          // ring centre (eased)
+    let w = SIZE.default, h = SIZE.default, r = SIZE.default / 2;
+    let stretch = 0, angle = 0;
+    let hit: Hit = resolve(null);
+    let needsResolve = false;
+    let mode: Mode | "" = "";
+    let radiusEl: HTMLElement | null = null;
+    let radius = 10;
+    let lastRing = "";
+    let lastDot = "";
 
-    const render = () => {
-      rx += (x - rx) * 0.2;
-      ry += (y - ry) * 0.2;
-      dot.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-      ring.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
-      frame = Math.abs(x - rx) + Math.abs(y - ry) > 0.1 ? requestAnimationFrame(render) : 0;
-    };
-    const kick = () => {
-      if (!frame) frame = requestAnimationFrame(render);
+    // Magnetic elements: current offset per element, eased back to 0 after the pointer leaves.
+    const magnets = new Map<HTMLElement, { mx: number; my: number }>();
+
+    const applyMode = () => {
+      if (hit.mode === mode && text.textContent === hit.text) return;
+      mode = hit.mode;
+      ring.className = `cursor-ring mode-${mode}`;
+      ring.dataset.icon = hit.icon;
+      text.textContent = hit.text;
+      dot.classList.toggle("is-hidden", mode === "label" || mode === "big" || mode === "stick");
     };
 
-    const setState = (target: Element | null) => {
-      const labelled = target?.closest<HTMLElement>("[data-cursor]");
-      const interactive = target?.closest(INTERACTIVE);
-      const text = labelled?.dataset.cursor ?? "";
-      ring.classList.toggle("is-label", Boolean(text));
-      ring.classList.toggle("is-hover", !text && Boolean(interactive));
-      dot.classList.toggle("is-hidden", Boolean(text));
-      if (label.textContent !== text) label.textContent = text;
+    const tick = () => {
+      frame = requestAnimationFrame(tick);
+      if (needsResolve) {
+        needsResolve = false;
+        hit = resolve(document.elementFromPoint(x, y));
+      }
+      applyMode();
+
+      // Targets
+      let tx = x, ty = y, tw: number, th: number, tr: number;
+      const magnetEl = hit.el && hit.el.matches(MAGNET) ? hit.el : null;
+
+      if (hit.mode === "stick" && hit.el) {
+        const m = magnets.get(hit.el);
+        const b = hit.el.getBoundingClientRect();
+        const ex = b.left + b.width / 2 - (m?.mx ?? 0);
+        const ey = b.top + b.height / 2 - (m?.my ?? 0);
+        tx = ex + (x - ex) * 0.12 + (m?.mx ?? 0);
+        ty = ey + (y - ey) * 0.12 + (m?.my ?? 0);
+        tw = b.width + 16;
+        th = b.height + 12;
+        if (radiusEl !== hit.el) {
+          radiusEl = hit.el;
+          radius = parseFloat(getComputedStyle(hit.el).borderTopLeftRadius) || 10;
+        }
+        tr = Math.min(radius + 6, th / 2);
+      } else {
+        tw = th = SIZE[hit.mode as Exclude<Mode, "stick">];
+        tr = tw / 2;
+      }
+
+      // Magnet pull on focal elements
+      if (magnetEl && !magnets.has(magnetEl)) magnets.set(magnetEl, { mx: 0, my: 0 });
+      magnets.forEach((m, el) => {
+        let gx = 0, gy = 0;
+        if (el === magnetEl) {
+          const b = el.getBoundingClientRect();
+          const strength = el.hasAttribute("data-cursor-hide") ? MAGNET_PULL * 1.4 : MAGNET_PULL;
+          gx = clamp((x - (b.left + b.width / 2 - m.mx)) * strength, MAGNET_MAX * (strength / MAGNET_PULL));
+          gy = clamp((y - (b.top + b.height / 2 - m.my)) * strength, MAGNET_MAX * (strength / MAGNET_PULL));
+        }
+        m.mx = lerp(m.mx, gx, 0.18);
+        m.my = lerp(m.my, gy, 0.18);
+        if (el !== magnetEl && Math.abs(m.mx) < 0.05 && Math.abs(m.my) < 0.05) {
+          el.style.translate = "";
+          magnets.delete(el);
+        } else {
+          el.style.translate = `${m.mx.toFixed(2)}px ${m.my.toFixed(2)}px`;
+        }
+      });
+
+      // Ease the ring
+      const px = cx, py = cy;
+      const follow = hit.mode === "stick" ? 0.28 : 0.2;
+      cx = lerp(cx, tx, follow);
+      cy = lerp(cy, ty, follow);
+      w = lerp(w, tw, 0.22);
+      h = lerp(h, th, 0.22);
+      r = lerp(r, tr, 0.22);
+
+      // Squash and stretch with speed (plain ring only)
+      const vx = cx - px, vy = cy - py;
+      const speed = Math.hypot(vx, vy);
+      const targetStretch = hit.mode === "default" ? Math.min(speed / 40, 0.5) : 0;
+      stretch = lerp(stretch, targetStretch, 0.2);
+      if (speed > 0.3) angle = Math.atan2(vy, vx);
+
+      // Write only when something changed, so an idle cursor costs nothing.
+      const ringKey = `${w.toFixed(1)}|${h.toFixed(1)}|${r.toFixed(1)}|${cx.toFixed(1)}|${cy.toFixed(1)}|${stretch.toFixed(3)}|${angle.toFixed(2)}`;
+      if (ringKey !== lastRing) {
+        lastRing = ringKey;
+        ring.style.width = `${w.toFixed(2)}px`;
+        ring.style.height = `${h.toFixed(2)}px`;
+        ring.style.borderRadius = `${r.toFixed(2)}px`;
+        ring.style.transform =
+          `translate3d(${(cx - w / 2).toFixed(2)}px, ${(cy - h / 2).toFixed(2)}px, 0) ` +
+          `rotate(${angle.toFixed(3)}rad) scale(${(1 + stretch).toFixed(3)}, ${(1 - stretch * 0.45).toFixed(3)}) rotate(${(-angle).toFixed(3)}rad)`;
+      }
+      const dotKey = `translate3d(${x}px, ${y}px, 0)`;
+      if (dotKey !== lastDot) {
+        lastDot = dotKey;
+        dot.style.transform = dotKey;
+      }
+    };
+
+    const ripple = () => {
+      const el = document.createElement("div");
+      el.className = `cursor-ripple${hit.mode === "label" || hit.mode === "big" ? " is-light" : ""}`;
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      el.setAttribute("aria-hidden", "true");
+      el.addEventListener("animationend", () => el.remove());
+      document.body.appendChild(el);
     };
 
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
       x = e.clientX;
       y = e.clientY;
-      if (!document.documentElement.classList.contains("cursor-visible")) {
-        rx = x;
-        ry = y;
-        document.documentElement.classList.add("cursor-visible");
+      if (!root.classList.contains("cursor-visible")) {
+        cx = x;
+        cy = y;
+        root.classList.add("cursor-visible");
       }
-      setState(e.target as Element);
-      kick();
+      hit = resolve(e.target as Element);
     };
-    const onDown = () => ring.classList.add("is-down");
+    const onScroll = () => {
+      needsResolve = true;
+    };
+    const onDown = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      ring.classList.add("is-down");
+      ripple();
+    };
     const onUp = () => ring.classList.remove("is-down");
-    const onLeave = () => document.documentElement.classList.remove("cursor-visible");
+    const onOut = (e: MouseEvent) => {
+      if (!e.relatedTarget) root.classList.remove("cursor-visible");
+    };
 
     const enable = () => {
       if (enabled) return;
       enabled = true;
-      document.documentElement.classList.add("has-cursor");
+      root.classList.add("has-cursor");
       document.addEventListener("pointermove", onMove, { passive: true });
-      document.addEventListener("pointerdown", onDown);
-      document.addEventListener("pointerup", onUp);
-      document.documentElement.addEventListener("pointerleave", onLeave);
+      document.addEventListener("pointerdown", onDown, { passive: true });
+      document.addEventListener("pointerup", onUp, { passive: true });
+      document.addEventListener("mouseout", onOut, { passive: true });
+      window.addEventListener("scroll", onScroll, { passive: true });
+      frame = requestAnimationFrame(tick);
     };
     const disable = () => {
       if (!enabled) return;
       enabled = false;
       cancelAnimationFrame(frame);
-      frame = 0;
-      document.documentElement.classList.remove("has-cursor", "cursor-visible");
+      magnets.forEach((_, el) => (el.style.translate = ""));
+      magnets.clear();
+      root.classList.remove("has-cursor", "cursor-visible");
       document.removeEventListener("pointermove", onMove);
       document.removeEventListener("pointerdown", onDown);
       document.removeEventListener("pointerup", onUp);
-      document.documentElement.removeEventListener("pointerleave", onLeave);
+      document.removeEventListener("mouseout", onOut);
+      window.removeEventListener("scroll", onScroll);
     };
     const sync = () => (media.matches ? enable() : disable());
 
@@ -97,8 +241,12 @@ export function Cursor() {
 
   return (
     <>
-      <div ref={ringRef} className="cursor-ring" aria-hidden="true">
-        <span ref={labelRef} className="cursor-label" />
+      <div ref={ringRef} className="cursor-ring mode-default" aria-hidden="true">
+        <span className="cursor-content">
+          <span ref={textRef} className="cursor-text" />
+          <ArrowUpRight size={14} className="cursor-icon icon-arrow" />
+          <ArrowDown size={14} className="cursor-icon icon-down" />
+        </span>
       </div>
       <div ref={dotRef} className="cursor-dot" aria-hidden="true" />
     </>

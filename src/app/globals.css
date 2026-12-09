@@ -564,39 +564,73 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
 
 /* ==========================================================================
    Custom cursor (Cursor.tsx). Hidden unless a mouse is in use and motion is allowed.
+   Size, position and shape are driven from JS; colour and fill per mode live here.
    ========================================================================== */
-.cursor-dot, .cursor-ring {
+.cursor-ring, .cursor-dot {
   position: fixed; top: 0; left: 0; z-index: 9999; pointer-events: none;
-  opacity: 0; transition: opacity 200ms;
+  opacity: 0; transition: opacity 250ms;
 }
-.has-cursor.cursor-visible .cursor-dot, .has-cursor.cursor-visible .cursor-ring { opacity: 1; }
-/* The dot marks the real hotspot. Difference blending keeps it visible on navy, gold and ivory. */
+.has-cursor.cursor-visible .cursor-ring, .has-cursor.cursor-visible .cursor-dot { opacity: 1; }
+.cursor-ring {
+  width: 34px; height: 34px; border-radius: 999px;
+  display: grid; place-items: center; overflow: hidden;
+  border: 1.5px solid #fff;
+  mix-blend-mode: difference;
+  contain: layout style;
+  will-change: transform, width, height;
+  transition: opacity 250ms, background-color 300ms var(--ease), border-color 300ms var(--ease), box-shadow 300ms;
+}
+/* The dot marks the real hotspot; difference keeps it visible on navy, gold and ivory. */
 .cursor-dot {
-  width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%;
+  width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%;
   background: #fff; mix-blend-mode: difference;
+  transition: opacity 200ms, width 250ms var(--ease), height 250ms var(--ease), margin 250ms var(--ease);
 }
 .cursor-dot.is-hidden { opacity: 0 !important; }
-.cursor-ring {
-  width: 40px; height: 40px; margin: -20px 0 0 -20px;
-  display: grid; place-items: center;
-  mix-blend-mode: difference;
+
+/* Links: filled disc that inverts whatever is underneath */
+.cursor-ring.mode-link { background: #fff; }
+/* Giant type: large inverting spotlight */
+.cursor-ring.mode-big { background: #fff; border-color: transparent; }
+/* Buttons and nav links: ring wraps the element */
+.cursor-ring.mode-stick { border-width: 1.5px; }
+/* Labelled targets: gold disc with text; no blending so the label stays readable */
+.cursor-ring.mode-label {
+  mix-blend-mode: normal; background: var(--gold); border-color: var(--gold);
+  box-shadow: 0 14px 40px -10px rgba(212, 178, 106, 0.65);
 }
-.cursor-ring::before {
-  content: ""; position: absolute; inset: 0; border-radius: 50%;
-  border: 1.5px solid #fff;
-  transition: transform 350ms var(--ease), background 250ms, border-color 250ms;
+.cursor-ring.mode-hidden { opacity: 0 !important; }
+.cursor-ring.is-down { border-color: var(--gold); }
+.cursor-ring.mode-label.is-down { background: var(--gold-light); }
+
+.cursor-content {
+  display: inline-flex; align-items: center; gap: 4px;
+  color: var(--ink); font-size: 11.5px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; white-space: nowrap;
+  opacity: 0; transform: scale(0.4) translateY(6px);
+  transition: opacity 200ms, transform 420ms var(--ease);
 }
-.cursor-ring.is-hover::before { transform: scale(1.7); background: #fff; }
-.cursor-ring.is-down::before { transform: scale(0.75); }
-.cursor-ring.is-hover.is-down::before { transform: scale(1.4); }
-/* Label state ("View" on project cards): solid gold disc, no blending so the text stays readable. */
-.cursor-ring.is-label { mix-blend-mode: normal; }
-.cursor-ring.is-label::before { transform: scale(2.4); background: var(--gold); border-color: var(--gold); }
-.cursor-label {
-  position: relative; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
-  color: var(--ink); opacity: 0; transform: scale(0.6); transition: opacity 200ms, transform 350ms var(--ease);
+.mode-label .cursor-content { opacity: 1; transform: none; transition-delay: 60ms; }
+.cursor-icon { display: none; flex: none; }
+.cursor-ring[data-icon="arrow"] .icon-arrow, .cursor-ring[data-icon="down"] .icon-down { display: block; }
+.cursor-ring[data-icon="down"] .icon-down { animation: cursor-bob 1.4s var(--ease) infinite; }
+@keyframes cursor-bob { 50% { transform: translateY(3px); } }
+
+/* Click ripple */
+.cursor-ripple {
+  position: fixed; z-index: 9998; pointer-events: none;
+  width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%;
+  border: 1.5px solid var(--gold);
+  animation: cursor-ripple 650ms var(--ease) forwards;
 }
-.cursor-ring.is-label .cursor-label { opacity: 1; transform: none; }
+.cursor-ripple.is-light { border-color: var(--gold-light); }
+@keyframes cursor-ripple {
+  from { transform: scale(0.35); opacity: 1; }
+  to { transform: scale(2.6); opacity: 0; }
+}
+
+/* Magnetic elements are moved with the `translate` property, so their own transforms keep working. */
+.has-cursor .btn, .has-cursor [data-cursor-hide] { will-change: translate; }
+
 /* Hide the system cursor only while the custom one is active. */
 .has-cursor, .has-cursor * { cursor: none !important; }
 

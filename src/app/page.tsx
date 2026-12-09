@@ -28,7 +28,7 @@ export default function Home() {
       <main id="main">
         {/* Scene 1, hero. Pinned: the type dims, fills with texture, then we fly through it. */}
         <section className="scene hero" data-scrub aria-labelledby="hero-title">
-          <div className="stage hero-stage">
+          <div className="stage hero-stage" data-cursor="Scroll" data-cursor-icon="down">
             <div className="hero-bg" aria-hidden="true">
               <div className="hero-glow" />
               <div className="hero-grid" />
@@ -115,7 +115,7 @@ export default function Home() {
                 <p className="work-hint" aria-hidden="true">Keep scrolling <ArrowRight size={16} /></p>
               </div>
               {projects.map((p, i) => (
-                <Link key={p.slug} href={`/work/${p.slug}`} className="work-card spot" data-cursor="View">
+                <Link key={p.slug} href={`/work/${p.slug}`} className="work-card spot" data-cursor="View" data-cursor-icon="arrow">
                   <div className="work-art">
                     <ProjectArt variant={p.art} id={`home-${p.slug}`} className="project-art" />
                     <span className="work-num" aria-hidden="true">{pad(i + 1)}</span>
@@ -241,7 +241,7 @@ export default function Home() {
                 <CopyEmail email={site.email} className="btn btn-outline-dark" />
               </div>
             </div>
-            <a href={`mailto:${site.email}`} className="ring-cta" aria-label={`Start a project: email ${site.email}`}>
+            <a href={`mailto:${site.email}`} className="ring-cta" data-cursor-hide aria-label={`Start a project: email ${site.email}`}>
               <RingText text="START A PROJECT ✦ START A PROJECT ✦ " />
               <span className="ring-core"><ArrowUpRight size={30} /></span>
             </a>

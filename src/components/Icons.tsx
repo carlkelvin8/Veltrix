@@ -32,6 +32,9 @@ export const ArrowUpRight = (p: IconProps) => (
 export const ArrowLeft = (p: IconProps) => (
   <Icon {...p}><path d="M19 12H5" /><path d="m11 18-6-6 6-6" /></Icon>
 );
+export const ArrowDown = (p: IconProps) => (
+  <Icon {...p}><path d="M12 5v14" /><path d="m6 13 6 6 6-6" /></Icon>
+);
 export const ArrowUp = (p: IconProps) => (
   <Icon {...p}><path d="M12 19V5" /><path d="m6 11 6-6 6 6" /></Icon>
 );
