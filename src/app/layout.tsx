@@ -5,6 +5,7 @@ import "./globals.css";
 import { site } from "@/data/site";
 import { Effects } from "@/components/Effects";
 import { Cursor } from "@/components/Cursor";
+import { ScrollProgress } from "@/components/ScrollProgress";
 
 const manrope = localFont({
   src: [
@@ -48,6 +49,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <Effects />
         <Cursor />
+        <ScrollProgress />
       </body>
     </html>
   );

@@ -754,6 +754,27 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
 .has-cursor, .has-cursor * { cursor: none !important; }
 
 /* ==========================================================================
+   Scroll progress (ScrollProgress.tsx): gold bar above the nav
+   ========================================================================== */
+.scroll-progress {
+  --progress: 0;
+  position: fixed; top: 0; left: 0; right: 0; z-index: 60; height: 3px; pointer-events: none;
+  opacity: 0; transition: opacity 300ms;
+}
+.scroll-progress.is-active { opacity: 1; }
+.scroll-progress-bar {
+  height: 100%; transform: scaleX(var(--progress)); transform-origin: left;
+  background: linear-gradient(90deg, var(--bronze), var(--gold) 45%, var(--gold-light));
+}
+/* Bright tip with a soft glow at the leading edge */
+.scroll-progress-tip {
+  position: absolute; top: -3px; left: calc(var(--progress) * 100%); width: 90px; height: 9px;
+  translate: -100% 0;
+  background: radial-gradient(closest-side, rgba(255, 244, 214, 0.95), rgba(212, 178, 106, 0.45) 55%, transparent);
+  filter: blur(1.5px);
+}
+
+/* ==========================================================================
    Reveal on scroll (JS only)
    ========================================================================== */
 .js [data-reveal] {
