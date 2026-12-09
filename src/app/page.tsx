@@ -28,10 +28,25 @@ export default function Home() {
       <main id="main">
         {/* Scene 1, hero. Pinned: the type dims, fills with texture, then we fly through it. */}
         <section className="scene hero" data-scrub aria-labelledby="hero-title">
-          <div className="stage hero-stage" data-cursor="Scroll" data-cursor-icon="down">
+          <div className="stage hero-stage spot" data-cursor="Scroll" data-cursor-icon="down">
             <div className="hero-bg" aria-hidden="true">
               <div className="hero-glow" />
               <div className="hero-grid" />
+              <div className="hero-grain" />
+            </div>
+
+            <div className="hero-meta container">
+              {site.hero.status ? (
+                <p className="hero-status">
+                  <span className="status-dot" aria-hidden="true" />
+                  {site.hero.status}
+                </p>
+              ) : null}
+              <ul className="hero-tags" aria-label="What we build">
+                {site.hero.tags.map((t) => (
+                  <li key={t}>{t}</li>
+                ))}
+              </ul>
             </div>
 
             <div className="hero-center">
