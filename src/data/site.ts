@@ -1,0 +1,83 @@
+// Edit this file to change the site's name, contact details and copy.
+export const site = {
+  name: "Veltrix AI Solutions",
+  shortName: "Veltrix",
+  // TODO: replace with your real email address and (optional) social links.
+  email: "hello@your-domain.com",
+  links: [
+    { label: "Facebook", href: "https://facebook.com/" },
+    { label: "LinkedIn", href: "https://linkedin.com/" },
+    { label: "GitHub", href: "https://github.com/" },
+  ],
+  hero: {
+    eyebrow: "AI SOLUTIONS",
+    // The title is shown as `title` followed by `accent` (the accent is set in the gold serif italic).
+    title: "Software and AI,",
+    accent: "engineered with care.",
+    text: "Veltrix designs and builds web apps, dashboards and intelligent tools for startup founders: clean to use, solid underneath, and ready to grow.",
+  },
+};
+
+export type ServiceIcon = "app" | "dashboard" | "api" | "ai";
+
+export const services: { title: string; text: string; icon: ServiceIcon; points: string[] }[] = [
+  {
+    title: "Web apps and SaaS",
+    text: "Full-stack products from first prototype to production: accounts, billing, roles and everything around them.",
+    icon: "app",
+    points: ["Accounts and roles", "Subscriptions and billing", "Admin tooling"],
+  },
+  {
+    title: "Dashboards and admin panels",
+    text: "Clear interfaces for your data and your team, so decisions and day-to-day operations get faster.",
+    icon: "dashboard",
+    points: ["Live metrics", "Reports and exports"],
+  },
+  {
+    title: "Mobile app backends",
+    text: "Secure, well-documented APIs that your mobile apps can rely on as your user base grows.",
+    icon: "api",
+    points: ["REST APIs", "Auth and push"],
+  },
+  {
+    title: "AI-powered features",
+    text: "Practical AI built into your product: assistants, automation and smart search that solve a real problem.",
+    icon: "ai",
+    points: ["Assistants on your data", "Automation", "Smart search"],
+  },
+];
+
+export const principles = [
+  { title: "Clean to use", text: "Interfaces your users understand on the first visit, with nothing in the way of the task." },
+  { title: "Solid underneath", text: "Typed code, tested flows and secure defaults, so the product holds up in production." },
+  { title: "Ready to grow", text: "Architecture that leaves room for new features, more users and a bigger team." },
+];
+
+// Team shown on the home page. `bio` is optional: leave it empty to hide it. Photos live in /public/team.
+export const team = [
+  {
+    name: "Carl Manahan",
+    role: "Co-founder",
+    bio: "",
+    photo: "/team/member-1.webp",
+    width: 1086,
+    height: 1448,
+  },
+  {
+    name: "Kent Clark Sto Domingo",
+    role: "Co-founder",
+    bio: "",
+    photo: "/team/member-2.jpg",
+    width: 1240,
+    height: 1772,
+  },
+];
+
+export const process = [
+  { title: "Discover", text: "We learn your goals, users and constraints, then agree on a focused scope." },
+  { title: "Design", text: "Flows and interfaces you can click through before any heavy building starts." },
+  { title: "Build", text: "Iterative delivery in small releases, with working software you can try every week." },
+  { title: "Launch", text: "Deployment, handover and support, so the product keeps working after go-live." },
+];
+
+export const stack = ["Next.js", "React", "TypeScript", "NestJS", "Laravel", "Supabase", "PostgreSQL"];
