@@ -424,16 +424,52 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
   clip-path: polygon(0 var(--cut), 100% 0, 100% 100%, 0 100%);
 }
 
-/* Services */
-.svc-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: clamp(56px, 7vw, 96px); border-top: 1.5px solid var(--ink); }
-.svc { padding: 36px 28px 8px 0; }
-.svc + .svc { padding-left: 28px; border-left: 1px solid var(--ink-line); }
-.svc-icon { display: inline-grid; place-items: center; width: 76px; height: 76px; margin-bottom: 28px; border-radius: 50%; border: 1.5px solid var(--ink); transition: background var(--med) var(--ease), color var(--med), transform var(--med) var(--ease); }
-.svc:hover .svc-icon { background: var(--ink); color: var(--gold); transform: rotate(-8deg); }
-.svc h3 { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: clamp(26px, 2.2vw, 34px); line-height: 0.95; letter-spacing: 0.01em; margin-bottom: 14px; }
-.svc p { color: var(--ink-muted); font-size: 16px; }
-.svc-points { margin-top: 20px; display: grid; gap: 6px; font-size: 14px; font-weight: 700; }
-.svc-points li::before { content: "✦ "; font-size: 10px; vertical-align: 2px; }
+/* Services: heading row, then an editorial list of numbered rows */
+.svc-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 380px); gap: 48px; align-items: end; }
+.svc-aside .flat-lead { margin-top: 0; }
+.svc-count {
+  margin-top: 28px; display: flex; align-items: baseline; gap: 12px;
+  font-size: 13px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase;
+}
+.svc-count span { font-family: var(--display); font-size: 56px; line-height: 1; letter-spacing: 0; font-weight: 400; }
+
+.svc-list { margin-top: clamp(56px, 7vw, 96px); border-top: 1.5px solid var(--ink); }
+.svc-row {
+  position: relative; isolation: isolate;
+  display: grid; grid-template-columns: 72px minmax(0, 1.05fr) minmax(0, 1fr) 76px; gap: 32px; align-items: center;
+  padding: clamp(28px, 3vw, 40px) 24px;
+  border-bottom: 1px solid var(--ink-line);
+}
+/* Dark fill that rises from the bottom on hover */
+.svc-row::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; background: var(--ink);
+  transform: scaleY(0); transform-origin: bottom; transition: transform 550ms var(--ease);
+}
+.svc-num { font-family: var(--display); font-size: 22px; line-height: 1; transition: color var(--med); }
+.svc-title {
+  font-family: var(--display); font-weight: 400; text-transform: uppercase; text-wrap: balance;
+  font-size: clamp(32px, 3.6vw, 58px); line-height: 0.92; letter-spacing: 0.005em;
+  transition: transform var(--med) var(--ease), color var(--med);
+}
+.svc-body p { color: var(--ink-muted); font-size: 16px; max-width: 440px; transition: color var(--med); }
+.svc-points { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; }
+.svc-points li {
+  padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(10, 20, 40, 0.35);
+  font-size: 13px; font-weight: 700; line-height: 1.2;
+  transition: border-color var(--med), color var(--med), background var(--med);
+}
+.svc-icon {
+  display: grid; place-items: center; width: 76px; height: 76px; border-radius: 50%; border: 1.5px solid var(--ink);
+  transition: background var(--med) var(--ease), color var(--med), border-color var(--med), transform 600ms var(--ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .svc-row:hover .svc-num { color: var(--gold); }
+  .svc-row:hover::before { transform: scaleY(1); }
+  .svc-row:hover .svc-title { transform: translateX(10px); color: var(--gold); }
+  .svc-row:hover .svc-body p { color: rgba(244, 238, 226, 0.72); }
+  .svc-row:hover .svc-points li { border-color: rgba(212, 178, 106, 0.45); color: var(--gold-light); }
+  .svc-row:hover .svc-icon { background: var(--gold); border-color: var(--gold); color: var(--ink); transform: rotate(-12deg) scale(1.06); }
+}
 
 /* ---------- Work ---------- */
 .work { background: var(--bg); }
@@ -720,9 +756,12 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
    Responsive (static layout)
    ========================================================================== */
 @media (max-width: 1080px) {
-  .svc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .svc:nth-child(3) { padding-left: 0; border-left: 0; }
-  .svc:nth-child(n + 3) { border-top: 1px solid var(--ink-line); }
+  .svc-head { grid-template-columns: 1fr; gap: 28px; }
+  .svc-row { grid-template-columns: 56px minmax(0, 1fr) 64px; gap: 20px 24px; padding-inline: 0; }
+  .svc-num { align-self: center; }
+  .svc-title { grid-column: 2; }
+  .svc-icon { grid-column: 3; grid-row: 1; width: 64px; height: 64px; }
+  .svc-body { grid-column: 2 / -1; }
   .principle-list { grid-template-columns: 1fr; gap: 32px; }
   .step-row { grid-template-columns: 80px minmax(0, 1fr); }
   .step-row p { grid-column: 2; }
@@ -753,9 +792,12 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
   .sticker-1 { left: 4%; top: 15%; }
   .sticker-2 { right: 4%; bottom: 6%; }
   .sticker-3 { display: none; }
-  .svc-grid { grid-template-columns: 1fr; }
-  .svc, .svc + .svc { padding: 32px 0 8px; border-left: 0; }
-  .svc + .svc { border-top: 1px solid var(--ink-line); }
+  .svc-row { grid-template-columns: minmax(0, 1fr) 56px; gap: 14px 16px; padding: 28px 0; }
+  .svc-num { grid-column: 1; grid-row: 1; padding-top: 0; font-size: 18px; }
+  .svc-title { grid-column: 1 / -1; grid-row: 2; font-size: clamp(30px, 9vw, 40px); }
+  .svc-icon { grid-column: 2; grid-row: 1; width: 56px; height: 56px; justify-self: end; }
+  .svc-body { grid-column: 1 / -1; grid-row: 3; }
+  .svc-count span { font-size: 44px; }
   .hscroll-track { grid-template-columns: 1fr; }
   .team-grid { grid-template-columns: 1fr; gap: 48px; }
   .team-grid .member:nth-child(2) { margin-top: 0; }

@@ -97,25 +97,37 @@ export default function Home() {
         {/* Services: flat gold block */}
         <section id="services" className="flat flat-gold services" aria-labelledby="services-title">
           <div className="container">
-            <p className="kicker" data-reveal>What we do</p>
-            <h2 id="services-title" className="mega" data-reveal>
-              Built for founders <span className="mega-line">who ship.</span>
-            </h2>
-            <p className="flat-lead" data-reveal>
-              From the first prototype to a product your customers rely on, we cover the full stack.
-            </p>
-            <ul className="svc-grid">
+            <div className="svc-head">
+              <div>
+                <p className="kicker" data-reveal>What we do</p>
+                <h2 id="services-title" className="mega" data-reveal>
+                  Built for founders <span className="mega-line">who ship.</span>
+                </h2>
+              </div>
+              <div className="svc-aside" data-reveal>
+                <p className="flat-lead">
+                  From the first prototype to a product your customers rely on, we cover the full stack.
+                </p>
+                <p className="svc-count" aria-hidden="true">
+                  <span>{pad(services.length)}</span> services, one team
+                </p>
+              </div>
+            </div>
+            <ol className="svc-list">
               {services.map((s, i) => (
-                <li key={s.title} className="svc" data-reveal style={{ ["--d" as string]: `${i * 90}ms` }}>
-                  <span className="svc-icon"><ServiceGlyph name={s.icon} size={44} strokeWidth={1.3} /></span>
-                  <h3>{s.title}</h3>
-                  <p>{s.text}</p>
-                  <ul className="svc-points" aria-label={`${s.title} includes`}>
-                    {s.points.map((pt) => <li key={pt}>{pt}</li>)}
-                  </ul>
+                <li key={s.title} className="svc-row" data-reveal style={{ ["--d" as string]: `${i * 80}ms` }}>
+                  <span className="svc-num" aria-hidden="true">{pad(i + 1)}</span>
+                  <h3 className="svc-title">{s.title}</h3>
+                  <div className="svc-body">
+                    <p>{s.text}</p>
+                    <ul className="svc-points" aria-label={`${s.title} includes`}>
+                      {s.points.map((pt) => <li key={pt}>{pt}</li>)}
+                    </ul>
+                  </div>
+                  <span className="svc-icon" aria-hidden="true"><ServiceGlyph name={s.icon} size={40} strokeWidth={1.3} /></span>
                 </li>
               ))}
-            </ul>
+            </ol>
           </div>
         </section>
 
