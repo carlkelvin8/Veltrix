@@ -1,0 +1,52 @@
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
+import { Anton } from "next/font/google";
+import "./globals.css";
+import { site } from "@/data/site";
+import { Effects } from "@/components/Effects";
+
+const manrope = localFont({
+  src: [
+    { path: "../fonts/manrope-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/manrope-latin-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "../fonts/manrope-latin-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "../fonts/manrope-latin-700-normal.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--font-sans",
+  display: "swap",
+});
+
+// Self-hosted by Next.js at build time: no request to Google is made by visitors' browsers.
+const display = Anton({
+  weight: "400",
+  subsets: ["latin"],
+  variable: "--font-display",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  title: { default: `${site.name} | Portfolio`, template: `%s | ${site.name}` },
+  description: `${site.hero.title} ${site.hero.accent} ${site.hero.text}`,
+};
+
+export const viewport: Viewport = {
+  themeColor: "#070f20",
+  colorScheme: "dark",
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" className={`${manrope.variable} ${display.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Marks JS as available before paint so scroll-reveal never hides content for no-JS visitors. */}
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+      </head>
+      <body id="top">
+        <a href="#main" className="skip-link">Skip to content</a>
+        <div className="bg-layer" aria-hidden="true" />
+        {children}
+        <Effects />
+      </body>
+    </html>
+  );
+}
