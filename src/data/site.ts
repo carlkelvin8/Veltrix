@@ -14,10 +14,6 @@ export const site = {
     // The title is shown as `title` followed by `accent` (the accent is set in the gold serif italic).
     title: "Software and AI,",
     accent: "engineered with care.",
-    // Short status shown at the top of the hero. Set to "" to hide it.
-    status: "Taking on new projects",
-    // Short labels listed beside the status.
-    tags: ["Web apps", "Dashboards", "Backends", "AI features"],
     text: "Veltrix designs and builds web apps, dashboards and intelligent tools for startup founders: clean to use, solid underneath, and ready to grow.",
   },
 };

@@ -11,11 +11,21 @@ import { projects } from "@/data/projects";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
+const HERO_WORD = "Engineered";
+
 function HeroLines() {
   return (
     <>
       <span className="ht ht-1">Software and AI,</span>{" "}
-      <span className="ht ht-2">Engineered</span>{" "}
+      <span className="ht ht-2">
+        {/* Letters are split for the hover wave; screen readers get the whole word. */}
+        <span className="sr-only">{HERO_WORD}</span>
+        <span aria-hidden="true">
+          {HERO_WORD.split("").map((ch, i) => (
+            <span key={i} className="hl">{ch}</span>
+          ))}
+        </span>
+      </span>{" "}
       <span className="ht ht-3">with care.</span>
     </>
   );
@@ -35,22 +45,8 @@ export default function Home() {
               <div className="hero-grain" />
             </div>
 
-            <div className="hero-meta container">
-              {site.hero.status ? (
-                <p className="hero-status">
-                  <span className="status-dot" aria-hidden="true" />
-                  {site.hero.status}
-                </p>
-              ) : null}
-              <ul className="hero-tags" aria-label="What we build">
-                {site.hero.tags.map((t) => (
-                  <li key={t}>{t}</li>
-                ))}
-              </ul>
-            </div>
-
             <div className="hero-center">
-              <h1 id="hero-title" className="hero-title">
+              <h1 id="hero-title" className="hero-title" data-cursor-plain>
                 <HeroLines />
               </h1>
               <div className="hero-title hero-tex" aria-hidden="true">

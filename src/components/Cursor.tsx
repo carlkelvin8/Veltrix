@@ -10,6 +10,7 @@ import { ArrowDown, ArrowUpRight } from "./Icons";
  * changes with what is underneath. The nearest matching ancestor of the hovered element wins:
  *
  *   [data-cursor-hide]   ring hides; the element is pulled toward the pointer (round CTA)
+ *   [data-cursor-plain]  small default ring, so the element's own hover effect stays visible
  *   STICK                ring morphs around the element; focal buttons are also magnetic
  *   [data-cursor]        gold disc with a label, plus an icon from data-cursor-icon
  *   BIG                  large inverting spotlight over giant headlines
@@ -24,7 +25,7 @@ type Mode = "default" | "link" | "big" | "label" | "stick" | "hidden";
 
 const STICK = ".btn, .nav-link, .to-top, .back, .footer-col a, .footer-email, [data-cursor-stick]";
 const MAGNET = ".btn, [data-cursor-hide]";
-const BIG = ".mega, .hero-title, .st-line, .band, .step-row h3, .next-title, .case h1, .not-found h1";
+const BIG = ".mega, .st-line, .band, .step-row h3, .next-title, .case h1, .not-found h1";
 const LINK = "a, button, [role='button'], label, summary";
 
 const SIZE: Record<Exclude<Mode, "stick">, number> = { default: 34, link: 58, big: 150, label: 96, hidden: 10 };
@@ -36,6 +37,7 @@ type Hit = { mode: Mode; el: HTMLElement | null; text: string; icon: string };
 function resolve(start: Element | null): Hit {
   for (let el = start as HTMLElement | null; el && el !== document.body; el = el.parentElement) {
     if (el.hasAttribute("data-cursor-hide")) return { mode: "hidden", el, text: "", icon: "" };
+    if (el.hasAttribute("data-cursor-plain")) return { mode: "default", el: null, text: "", icon: "" };
     if (el.matches(STICK)) return { mode: "stick", el, text: "", icon: "" };
     if (el.dataset.cursor) return { mode: "label", el, text: el.dataset.cursor, icon: el.dataset.cursorIcon ?? "" };
     if (el.matches(BIG)) return { mode: "big", el, text: "", icon: "" };
