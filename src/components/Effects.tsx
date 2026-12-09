@@ -15,27 +15,49 @@ import { useEffect } from "react";
 export function Effects() {
   const pathname = usePathname();
 
-  // Scroll reveal
+  // Scroll reveal.
+  // Elements can mount after this effect runs (a page segment committing after a client-side
+  // navigation, or a remount), and a re-render can drop the `in` class. Both are watched,
+  // otherwise those elements would stay at opacity 0 forever.
   useEffect(() => {
-    const items = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]:not(.in)"));
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce || !("IntersectionObserver" in window)) {
-      items.forEach((el) => el.classList.add("in"));
-      return;
-    }
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("in");
-            io.unobserve(entry.target);
-          }
-        }
-      },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.12 },
-    );
-    items.forEach((el) => io.observe(el));
-    return () => io.disconnect();
+    const supported = "IntersectionObserver" in window;
+    const io = supported
+      ? new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("in");
+                io?.unobserve(entry.target);
+              }
+            }
+          },
+          { rootMargin: "0px 0px -8% 0px", threshold: 0.12 },
+        )
+      : null;
+
+    const scan = () => {
+      document.querySelectorAll<HTMLElement>("[data-reveal]:not(.in)").forEach((el) => {
+        // Observing an element that is already observed is a no-op.
+        if (reduce || !io) el.classList.add("in");
+        else io.observe(el);
+      });
+    };
+
+    let frame = 0;
+    const mo = new MutationObserver((records) => {
+      const relevant = records.some(
+        (r) => r.type === "childList" || (r.target as Element).hasAttribute?.("data-reveal"),
+      );
+      if (relevant && !frame) frame = requestAnimationFrame(() => { frame = 0; scan(); });
+    });
+    scan();
+    mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+    return () => {
+      cancelAnimationFrame(frame);
+      mo.disconnect();
+      io?.disconnect();
+    };
   }, [pathname]);
 
   // Scroll-linked scenes
