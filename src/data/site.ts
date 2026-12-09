@@ -60,7 +60,7 @@ export const principles = [
 // Team shown on the home page. `bio` is optional: leave it empty to hide it. Photos live in /public/team.
 export const team = [
   {
-    name: "Carl Manahan",
+    name: "Kent Clark Sto Domingo",
     role: "Co-founder",
     bio: "",
     photo: "/team/member-1.webp",
@@ -68,7 +68,7 @@ export const team = [
     height: 1448,
   },
   {
-    name: "Kent Clark Sto Domingo",
+    name: "Carl Manahan",
     role: "Co-founder",
     bio: "",
     photo: "/team/member-2.jpg",

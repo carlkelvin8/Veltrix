@@ -220,7 +220,6 @@ export default function Home() {
                       height={m.height}
                       sizes="(max-width: 680px) 90vw, (max-width: 1080px) 45vw, 520px"
                     />
-                    <span className="member-index" aria-hidden="true">{pad(i + 1)}</span>
                   </div>
                   <div className="member-body">
                     <h3>{m.name}</h3>
