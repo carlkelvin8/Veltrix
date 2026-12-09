@@ -4,6 +4,7 @@ import { Anton } from "next/font/google";
 import "./globals.css";
 import { site } from "@/data/site";
 import { Effects } from "@/components/Effects";
+import { Cursor } from "@/components/Cursor";
 
 const manrope = localFont({
   src: [
@@ -46,6 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div className="bg-layer" aria-hidden="true" />
         {children}
         <Effects />
+        <Cursor />
       </body>
     </html>
   );

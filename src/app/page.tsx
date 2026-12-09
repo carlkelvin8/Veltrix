@@ -115,7 +115,7 @@ export default function Home() {
                 <p className="work-hint" aria-hidden="true">Keep scrolling <ArrowRight size={16} /></p>
               </div>
               {projects.map((p, i) => (
-                <Link key={p.slug} href={`/work/${p.slug}`} className="work-card spot">
+                <Link key={p.slug} href={`/work/${p.slug}`} className="work-card spot" data-cursor="View">
                   <div className="work-art">
                     <ProjectArt variant={p.art} id={`home-${p.slug}`} className="project-art" />
                     <span className="work-num" aria-hidden="true">{pad(i + 1)}</span>

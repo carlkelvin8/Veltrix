@@ -563,6 +563,44 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
 }
 
 /* ==========================================================================
+   Custom cursor (Cursor.tsx). Hidden unless a mouse is in use and motion is allowed.
+   ========================================================================== */
+.cursor-dot, .cursor-ring {
+  position: fixed; top: 0; left: 0; z-index: 9999; pointer-events: none;
+  opacity: 0; transition: opacity 200ms;
+}
+.has-cursor.cursor-visible .cursor-dot, .has-cursor.cursor-visible .cursor-ring { opacity: 1; }
+/* The dot marks the real hotspot. Difference blending keeps it visible on navy, gold and ivory. */
+.cursor-dot {
+  width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%;
+  background: #fff; mix-blend-mode: difference;
+}
+.cursor-dot.is-hidden { opacity: 0 !important; }
+.cursor-ring {
+  width: 40px; height: 40px; margin: -20px 0 0 -20px;
+  display: grid; place-items: center;
+  mix-blend-mode: difference;
+}
+.cursor-ring::before {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  border: 1.5px solid #fff;
+  transition: transform 350ms var(--ease), background 250ms, border-color 250ms;
+}
+.cursor-ring.is-hover::before { transform: scale(1.7); background: #fff; }
+.cursor-ring.is-down::before { transform: scale(0.75); }
+.cursor-ring.is-hover.is-down::before { transform: scale(1.4); }
+/* Label state ("View" on project cards): solid gold disc, no blending so the text stays readable. */
+.cursor-ring.is-label { mix-blend-mode: normal; }
+.cursor-ring.is-label::before { transform: scale(2.4); background: var(--gold); border-color: var(--gold); }
+.cursor-label {
+  position: relative; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--ink); opacity: 0; transform: scale(0.6); transition: opacity 200ms, transform 350ms var(--ease);
+}
+.cursor-ring.is-label .cursor-label { opacity: 1; transform: none; }
+/* Hide the system cursor only while the custom one is active. */
+.has-cursor, .has-cursor * { cursor: none !important; }
+
+/* ==========================================================================
    Reveal on scroll (JS only)
    ========================================================================== */
 .js [data-reveal] {

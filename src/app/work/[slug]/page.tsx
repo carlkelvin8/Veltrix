@@ -83,7 +83,7 @@ export default async function ProjectPage({ params }: Props) {
             ))}
           </div>
 
-          <Link href={`/work/${next.slug}`} className="next-project spot" data-reveal>
+          <Link href={`/work/${next.slug}`} className="next-project spot" data-reveal data-cursor="Next">
             <div className="next-copy">
               <span className="eyebrow">Next project</span>
               <span className="next-title">{next.title}</span>
