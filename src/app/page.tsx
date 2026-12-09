@@ -1,0 +1,261 @@
+import Image from "next/image";
+import Link from "next/link";
+import { Nav } from "@/components/Nav";
+import { Footer } from "@/components/Footer";
+import { Mark } from "@/components/Logo";
+import { ProjectArt } from "@/components/ProjectArt";
+import { CopyEmail } from "@/components/CopyEmail";
+import { OrbitBadge, RingText, StarBadge } from "@/components/Badge";
+import { ArrowRight, ArrowUpRight, Mail, ServiceGlyph } from "@/components/Icons";
+import { site, services, principles, team, process, stack } from "@/data/site";
+import { projects } from "@/data/projects";
+
+const pad = (n: number) => String(n).padStart(2, "0");
+
+function HeroLines() {
+  return (
+    <>
+      <span className="ht ht-1">Software and AI,</span>{" "}
+      <span className="ht ht-2">Engineered</span>{" "}
+      <span className="ht ht-3">with care.</span>
+    </>
+  );
+}
+
+export default function Home() {
+  return (
+    <>
+      <Nav />
+      <main id="main">
+        {/* Scene 1, hero. Pinned: the medallion grows, the type fills with texture, then we fly through it. */}
+        <section className="scene hero" data-scrub aria-labelledby="hero-title">
+          <div className="stage hero-stage">
+            <div className="hero-bg" aria-hidden="true">
+              <div className="hero-glow" />
+              <div className="hero-grid" />
+            </div>
+
+            <div className="hero-center">
+              <h1 id="hero-title" className="hero-title">
+                <HeroLines />
+              </h1>
+              <div className="hero-title hero-tex" aria-hidden="true">
+                <HeroLines />
+              </div>
+              <div className="hero-medal" aria-hidden="true">
+                <span className="medal-ring" />
+                <span className="medal-disc">
+                  <Mark size={120} outer="#FFFFFF" inner="#D4B26A" />
+                </span>
+              </div>
+            </div>
+
+            <div className="hero-foot container">
+              <p className="hero-lead">{site.hero.text}</p>
+              <div className="hero-actions">
+                <Link href="/#work" className="btn">
+                  View selected work <ArrowRight size={18} />
+                </Link>
+                <Link href="/#contact" className="btn btn-ghost">Start a project</Link>
+              </div>
+            </div>
+
+            <p className="scroll-cue" aria-hidden="true">
+              <span>Scroll to explore</span>
+              <i />
+            </p>
+          </div>
+        </section>
+
+        {/* Scene 2, statement. Pinned: one line per screen, with stickers. */}
+        <section className="scene statement" data-scrub aria-labelledby="statement-title">
+          <div className="stage st-stage">
+            <div className="st-bg" aria-hidden="true">
+              <span className="orb orb-1" />
+              <span className="orb orb-2" />
+              <span className="orb orb-3" />
+              <span className="st-dots" />
+            </div>
+            <h2 id="statement-title" className="st-line st-a">
+              <span className="st-thin">Less noise,</span> <span>more product.</span>
+            </h2>
+            <p className="st-line st-b">Built to ship. Built to last.</p>
+            <StarBadge lines={["No", "fluff"]} className="sticker-1" />
+            <OrbitBadge lines={["No", "bloat"]} className="sticker-2" />
+            <StarBadge lines={["No", "jargon"]} className="sticker-3" />
+          </div>
+        </section>
+
+        {/* Services: flat gold block */}
+        <section id="services" className="flat flat-gold services" aria-labelledby="services-title">
+          <div className="container">
+            <p className="kicker" data-reveal>What we do</p>
+            <h2 id="services-title" className="mega" data-reveal>
+              Built for founders <span className="mega-line">who ship.</span>
+            </h2>
+            <p className="flat-lead" data-reveal>
+              From the first prototype to a product your customers rely on, we cover the full stack.
+            </p>
+            <ul className="svc-grid">
+              {services.map((s, i) => (
+                <li key={s.title} className="svc" data-reveal style={{ ["--d" as string]: `${i * 90}ms` }}>
+                  <span className="svc-icon"><ServiceGlyph name={s.icon} size={44} strokeWidth={1.3} /></span>
+                  <h3>{s.title}</h3>
+                  <p>{s.text}</p>
+                  <ul className="svc-points" aria-label={`${s.title} includes`}>
+                    {s.points.map((pt) => <li key={pt}>{pt}</li>)}
+                  </ul>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* Work: pinned horizontal gallery on large screens, a simple list elsewhere */}
+        <section id="work" className="scene work" data-scrub aria-labelledby="work-title">
+          <div className="stage work-stage">
+            <div className="hscroll-track">
+              <div className="work-intro">
+                <p className="kicker">Portfolio</p>
+                <h2 id="work-title" className="mega">Selected <span className="gold">work.</span></h2>
+                <p className="muted">A look at the kinds of products we design and build, end to end.</p>
+                <p className="work-hint" aria-hidden="true">Keep scrolling <ArrowRight size={16} /></p>
+              </div>
+              {projects.map((p, i) => (
+                <Link key={p.slug} href={`/work/${p.slug}`} className="work-card spot">
+                  <div className="work-art">
+                    <ProjectArt variant={p.art} id={`home-${p.slug}`} className="project-art" />
+                    <span className="work-num" aria-hidden="true">{pad(i + 1)}</span>
+                  </div>
+                  <div className="work-info">
+                    <div className="project-meta">
+                      <span className="tag tag-gold">{p.category}</span>
+                      {p.placeholder && <span className="tag">Sample</span>}
+                    </div>
+                    <div className="work-row">
+                      <div>
+                        <h3>{p.title}</h3>
+                        <p className="muted">{p.summary}</p>
+                      </div>
+                      <span className="arrow-circle" aria-hidden="true"><ArrowUpRight size={20} /></span>
+                    </div>
+                    <span className="sr-only">View case study</span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Principles: giant marquee band */}
+        <section className="principles" aria-labelledby="principles-title">
+          <h2 id="principles-title" className="sr-only">Three things every product gets</h2>
+          <div className="band" aria-hidden="true">
+            {[0, 1].map((k) => (
+              <ul key={k} className="band-track">
+                {principles.map((p) => (
+                  <li key={p.title}>{p.title}<span className="band-star">✦</span></li>
+                ))}
+                {stack.map((t) => (
+                  <li key={t} className="band-outline">{t}<span className="band-star">✦</span></li>
+                ))}
+              </ul>
+            ))}
+          </div>
+          <div className="container">
+            <ul className="principle-list">
+              {principles.map((p, i) => (
+                <li key={p.title} className="principle" data-reveal style={{ ["--d" as string]: `${i * 100}ms` }}>
+                  <span className="principle-num">{pad(i + 1)}</span>
+                  <h3>{p.title}</h3>
+                  <p className="muted">{p.text}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* Team: flat ivory block (the white photo backgrounds blend into it) */}
+        <section id="team" className="flat flat-ivory team" aria-labelledby="team-title">
+          <div className="container">
+            <div className="team-head">
+              <div>
+                <p className="kicker" data-reveal>The team</p>
+                <h2 id="team-title" className="mega" data-reveal>
+                  The people <span className="mega-line">behind Veltrix.</span>
+                </h2>
+              </div>
+              <p className="flat-lead" data-reveal>
+                You work directly with the people who design and build your product, from the first call to launch day.
+              </p>
+            </div>
+            <ul className="team-grid">
+              {team.map((m, i) => (
+                <li key={m.photo} className="member" data-reveal style={{ ["--d" as string]: `${i * 120}ms` }}>
+                  <div className="member-photo">
+                    <Image
+                      src={m.photo}
+                      alt={`Portrait of ${m.name}, ${m.role}`}
+                      width={m.width}
+                      height={m.height}
+                      sizes="(max-width: 680px) 90vw, (max-width: 1080px) 45vw, 520px"
+                    />
+                    <span className="member-index" aria-hidden="true">{pad(i + 1)}</span>
+                  </div>
+                  <div className="member-body">
+                    <h3>{m.name}</h3>
+                    <p className="member-role">{m.role}</p>
+                    {m.bio && <p>{m.bio}</p>}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* Process: big numbered rows */}
+        <section id="process" className="process" aria-labelledby="process-title">
+          <div className="container">
+            <p className="kicker" data-reveal>How we work</p>
+            <h2 id="process-title" className="mega" data-reveal>
+              Idea to <span className="gold">launch.</span>
+            </h2>
+            <ol className="steps">
+              {process.map((s, i) => (
+                <li key={s.title} className="step-row" data-reveal>
+                  <span className="step-num" aria-hidden="true">{pad(i + 1)}</span>
+                  <h3>{s.title}</h3>
+                  <p className="muted">{s.text}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        {/* Contact: flat gold finale */}
+        <section id="contact" className="flat flat-gold contact" aria-labelledby="contact-title">
+          <div className="container contact-inner">
+            <div>
+              <p className="kicker" data-reveal>Contact</p>
+              <h2 id="contact-title" className="mega mega-xl" data-reveal>
+                Got an idea? <span className="mega-line">Let&apos;s build it.</span>
+              </h2>
+              <p className="flat-lead" data-reveal>Tell us what you want to build and we will reply with next steps.</p>
+              <div className="contact-actions" data-reveal>
+                <a className="btn btn-dark btn-lg" href={`mailto:${site.email}`}>
+                  <Mail size={18} /> {site.email}
+                </a>
+                <CopyEmail email={site.email} className="btn btn-outline-dark" />
+              </div>
+            </div>
+            <a href={`mailto:${site.email}`} className="ring-cta" aria-label={`Start a project: email ${site.email}`}>
+              <RingText text="START A PROJECT ✦ START A PROJECT ✦ " />
+              <span className="ring-core"><ArrowUpRight size={30} /></span>
+            </a>
+          </div>
+        </section>
+      </main>
+      <Footer />
+    </>
+  );
+}
