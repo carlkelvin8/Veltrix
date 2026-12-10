@@ -10,7 +10,8 @@ export const site = {
     { label: "GitHub", href: "https://github.com/" },
   ],
   hero: {
-    eyebrow: "AI SOLUTIONS",
+    // Short line above the headline saying what we build.
+    eyebrow: "Web apps · Dashboards · AI features",
     // The title is shown as `title` followed by `accent` (the accent is set in the gold serif italic).
     title: "Software and AI,",
     accent: "engineered with care.",

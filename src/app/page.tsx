@@ -71,9 +71,19 @@ export default function Home() {
           <div className="stage hero-stage spot" data-cursor="Scroll" data-cursor-icon="down">
             <div className="hero-bg" aria-hidden="true">
               <div className="hero-glow" />
-              <div className="hero-grid" />
+              {/* Slow drifting light; leans a little toward the pointer */}
+              <div className="hero-aurora">
+                <span className="au au-1" />
+                <span className="au au-2" />
+                <span className="au au-3" />
+              </div>
               <div className="hero-grain" />
             </div>
+
+            <p className="hero-eyebrow">
+              <span className="hero-dot" aria-hidden="true" />
+              {site.hero.eyebrow}
+            </p>
 
             <div className="hero-center">
               <h1 id="hero-title" className="hero-title" data-cursor-plain>
@@ -91,6 +101,15 @@ export default function Home() {
                   View selected work <ArrowRight size={18} />
                 </Link>
                 <Link href="/#contact" className="btn btn-ghost">Start a project</Link>
+              </div>
+              <div className="hero-proof">
+                <p className="hero-proof-label">Built with</p>
+                <ul className="hero-stack" aria-label="Technologies we build with">
+                  {stack.map((t) => <li key={t}>{t}</li>)}
+                </ul>
+                <ul className="hero-points">
+                  {teamPoints.slice(1).map((t) => <li key={t}>{t}</li>)}
+                </ul>
               </div>
             </div>
 
