@@ -5,9 +5,10 @@ import { Footer } from "@/components/Footer";
 import { ProjectArt } from "@/components/ProjectArt";
 import { CopyEmail } from "@/components/CopyEmail";
 import { ProcessTimeline } from "@/components/ProcessTimeline";
-import { OrbitBadge, RingText, StarBadge } from "@/components/Badge";
+import { ContactForm } from "@/components/ContactForm";
+import { OrbitBadge, StarBadge } from "@/components/Badge";
 import { ArrowRight, ArrowUpRight, Mail, ServiceGlyph } from "@/components/Icons";
-import { site, services, principles, team, teamPoints, process, stack } from "@/data/site";
+import { site, services, principles, team, teamPoints, process, stack, projectTypes, budgets, contactSteps } from "@/data/site";
 import { projects } from "@/data/projects";
 import { jsonLd, siteDescription, siteUrl } from "@/lib/seo";
 
@@ -305,23 +306,33 @@ export default function Home() {
         {/* Contact: flat gold finale */}
         <section id="contact" className="flat flat-gold contact" aria-labelledby="contact-title">
           <div className="container contact-inner">
-            <div>
+            <div className="contact-copy">
               <p className="kicker" data-reveal>Contact</p>
               <h2 id="contact-title" className="mega mega-xl" data-reveal>
                 Got an idea? <span className="mega-line">Let&apos;s build it.</span>
               </h2>
               <p className="flat-lead" data-reveal>Tell us what you want to build and we will reply with next steps.</p>
-              <div className="contact-actions" data-reveal>
-                <a className="btn btn-dark btn-lg" href={`mailto:${site.email}`}>
-                  <Mail size={18} /> {site.email}
-                </a>
-                <CopyEmail email={site.email} className="btn btn-outline-dark" />
+              <div className="contact-next" data-reveal>
+                <p className="contact-next-title">What happens next</p>
+                <ol>
+                  {contactSteps.map((s, i) => (
+                    <li key={s}><span aria-hidden="true">{pad(i + 1)}</span>{s}</li>
+                  ))}
+                </ol>
+              </div>
+              <div className="contact-direct" data-reveal>
+                <p>Prefer email?</p>
+                <div className="contact-actions">
+                  <a className="contact-mail" href={`mailto:${site.email}`}>
+                    <Mail size={18} /> {site.email}
+                  </a>
+                  <CopyEmail email={site.email} className="btn btn-sm btn-outline-dark" />
+                </div>
               </div>
             </div>
-            <a href={`mailto:${site.email}`} className="ring-cta" data-cursor-hide aria-label={`Start a project: email ${site.email}`}>
-              <RingText text="START A PROJECT ✦ START A PROJECT ✦ " />
-              <span className="ring-core"><ArrowUpRight size={30} /></span>
-            </a>
+            <div className="contact-card" data-reveal>
+              <ContactForm email={site.email} projectTypes={projectTypes} budgets={budgets} />
+            </div>
           </div>
         </section>
       </main>

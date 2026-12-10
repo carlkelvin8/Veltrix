@@ -705,22 +705,75 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
 .timeline.is-live .tl-step.is-on .tl-chips li { border-color: var(--gold-line); }
 
 /* ---------- Contact ---------- */
-.contact-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 48px; }
-.contact-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 40px; }
-.ring-cta {
-  position: relative; display: grid; place-items: center; flex: none;
-  width: clamp(170px, 18vw, 250px); aspect-ratio: 1; border-radius: 50%;
-  background: var(--ink); color: var(--gold);
-  transition: transform var(--med) var(--ease);
+.contact-inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 560px); align-items: start; gap: clamp(48px, 6vw, 96px); }
+/* Sized to the text column, so the heading stays on two lines at any width */
+.contact-copy { container-type: inline-size; }
+.contact .mega-xl { font-size: clamp(48px, 16.5cqi, 120px); }
+.contact-next { margin-top: 40px; max-width: 520px; }
+.contact-next-title, .contact-direct > p { font-size: 12px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; }
+.contact-next ol { margin-top: 14px; border-top: 1px solid rgba(10, 20, 40, 0.2); }
+.contact-next li { display: flex; gap: 18px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid rgba(10, 20, 40, 0.2); font-weight: 600; }
+.contact-next li span { flex: none; min-width: 28px; font-family: var(--display); font-size: 20px; line-height: 1; }
+.contact-direct { margin-top: 36px; }
+.contact-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 12px; }
+.contact-mail {
+  display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: clamp(18px, 1.6vw, 22px);
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat; padding-bottom: 2px;
+  transition: background-size var(--med) var(--ease);
 }
-.ring-cta:hover { transform: scale(1.05); }
-.ring-text { position: absolute; inset: 0; width: 100%; height: 100%; animation: spin 18s linear infinite; }
-.ring-text text { font-family: var(--display); font-size: 17px; letter-spacing: 3.2px; fill: currentColor; }
-.ring-core {
-  display: grid; place-items: center; width: 46%; aspect-ratio: 1; border-radius: 50%;
-  background: var(--gold); color: var(--ink); transition: transform var(--med) var(--ease);
+.contact-mail:hover { background-size: 100% 2px; }
+
+/* Form card: dark panel on the gold section */
+.contact-card {
+  padding: clamp(24px, 3vw, 40px); border-radius: 28px;
+  background: var(--ink); color: var(--ivory);
+  box-shadow: 0 40px 80px -40px rgba(10, 20, 40, 0.75);
 }
-.ring-cta:hover .ring-core { transform: rotate(45deg); }
+.contact-form { display: grid; gap: 22px; }
+.cf-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.cf-field { display: grid; gap: 8px; min-width: 0; border: 0; padding: 0; margin: 0; }
+.cf-field > label, .cf-field > legend { font-size: 13px; font-weight: 700; letter-spacing: 0.04em; color: rgba(244, 237, 224, 0.85); padding: 0; }
+.cf-field > legend { margin-bottom: 8px; }
+.cf-optional { font-weight: 500; color: rgba(244, 237, 224, 0.55); }
+.contact-form input[type="text"],
+.contact-form input[type="email"],
+.contact-form select,
+.contact-form textarea {
+  width: 100%; min-height: 50px; padding: 12px 16px; border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05); color: var(--ivory);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font: inherit; font-size: 16px;
+  transition: border-color var(--fast), background var(--fast), box-shadow var(--fast);
+}
+.contact-form textarea { resize: vertical; min-height: 128px; line-height: 1.55; }
+.contact-form ::placeholder { color: rgba(244, 237, 224, 0.4); }
+.contact-form select { appearance: none; cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, var(--gold) 50%), linear-gradient(135deg, var(--gold) 50%, transparent 50%);
+  background-position: calc(100% - 22px) 50%, calc(100% - 16px) 50%; background-size: 6px 6px; background-repeat: no-repeat; padding-right: 44px; }
+.contact-form select option { background: var(--ink); color: var(--ivory); }
+.contact-form input:hover, .contact-form select:hover, .contact-form textarea:hover { border-color: rgba(255, 255, 255, 0.3); }
+.contact-form input:focus-visible, .contact-form select:focus-visible, .contact-form textarea:focus-visible {
+  outline: none; border-color: var(--gold); background: rgba(255, 255, 255, 0.08); box-shadow: 0 0 0 3px rgba(212, 178, 106, 0.3);
+}
+.contact-form [aria-invalid="true"] { border-color: #ff9b8a; }
+.cf-error { font-size: 13.5px; font-weight: 600; color: #ffb4a6; }
+.cf-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.cf-chip { position: relative; cursor: pointer; }
+.cf-chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.cf-chip span {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18); font-size: 14px; font-weight: 700;
+  transition: background var(--fast), color var(--fast), border-color var(--fast);
+}
+.cf-chip:hover span { border-color: rgba(255, 255, 255, 0.4); }
+.cf-chip input:checked + span { background: var(--gold); color: var(--ink); border-color: var(--gold); }
+.cf-chip input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: 3px; }
+.cf-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; margin-top: 4px; }
+.cf-note { font-size: 13.5px; color: rgba(244, 237, 224, 0.6); max-width: 220px; }
+.cf-status:empty { display: none; }
+.cf-status { display: flex; gap: 10px; align-items: flex-start; padding: 14px 16px; border-radius: 14px; background: rgba(212, 178, 106, 0.12); color: var(--ivory); font-size: 14.5px; line-height: 1.5; }
+.cf-status svg { flex: none; margin-top: 3px; color: var(--gold); }
+.cf-status a { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
 
 /* ==========================================================================
    Case study
@@ -922,6 +975,8 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
   .svc-head { grid-template-columns: 1fr; gap: 28px; }
   .process-grid { grid-template-columns: 1fr; }
   .process-intro { position: static; }
+  .contact-inner { grid-template-columns: 1fr; }
+  .contact-card { max-width: 680px; }
   .svc-row { grid-template-columns: 56px minmax(0, 1fr) 64px; gap: 20px 24px; padding-inline: 0; }
   .svc-num { align-self: center; }
   .svc-title { grid-column: 2; }
@@ -939,7 +994,6 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
   .hero-foot { flex-direction: column; align-items: flex-start; }
   .scroll-cue { display: none; }
   .contact-inner { grid-template-columns: 1fr; }
-  .ring-cta { justify-self: start; }
 }
 @media (max-width: 680px) {
   body { font-size: 16px; }
@@ -966,8 +1020,10 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
   .team-aside { grid-template-columns: 1fr; }
   .timeline { padding-left: 44px; --rail: 10px; }
   .tl-dot { left: calc(var(--rail) - 44px - 9px); width: 18px; height: 18px; }
-  .contact-actions { flex-direction: column; }
-  .contact-actions .btn { width: 100%; white-space: normal; text-align: center; }
+  .cf-row { grid-template-columns: 1fr; }
+  .cf-foot .btn { width: 100%; }
+  .cf-note { max-width: none; }
+  .contact-mail { font-size: 17px; word-break: break-all; }
   .facts { grid-template-columns: 1fr; }
   .chapter { grid-template-columns: 1fr; gap: 12px; padding: 32px 0; }
   .case-art { aspect-ratio: 4 / 3; }

@@ -104,5 +104,15 @@ export const process = [
   },
 ];
 
+// Options for the contact form. Edit freely.
+export const projectTypes = ["Web app or SaaS", "Dashboard", "Backend or API", "AI feature", "Something else"];
+export const budgets = ["Under $5k", "$5k to $15k", "$15k to $40k", "$40k+", "Not sure yet"];
+
+// "What happens next" list beside the contact form.
+export const contactSteps = [
+  "We read your message and reply with a few questions.",
+  "A short call to understand the goal and agree the scope.",
+  "You get a clear plan, timeline and estimate.",
+];
 
 export const stack = ["Next.js", "React", "TypeScript", "NestJS", "Laravel", "Supabase", "PostgreSQL"];
