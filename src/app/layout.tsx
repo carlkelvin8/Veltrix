@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { Anton } from "next/font/google";
 import "./globals.css";
 import { site } from "@/data/site";
+import { shareImage, siteDescription, siteUrl } from "@/lib/seo";
 import { Effects } from "@/components/Effects";
 import { Cursor } from "@/components/Cursor";
 import { ScrollProgress } from "@/components/ScrollProgress";
@@ -27,8 +28,28 @@ const display = Anton({
 });
 
 export const metadata: Metadata = {
-  title: { default: `${site.name} | Portfolio`, template: `%s | ${site.name}` },
-  description: `${site.hero.title} ${site.hero.accent} ${site.hero.text}`,
+  metadataBase: new URL(siteUrl),
+  title: { default: `${site.name} | Web apps, dashboards and AI`, template: `%s | ${site.name}` },
+  description: siteDescription,
+  applicationName: site.name,
+  keywords: ["software development", "web app development", "dashboards", "backend development", "AI features", "Next.js", "startups"],
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    siteName: site.name,
+    locale: "en_US",
+    url: "/",
+    title: `${site.name}: software and AI, engineered with care`,
+    description: siteDescription,
+    images: [shareImage],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${site.name}: software and AI, engineered with care`,
+    description: siteDescription,
+    images: [shareImage],
+  },
+  robots: { index: true, follow: true },
 };
 
 export const viewport: Viewport = {

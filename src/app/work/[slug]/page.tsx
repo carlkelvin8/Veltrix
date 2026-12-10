@@ -6,6 +6,8 @@ import { Footer } from "@/components/Footer";
 import { ProjectArt } from "@/components/ProjectArt";
 import { ArrowLeft, ArrowRight } from "@/components/Icons";
 import { getProject, projects } from "@/data/projects";
+import { site } from "@/data/site";
+import { shareImage } from "@/lib/seo";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -16,7 +18,26 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const project = getProject(slug);
-  return project ? { title: project.title, description: project.summary } : {};
+  if (!project) return {};
+  const path = `/work/${project.slug}`;
+  const title = `${project.title} case study`;
+  return {
+    title,
+    description: project.summary,
+    alternates: { canonical: path },
+    // Sample entries stay out of search results until they're replaced with real work.
+    robots: project.placeholder ? { index: false, follow: true } : undefined,
+    // openGraph and twitter replace the layout's values as a whole, so the image is repeated here.
+    openGraph: {
+      type: "article",
+      siteName: site.name,
+      url: path,
+      title: `${title} | ${site.name}`,
+      description: project.summary,
+      images: [shareImage],
+    },
+    twitter: { card: "summary_large_image", title: `${title} | ${site.name}`, description: project.summary, images: [shareImage] },
+  };
 }
 
 export default async function ProjectPage({ params }: Props) {
