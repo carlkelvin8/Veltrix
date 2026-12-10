@@ -2,8 +2,8 @@
 export const site = {
   name: "Veltrix AI Solutions",
   shortName: "Veltrix",
-  // TODO: replace with your real email address and (optional) social links.
-  email: "hello@your-domain.com",
+  // TODO: replace the social links below with your real profiles.
+  email: "veltrixsolutions23@gmail.com",
   links: [
     { label: "Facebook", href: "https://facebook.com/" },
     { label: "LinkedIn", href: "https://linkedin.com/" },
