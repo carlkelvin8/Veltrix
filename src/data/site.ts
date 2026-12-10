@@ -60,7 +60,7 @@ export const teamPoints = ["No hand-offs", "Design and engineering in-house", "O
 export const team = [
   {
     name: "Kent Clark Sto Domingo",
-    role: "Co-founder",
+    role: "CMO",
     bio: "",
     photo: "/team/member-1.webp",
     width: 1086,
@@ -68,7 +68,7 @@ export const team = [
   },
   {
     name: "Carl Manahan",
-    role: "Co-founder",
+    role: "CEO",
     bio: "",
     photo: "/team/member-2.jpg",
     width: 1240,
@@ -76,7 +76,7 @@ export const team = [
   },
   {
     name: "Joshua Abella",
-    role: "Co-founder",
+    role: "COO",
     bio: "",
     photo: "/team/member-3.webp",
     width: 1334,
