@@ -268,7 +268,7 @@ export default function Home() {
                       alt={`Portrait of ${m.name}, ${m.role}`}
                       width={m.width}
                       height={m.height}
-                      sizes="(max-width: 680px) 90vw, (max-width: 1080px) 45vw, 600px"
+                      sizes="(max-width: 680px) 90vw, (max-width: 1280px) 33vw, 420px"
                     />
                     <div className="member-plate">
                       <h3>{m.name}</h3>

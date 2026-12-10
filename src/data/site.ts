@@ -74,6 +74,14 @@ export const team = [
     width: 1240,
     height: 1772,
   },
+  {
+    name: "Joshua Abella",
+    role: "Co-founder",
+    bio: "",
+    photo: "/team/member-3.webp",
+    width: 1334,
+    height: 2000,
+  },
 ];
 
 // `when` is a rough guide shown beside each step; adjust it to how you actually work.
