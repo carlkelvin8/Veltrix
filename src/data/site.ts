@@ -82,6 +82,14 @@ export const team = [
     width: 1334,
     height: 2000,
   },
+  {
+    name: "Jhoiza Mae Lampano",
+    role: "CFO",
+    bio: "",
+    photo: "/team/member-4.webp",
+    width: 1086,
+    height: 1448,
+  },
 ];
 
 // `when` is a rough guide shown beside each step; adjust it to how you actually work.
