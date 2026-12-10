@@ -54,6 +54,9 @@ export const principles = [
 ];
 
 // Team shown on the home page. `bio` is optional: leave it empty to hide it. Photos live in /public/team.
+// Short points shown beside the team heading.
+export const teamPoints = ["No hand-offs", "Design and engineering in-house", "One team, start to finish"];
+
 export const team = [
   {
     name: "Kent Clark Sto Domingo",

@@ -6,7 +6,7 @@ import { ProjectArt } from "@/components/ProjectArt";
 import { CopyEmail } from "@/components/CopyEmail";
 import { OrbitBadge, RingText, StarBadge } from "@/components/Badge";
 import { ArrowRight, ArrowUpRight, Mail, ServiceGlyph } from "@/components/Icons";
-import { site, services, principles, team, process, stack } from "@/data/site";
+import { site, services, principles, team, teamPoints, process, stack } from "@/data/site";
 import { projects } from "@/data/projects";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -220,9 +220,14 @@ export default function Home() {
                   The people <span className="mega-line">behind Veltrix.</span>
                 </h2>
               </div>
-              <p className="flat-lead" data-reveal>
-                You work directly with the people who design and build your product, from the first call to launch day.
-              </p>
+              <div className="team-aside" data-reveal>
+                <p className="flat-lead">
+                  You work directly with the people who design and build your product, from the first call to launch day.
+                </p>
+                <ul className="team-points">
+                  {teamPoints.map((t) => <li key={t}>{t}</li>)}
+                </ul>
+              </div>
             </div>
             <ul className="team-grid">
               {team.map((m, i) => (
@@ -233,14 +238,14 @@ export default function Home() {
                       alt={`Portrait of ${m.name}, ${m.role}`}
                       width={m.width}
                       height={m.height}
-                      sizes="(max-width: 680px) 90vw, (max-width: 1080px) 45vw, 520px"
+                      sizes="(max-width: 680px) 90vw, (max-width: 1080px) 45vw, 600px"
                     />
+                    <div className="member-plate">
+                      <h3>{m.name}</h3>
+                      <p className="member-role">{m.role}</p>
+                    </div>
                   </div>
-                  <div className="member-body">
-                    <h3>{m.name}</h3>
-                    <p className="member-role">{m.role}</p>
-                    {m.bio && <p>{m.bio}</p>}
-                  </div>
+                  {m.bio && <p className="member-bio">{m.bio}</p>}
                 </li>
               ))}
             </ul>
