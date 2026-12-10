@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, Copy, Mail } from "./Icons";
+import { ArrowLeft, ArrowRight, Check, Copy, Mail, User } from "./Icons";
 
 type Props = { email: string; projectTypes: string[]; budgets: string[] };
 type Field = "type" | "name" | "email" | "message";
@@ -28,6 +28,46 @@ const STARTERS = [
   { label: "Who it's for", text: "Who it's for: " },
   { label: "Deadline", text: "Deadline: " },
 ];
+
+// Common email providers, used to catch typos such as "gmial.com" before the reply bounces.
+const EMAIL_DOMAINS = ["gmail.com", "yahoo.com", "outlook.com", "hotmail.com", "icloud.com", "live.com", "ymail.com", "proton.me"];
+// Real providers that sit close to the ones above; never "correct" these.
+const KNOWN_DOMAINS = new Set(["mail.com", "aol.com", "me.com", "msn.com", "gmx.com", "zoho.com", "yandex.com", "pm.me", "protonmail.com"]);
+
+function editDistance(a: string, b: string) {
+  const row = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    let prev = row[0];
+    row[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const temp = row[j];
+      row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = temp;
+    }
+  }
+  return row[b.length];
+}
+
+/** Returns a corrected address when the domain looks like a typo of a common provider, otherwise null. */
+function suggestEmail(raw: string): string | null {
+  const v = raw.trim();
+  const at = v.lastIndexOf("@");
+  if (at < 1) return null;
+  const local = v.slice(0, at);
+  const domain = v.slice(at + 1).toLowerCase();
+  if (!domain || EMAIL_DOMAINS.includes(domain) || KNOWN_DOMAINS.has(domain)) return null;
+  if (!domain.includes(".") && EMAIL_DOMAINS.includes(`${domain}.com`)) return `${local}@${domain}.com`;
+  let best: string | null = null;
+  let bestDistance = 3;
+  for (const d of EMAIL_DOMAINS) {
+    const dist = editDistance(domain, d);
+    if (dist > 0 && dist < bestDistance) {
+      best = d;
+      bestDistance = dist;
+    }
+  }
+  return best ? `${local}@${best}` : null;
+}
 
 // The visitor's own words, without the starter labels, so labels alone can't meet the minimum.
 function ownWords(v: string) {
@@ -77,6 +117,8 @@ export function ContactForm({ email, projectTypes, budgets }: Props) {
   const [values, setValues] = useState<Values>({ type: "", budget: "", message: "", name: "", email: "" });
   const [errors, setErrors] = useState<Errors>({});
   const [brief, setBrief] = useState<Brief | null>(null);
+  const [touched, setTouched] = useState<Partial<Record<Field, boolean>>>({});
+  const [emailSuggestion, setEmailSuggestion] = useState<string | null>(null);
   const [copied, setCopied] = useState<"idle" | "copied" | "failed">("idle");
   const formRef = useRef<HTMLFormElement>(null);
   const moved = useRef(false);
@@ -98,6 +140,7 @@ export function ContactForm({ email, projectTypes, budgets }: Props) {
 
   const set = (k: keyof Values, v: string) => {
     setValues((s) => ({ ...s, [k]: v }));
+    if (k === "email") setEmailSuggestion(null);
     setBrief(null);
     // Once a field shows an error, re-check as they type so it clears the moment it's fixed.
     if (k !== "budget" && errors[k]) setErrors((e) => ({ ...e, [k]: checkField(k, v) }));
@@ -162,6 +205,15 @@ export function ContactForm({ email, projectTypes, budgets }: Props) {
     });
   };
 
+  const isValid = (f: "name" | "email") => !!touched[f] && !errors[f] && !checkField(f, values[f]);
+
+  const applySuggestion = (fixed: string) => {
+    set("email", fixed);
+    setErrors((e) => ({ ...e, email: checkField("email", fixed) }));
+    setTouched((t) => ({ ...t, email: true }));
+    formRef.current?.querySelector<HTMLInputElement>('[name="email"]')?.focus();
+  };
+
   const edit = (i: number) => {
     setFromReview(true);
     goTo(i, "back");
@@ -194,6 +246,8 @@ export function ContactForm({ email, projectTypes, budgets }: Props) {
       const value = e.currentTarget.value;
       // Moving to a starter button inside the same box isn't leaving the field.
       if (e.relatedTarget instanceof HTMLElement && e.relatedTarget.closest(".cf-textbox")) return;
+      if (value.trim()) setTouched((t) => (t[f] ? t : { ...t, [f]: true }));
+      if (f === "email") setEmailSuggestion(suggestEmail(value));
       if (value.trim() || errors[f]) setErrors((s) => ({ ...s, [f]: checkField(f, value) }));
     },
   });
@@ -338,23 +392,55 @@ export function ContactForm({ email, projectTypes, budgets }: Props) {
 
         <div {...stepProps(3)}>
           {heading(3)}
-          <div className="cf-row">
+          <div className="cf-contact-fields">
             <div className="cf-field">
               <label htmlFor={`${id}-name`}>Your name</label>
-              <input type="text" autoComplete="name" {...textProps("name")} aria-describedby={errors.name ? errorId("name") : undefined} />
+              <div className={`cf-input${isValid("name") ? " is-valid" : ""}`}>
+                <User size={18} className="cf-input-icon" />
+                <input
+                  type="text"
+                  autoComplete="name"
+                  autoCapitalize="words"
+                  placeholder="Full name"
+                  {...textProps("name")}
+                  aria-describedby={errors.name ? errorId("name") : undefined}
+                />
+                <Check size={18} className="cf-input-ok" />
+              </div>
               {error("name")}
             </div>
             <div className="cf-field">
               <label htmlFor={`${id}-email`}>Email</label>
-              <input
-                type="email"
-                autoComplete="email"
-                inputMode="email"
-                spellCheck={false}
-                {...textProps("email")}
-                aria-describedby={errors.email ? errorId("email") : undefined}
-              />
+              <div className={`cf-input${isValid("email") && !emailSuggestion ? " is-valid" : ""}`}>
+                <Mail size={18} className="cf-input-icon" />
+                <input
+                  type="email"
+                  autoComplete="email"
+                  inputMode="email"
+                  autoCapitalize="off"
+                  spellCheck={false}
+                  placeholder="you@company.com"
+                  {...textProps("email")}
+                  aria-describedby={
+                    [errors.email ? errorId("email") : "", emailSuggestion ? `${id}-email-suggest` : ""]
+                      .filter(Boolean)
+                      .join(" ") || undefined
+                  }
+                />
+                <Check size={18} className="cf-input-ok" />
+              </div>
               {error("email")}
+              <div aria-live="polite" className="cf-suggest-region">
+                {emailSuggestion && (
+                  <p className="cf-suggest" id={`${id}-email-suggest`}>
+                    Did you mean{" "}
+                    <button type="button" onClick={() => applySuggestion(emailSuggestion)}>
+                      {emailSuggestion}
+                    </button>
+                    ?
+                  </p>
+                )}
+              </div>
             </div>
           </div>
         </div>

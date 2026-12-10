@@ -47,6 +47,9 @@ export const Copy = (p: IconProps) => (
 export const Mail = (p: IconProps) => (
   <Icon {...p}><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m4 7 8 6 8-6" /></Icon>
 );
+export const User = (p: IconProps) => (
+  <Icon {...p}><circle cx="12" cy="8.5" r="3.75" /><path d="M4.75 20a7.25 7.25 0 0 1 14.5 0" /></Icon>
+);
 export const Menu = (p: IconProps) => (
   <Icon {...p}><path d="M4 8h16" /><path d="M4 16h16" /></Icon>
 );
