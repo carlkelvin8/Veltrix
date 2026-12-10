@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Check, Copy } from "./Icons";
+import { copyText } from "@/lib/copyText";
 
 export function CopyEmail({ email, className = "btn btn-ghost" }: { email: string; className?: string }) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
@@ -13,12 +14,7 @@ export function CopyEmail({ email, className = "btn btn-ghost" }: { email: strin
   }, [state]);
 
   const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(email);
-      setState("copied");
-    } catch {
-      setState("failed");
-    }
+    setState((await copyText(email)) ? "copied" : "failed");
   };
 
   return (
