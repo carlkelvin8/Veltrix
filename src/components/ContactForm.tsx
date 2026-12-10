@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Copy, Mail, Pencil, User } from "./Icons";
 import { copyText } from "@/lib/copyText";
+import { track } from "@vercel/analytics";
 
 type Props = { email: string; projectTypes: string[]; budgets: string[] };
 type Field = "type" | "name" | "email" | "message";
@@ -177,6 +178,8 @@ export function ContactForm({ email, projectTypes, budgets }: Props) {
     }
     const b = buildBrief(values);
     setBrief(b);
+    // Only the chosen options are sent, never the visitor's name, email or message.
+    track("Brief sent", { type: values.type || "Not set", budget: values.budget || "Not set" });
     window.location.href = `mailto:${email}?subject=${encodeURIComponent(b.subject)}&body=${encodeURIComponent(b.body)}`;
   };
 
@@ -225,6 +228,7 @@ export function ContactForm({ email, projectTypes, budgets }: Props) {
     const b = buildBrief(values);
     const ok = await copyText(`To: ${email}\nSubject: ${b.subject}\n\n${b.body}`);
     setCopied(ok ? "copied" : "failed");
+    if (ok) track("Brief copied");
   };
 
   const errorId = (f: Field) => `${id}-${f}-error`;

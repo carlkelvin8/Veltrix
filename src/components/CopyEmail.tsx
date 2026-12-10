@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Check, Copy } from "./Icons";
 import { copyText } from "@/lib/copyText";
+import { track } from "@vercel/analytics";
 
 export function CopyEmail({ email, className = "btn btn-ghost" }: { email: string; className?: string }) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
@@ -14,7 +15,9 @@ export function CopyEmail({ email, className = "btn btn-ghost" }: { email: strin
   }, [state]);
 
   const copy = async () => {
-    setState((await copyText(email)) ? "copied" : "failed");
+    const ok = await copyText(email);
+    setState(ok ? "copied" : "failed");
+    if (ok) track("Email copied");
   };
 
   return (

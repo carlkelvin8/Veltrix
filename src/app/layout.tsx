@@ -7,6 +7,7 @@ import { shareImage, siteDescription, siteUrl } from "@/lib/seo";
 import { Effects } from "@/components/Effects";
 import { Cursor } from "@/components/Cursor";
 import { ScrollProgress } from "@/components/ScrollProgress";
+import { Analytics } from "@vercel/analytics/next";
 
 const manrope = localFont({
   src: [
@@ -71,6 +72,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Effects />
         <Cursor />
         <ScrollProgress />
+        {/* Cookieless page views; only reports once Analytics is switched on in the Vercel project. */}
+        <Analytics />
       </body>
     </html>
   );
