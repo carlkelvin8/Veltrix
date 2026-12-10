@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, Copy, Mail, User } from "./Icons";
+import { ArrowLeft, ArrowRight, Check, Copy, Mail, Pencil, User } from "./Icons";
 
 type Props = { email: string; projectTypes: string[]; budgets: string[] };
 type Field = "type" | "name" | "email" | "message";
@@ -69,6 +69,31 @@ function suggestEmail(raw: string): string | null {
   return best ? `${local}@${best}` : null;
 }
 
+/** Copies text, falling back to a hidden textarea where the Clipboard API is blocked. */
+async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.cssText = "position:fixed;top:0;left:0;opacity:0;pointer-events:none";
+    const active = document.activeElement as HTMLElement | null;
+    document.body.appendChild(area);
+    area.select();
+    let ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch {
+      ok = false;
+    }
+    area.remove();
+    active?.focus();
+    return ok;
+  }
+}
+
 // The visitor's own words, without the starter labels, so labels alone can't meet the minimum.
 function ownWords(v: string) {
   return STARTERS.reduce((t, p) => t.split(p.text.trim()).join(""), v).trim();
@@ -119,6 +144,7 @@ export function ContactForm({ email, projectTypes, budgets }: Props) {
   const [brief, setBrief] = useState<Brief | null>(null);
   const [touched, setTouched] = useState<Partial<Record<Field, boolean>>>({});
   const [emailSuggestion, setEmailSuggestion] = useState<string | null>(null);
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const [copied, setCopied] = useState<"idle" | "copied" | "failed">("idle");
   const formRef = useRef<HTMLFormElement>(null);
   const moved = useRef(false);
@@ -220,13 +246,9 @@ export function ContactForm({ email, projectTypes, budgets }: Props) {
   };
 
   const copyBrief = async () => {
-    if (!brief) return;
-    try {
-      await navigator.clipboard.writeText(`To: ${email}\nSubject: ${brief.subject}\n\n${brief.body}`);
-      setCopied("copied");
-    } catch {
-      setCopied("failed");
-    }
+    const b = buildBrief(values);
+    const ok = await copyText(`To: ${email}\nSubject: ${b.subject}\n\n${b.body}`);
+    setCopied(ok ? "copied" : "failed");
   };
 
   const errorId = (f: Field) => `${id}-${f}-error`;
@@ -269,6 +291,8 @@ export function ContactForm({ email, projectTypes, budgets }: Props) {
   );
 
   const ownLength = ownWords(values.message).length;
+  const preview = buildBrief(values);
+  const detailsLong = values.message.trim().length > 220 || values.message.trim().split("\n").length > 4;
   const remaining = MESSAGE_MIN - ownLength;
   const starters = STARTERS.filter((p) => !values.message.toLowerCase().includes(p.text.trim().toLowerCase()));
   const progress = Math.min(step, REVIEW);
@@ -449,25 +473,65 @@ export function ContactForm({ email, projectTypes, budgets }: Props) {
           <div data-step={REVIEW} className={`cf-step cf-step-${dir}`} hidden={step !== REVIEW}>
             <div className="cf-step-head">
               <h3 className="cf-step-title" tabIndex={-1}>Review your brief</h3>
-              <p className="cf-step-text">Check the details, then we&apos;ll open your email app with everything filled in.</p>
+              <p className="cf-step-text">This is the email we&apos;ll open for you. Change anything before sending.</p>
             </div>
-            <dl className="cf-review">
-              {[
-                { label: "Project", value: values.type, step: 0 },
-                { label: "Budget", value: values.budget || "Not specified", step: 1 },
-                { label: "Details", value: values.message.trim(), step: 2, long: true },
-                { label: "Name", value: values.name.trim(), step: 3 },
-                { label: "Email", value: values.email.trim(), step: 3 },
-              ].map((r) => (
-                <div key={r.label} className="cf-review-row">
-                  <dt>{r.label}</dt>
-                  <dd className={r.long ? "is-long" : undefined}>{r.value}</dd>
-                  <button type="button" className="cf-edit" onClick={() => edit(r.step)}>
-                    Edit<span className="sr-only"> {r.label.toLowerCase()}</span>
-                  </button>
+            <div className="cf-mail">
+              <dl className="cf-mail-head">
+                <div><dt>To</dt><dd>{email}</dd></div>
+                <div><dt>Subject</dt><dd>{preview.subject}</dd></div>
+              </dl>
+              <div className="cf-mail-body">
+                <div className="cf-mail-part">
+                  <p className="cf-mail-label">Project</p>
+                  <div className="cf-mail-chips">
+                    <button type="button" className="cf-mail-chip" onClick={() => edit(0)}>
+                      <span className="sr-only">Change project type, now </span>
+                      {values.type}
+                      <Pencil size={14} />
+                    </button>
+                    <button type="button" className={`cf-mail-chip${values.budget ? "" : " is-empty"}`} onClick={() => edit(1)}>
+                      <span className="sr-only">Change budget, now </span>
+                      {values.budget || "No budget given"}
+                      <Pencil size={14} />
+                    </button>
+                  </div>
                 </div>
-              ))}
-            </dl>
+                <div className="cf-mail-part">
+                  <div className="cf-mail-label-row">
+                    <p className="cf-mail-label">Details</p>
+                    <button type="button" className="cf-edit" onClick={() => edit(2)}>
+                      Edit<span className="sr-only"> details</span>
+                    </button>
+                  </div>
+                  <p id={`${id}-review-details`} className={`cf-mail-text${detailsLong && !detailsOpen ? " is-clamped" : ""}`}>
+                    {values.message.trim()}
+                  </p>
+                  {detailsLong && (
+                    <button
+                      type="button"
+                      className="cf-more"
+                      aria-expanded={detailsOpen}
+                      aria-controls={`${id}-review-details`}
+                      onClick={() => setDetailsOpen((o) => !o)}
+                    >
+                      {detailsOpen ? "Show less" : "Show all"}
+                    </button>
+                  )}
+                </div>
+                <div className="cf-mail-part">
+                  <div className="cf-mail-label-row">
+                    <p className="cf-mail-label">From</p>
+                    <button type="button" className="cf-edit" onClick={() => edit(3)}>
+                      Edit<span className="sr-only"> name and email</span>
+                    </button>
+                  </div>
+                  <p className="cf-mail-from">
+                    <strong>{values.name.trim()}</strong>
+                    <span>{values.email.trim()}</span>
+                  </p>
+                </div>
+              </div>
+            </div>
           </div>
         )}
       </div>
@@ -478,11 +542,18 @@ export function ContactForm({ email, projectTypes, budgets }: Props) {
             <ArrowLeft size={18} /> Back
           </button>
         )}
+        {enhanced && step === REVIEW && (
+          <button type="button" className="cf-copy" onClick={copyBrief}>
+            {copied === "copied" ? <Check size={18} /> : <Copy size={18} />}
+            {copied === "copied" ? "Copied" : copied === "failed" ? "Copy failed" : "Copy"}
+            <span className="sr-only"> the brief</span>
+          </button>
+        )}
         <button type="submit" className="btn btn-lg cf-next">
           {!enhanced
             ? "Send project brief"
             : step === REVIEW
-              ? brief ? "Open email again" : "Send project brief"
+              ? brief ? "Open email again" : "Open in email app"
               : fromReview
                 ? "Save and review"
                 : step === 1 && !values.budget
@@ -494,7 +565,11 @@ export function ContactForm({ email, projectTypes, budgets }: Props) {
         </button>
       </div>
       {(!enhanced || step === REVIEW) && !brief && (
-        <p className="cf-note">Opens your email app with the message ready to send.</p>
+        <p className="cf-note">
+          {enhanced
+            ? "Nothing is sent until you press send in your email app."
+            : "Opens your email app with the message ready to send."}
+        </p>
       )}
 
       <div className="cf-status" role="status" aria-live="polite">
@@ -503,13 +578,9 @@ export function ContactForm({ email, projectTypes, budgets }: Props) {
             <p className="cf-status-title"><Check size={16} /> Brief ready</p>
             <p>
               Your email app should now be open with everything filled in. Just press send there.
-              If nothing opened, copy the brief and email it to us yourself.
+              If nothing opened, press Copy and paste the brief into an email to us.
             </p>
             <div className="cf-status-actions">
-              <button type="button" className="btn btn-sm" onClick={copyBrief}>
-                {copied === "copied" ? <Check size={16} /> : <Copy size={16} />}
-                {copied === "copied" ? "Brief copied" : copied === "failed" ? "Copy failed" : "Copy the brief"}
-              </button>
               <a className="cf-status-mail" href={`mailto:${email}`}>
                 <Mail size={16} /> {email}
               </a>

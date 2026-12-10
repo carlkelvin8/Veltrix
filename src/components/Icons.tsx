@@ -50,6 +50,9 @@ export const Mail = (p: IconProps) => (
 export const User = (p: IconProps) => (
   <Icon {...p}><circle cx="12" cy="8.5" r="3.75" /><path d="M4.75 20a7.25 7.25 0 0 1 14.5 0" /></Icon>
 );
+export const Pencil = (p: IconProps) => (
+  <Icon {...p}><path d="M4 20h4L19 9a2.83 2.83 0 0 0-4-4L4 16v4Z" /><path d="m13.5 6.5 4 4" /></Icon>
+);
 export const Menu = (p: IconProps) => (
   <Icon {...p}><path d="M4 8h16" /><path d="M4 16h16" /></Icon>
 );
