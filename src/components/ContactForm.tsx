@@ -1,41 +1,94 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { ArrowRight, Check, Copy, Mail } from "./Icons";
+import { ArrowLeft, ArrowRight, Check, Copy, Mail } from "./Icons";
 
 type Props = { email: string; projectTypes: string[]; budgets: string[] };
-type Field = "name" | "email" | "message";
+type Field = "type" | "name" | "email" | "message";
 type Errors = Partial<Record<Field, string>>;
+type Values = { type: string; budget: string; message: string; name: string; email: string };
 type Brief = { subject: string; body: string };
 
 const LIMITS = { name: 80, email: 120, message: 2000 } as const;
 const MESSAGE_MIN = 20;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const FIELDS: Field[] = ["name", "email", "message"];
+
+// The questions, in order. The review screen comes after the last one.
+const STEPS: { label: string; title: string; text: string; fields: Field[] }[] = [
+  { label: "Project", title: "What are you building?", text: "Pick the closest match. We can refine it together later.", fields: ["type"] },
+  { label: "Budget", title: "What's your budget?", text: "Optional. A rough range helps us suggest the right scope.", fields: [] },
+  { label: "Details", title: "Tell us about the project", text: "What's the idea, who is it for, and is there a deadline?", fields: ["message"] },
+  { label: "You", title: "Where should we reply?", text: "We only use this to answer your brief.", fields: ["name", "email"] },
+];
+const REVIEW = STEPS.length;
+
+// Buttons under the details box that add a labelled line, to help people who don't know where to start.
+const STARTERS = [
+  { label: "The idea", text: "The idea: " },
+  { label: "Who it's for", text: "Who it's for: " },
+  { label: "Deadline", text: "Deadline: " },
+];
+
+// The visitor's own words, without the starter labels, so labels alone can't meet the minimum.
+function ownWords(v: string) {
+  return STARTERS.reduce((t, p) => t.split(p.text.trim()).join(""), v).trim();
+}
 
 function checkField(f: Field, raw: string): string | undefined {
   const v = raw.trim();
+  if (f === "type") return v ? undefined : "Pick the option that fits best, or choose Something else.";
   if (f === "name") return v ? undefined : "Please tell us your name.";
   if (f === "email") {
     if (!v) return "Please add your email so we can reply.";
     return EMAIL_RE.test(v) ? undefined : "That email doesn't look right. Check for typos.";
   }
-  return v.length >= MESSAGE_MIN
+  return ownWords(v).length >= MESSAGE_MIN
     ? undefined
     : `A sentence or two about the project helps us reply properly (${MESSAGE_MIN} characters or more).`;
 }
 
+function buildBrief(v: Values): Brief {
+  const name = v.name.trim();
+  const body = [
+    `Hi Veltrix,`,
+    ``,
+    v.message.trim(),
+    ``,
+    `Project type: ${v.type || "Not specified"}`,
+    `Budget: ${v.budget || "Not specified"}`,
+    ``,
+    name,
+    v.email.trim(),
+  ].join("\n");
+  return { subject: `New project${v.type ? `: ${v.type}` : ""} (from ${name})`, body };
+}
+
 /**
- * Project brief form. There is no backend: on submit it opens the visitor's email app
- * with a ready-made message to the studio address, so nothing is stored or sent by the site itself.
+ * Project brief, asked one question at a time. There is no backend: on send it opens the visitor's
+ * email app with a ready-made message to the studio address, so nothing is stored or sent by the site.
+ * Before JavaScript loads, every question shows at once and the form posts to the email app.
  */
 export function ContactForm({ email, projectTypes, budgets }: Props) {
   const id = useId();
+  const [enhanced, setEnhanced] = useState(false);
+  const [step, setStep] = useState(0);
+  const [dir, setDir] = useState<"next" | "back">("next");
+  const [fromReview, setFromReview] = useState(false);
+  const [values, setValues] = useState<Values>({ type: "", budget: "", message: "", name: "", email: "" });
   const [errors, setErrors] = useState<Errors>({});
   const [brief, setBrief] = useState<Brief | null>(null);
-  const [messageLength, setMessageLength] = useState(0);
   const [copied, setCopied] = useState<"idle" | "copied" | "failed">("idle");
-  const statusRef = useRef<HTMLDivElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const moved = useRef(false);
+  const messageRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => setEnhanced(true), []);
+
+  // After a step change, move focus to the new question so keyboard and screen reader users follow along.
+  useEffect(() => {
+    if (!moved.current) return;
+    formRef.current?.querySelector<HTMLElement>(`[data-step="${step}"] .cf-step-title`)?.focus({ preventScroll: true });
+  }, [step]);
 
   useEffect(() => {
     if (copied === "idle") return;
@@ -43,44 +96,75 @@ export function ContactForm({ email, projectTypes, budgets }: Props) {
     return () => window.clearTimeout(t);
   }, [copied]);
 
-  const setFieldError = (f: Field, message: string | undefined) =>
-    setErrors((e) => (e[f] === message ? e : { ...e, [f]: message }));
+  const set = (k: keyof Values, v: string) => {
+    setValues((s) => ({ ...s, [k]: v }));
+    setBrief(null);
+    // Once a field shows an error, re-check as they type so it clears the moment it's fixed.
+    if (k !== "budget" && errors[k]) setErrors((e) => ({ ...e, [k]: checkField(k, v) }));
+  };
 
-  const onSubmit = (ev: React.FormEvent<HTMLFormElement>) => {
-    ev.preventDefault();
-    const form = ev.currentTarget;
-    const data = new FormData(form);
+  const goTo = (next: number, direction: "next" | "back") => {
+    moved.current = true;
+    setDir(direction);
+    setStep(next);
+  };
+
+  const checkStep = (i: number) => {
     const found: Errors = {};
-    for (const f of FIELDS) {
-      const msg = checkField(f, String(data.get(f) ?? ""));
+    for (const f of STEPS[i].fields) {
+      const msg = checkField(f, values[f]);
       if (msg) found[f] = msg;
     }
-    setErrors(found);
-    const first = FIELDS.find((f) => found[f]);
-    if (first) {
-      form.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
-      return;
-    }
+    setErrors((e) => ({ ...e, ...Object.fromEntries(STEPS[i].fields.map((f) => [f, found[f]])) }));
+    const first = STEPS[i].fields.find((f) => found[f]);
+    if (first) formRef.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
+    return !first;
+  };
 
-    const name = String(data.get("name")).trim();
-    const type = String(data.get("type") ?? "");
-    const budget = String(data.get("budget") ?? "");
-    const body = [
-      `Hi Veltrix,`,
-      ``,
-      String(data.get("message")).trim(),
-      ``,
-      `Project type: ${type || "Not specified"}`,
-      `Budget: ${budget || "Not specified"}`,
-      ``,
-      `${name}`,
-      `${String(data.get("email")).trim()}`,
-    ].join("\n");
-    const subject = `New project${type ? `: ${type}` : ""} (from ${name})`;
-    setBrief({ subject, body });
-    window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    // Move focus to the result so keyboard and screen reader users land on the next step.
-    window.requestAnimationFrame(() => statusRef.current?.focus());
+  const send = () => {
+    // Re-check everything in case a field was edited out of order.
+    for (let i = 0; i < STEPS.length; i++) {
+      if (STEPS[i].fields.some((f) => checkField(f, values[f]))) {
+        goTo(i, "back");
+        window.requestAnimationFrame(() => checkStep(i));
+        return;
+      }
+    }
+    const b = buildBrief(values);
+    setBrief(b);
+    window.location.href = `mailto:${email}?subject=${encodeURIComponent(b.subject)}&body=${encodeURIComponent(b.body)}`;
+  };
+
+  // Enter in a text field, and the main button, both land here.
+  const onSubmit = (ev: React.FormEvent<HTMLFormElement>) => {
+    ev.preventDefault();
+    if (step === REVIEW) return send();
+    if (!checkStep(step)) return;
+    if (fromReview) {
+      setFromReview(false);
+      goTo(REVIEW, "next");
+    } else {
+      goTo(step + 1, "next");
+    }
+  };
+
+  const addStarter = (text: string) => {
+    const current = values.message;
+    const next = `${current}${current && !current.endsWith("\n") ? "\n" : ""}${text}`;
+    if (next.length > LIMITS.message) return;
+    set("message", next);
+    // Put the caret after the new label so they can keep typing.
+    window.requestAnimationFrame(() => {
+      const el = messageRef.current;
+      if (!el) return;
+      el.focus();
+      el.setSelectionRange(next.length, next.length);
+    });
+  };
+
+  const edit = (i: number) => {
+    setFromReview(true);
+    goTo(i, "back");
   };
 
   const copyBrief = async () => {
@@ -93,34 +177,52 @@ export function ContactForm({ email, projectTypes, budgets }: Props) {
     }
   };
 
-  const describedBy = (f: Field, ...extra: string[]) =>
-    [...extra, errors[f] ? `${id}-${f}-error` : ""].filter(Boolean).join(" ") || undefined;
+  const errorId = (f: Field) => `${id}-${f}-error`;
+  const error = (f: Field) =>
+    errors[f] ? <p className="cf-error" id={errorId(f)}>{errors[f]}</p> : null;
 
-  const fieldProps = (f: Field) => ({
+  const textProps = (f: "name" | "email" | "message") => ({
     id: `${id}-${f}`,
     name: f,
+    value: values[f],
+    maxLength: LIMITS[f],
     "aria-invalid": errors[f] ? true : undefined,
-    "aria-describedby": describedBy(f),
+    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => set(f, e.currentTarget.value),
     // Check a field when the visitor leaves it, but don't flag fields they only tabbed through.
     onBlur: (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-      if (e.currentTarget.value.trim() || errors[f]) setFieldError(f, checkField(f, e.currentTarget.value));
-    },
-    // Once a field shows an error, re-check as they type so it clears the moment it's fixed.
-    onInput: (e: React.FormEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-      if (errors[f]) setFieldError(f, checkField(f, e.currentTarget.value));
+      // Read the value now: the event's target is gone by the time a state updater runs.
+      const value = e.currentTarget.value;
+      // Moving to a starter button inside the same box isn't leaving the field.
+      if (e.relatedTarget instanceof HTMLElement && e.relatedTarget.closest(".cf-textbox")) return;
+      if (value.trim() || errors[f]) setErrors((s) => ({ ...s, [f]: checkField(f, value) }));
     },
   });
 
-  const error = (f: Field) =>
-    errors[f] ? (
-      <p className="cf-error" id={`${id}-${f}-error`}>{errors[f]}</p>
-    ) : null;
+  const stepProps = (i: number) => ({
+    "data-step": i,
+    className: `cf-step${enhanced ? ` cf-step-${dir}` : ""}`,
+    hidden: enhanced && step !== i,
+  });
 
-  const remaining = MESSAGE_MIN - messageLength;
+  const heading = (i: number) => (
+    <div className="cf-step-head">
+      <h3 className="cf-step-title" id={`${id}-step-${i}`} tabIndex={-1}>
+        {enhanced && <span className="cf-step-num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>}
+        {STEPS[i].title}
+      </h3>
+      <p className="cf-step-text" id={`${id}-step-${i}-text`}>{STEPS[i].text}</p>
+    </div>
+  );
+
+  const ownLength = ownWords(values.message).length;
+  const remaining = MESSAGE_MIN - ownLength;
+  const starters = STARTERS.filter((p) => !values.message.toLowerCase().includes(p.text.trim().toLowerCase()));
+  const progress = Math.min(step, REVIEW);
 
   return (
     <form
-      className="contact-form"
+      ref={formRef}
+      className={`contact-form${enhanced ? " is-stepped" : ""}`}
       noValidate
       onSubmit={onSubmit}
       aria-labelledby={`${id}-title`}
@@ -129,80 +231,187 @@ export function ContactForm({ email, projectTypes, budgets }: Props) {
       method="post"
       encType="text/plain"
     >
-      <div className="cf-head">
+      <div className="cf-top">
         <h3 id={`${id}-title`} className="cf-title">Project brief</h3>
-        <p className="cf-sub">About two minutes. Only name, email and a short note are required.</p>
-      </div>
-
-      <div className="cf-row">
-        <div className="cf-field">
-          <label htmlFor={`${id}-name`}>Your name</label>
-          <input type="text" autoComplete="name" maxLength={LIMITS.name} {...fieldProps("name")} />
-          {error("name")}
-        </div>
-        <div className="cf-field">
-          <label htmlFor={`${id}-email`}>Email</label>
-          <input type="email" autoComplete="email" inputMode="email" spellCheck={false} maxLength={LIMITS.email} {...fieldProps("email")} />
-          {error("email")}
-        </div>
-      </div>
-
-      <fieldset className="cf-field">
-        <legend>What are you building?</legend>
-        <div className="cf-chips">
-          {projectTypes.map((t, i) => (
-            <label key={t} className="cf-chip">
-              <input type="radio" name="type" value={t} defaultChecked={i === 0} />
-              <span>{t}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-
-      <fieldset className="cf-field">
-        <legend>Budget <span className="cf-optional">(optional)</span></legend>
-        <div className="cf-chips">
-          {budgets.map((b) => (
-            <label key={b} className="cf-chip">
-              <input type="radio" name="budget" value={b} />
-              <span>{b}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-
-      <div className="cf-field">
-        <div className="cf-label-row">
-          <label htmlFor={`${id}-message`}>About the project</label>
-          <span className="cf-count" aria-hidden="true">
-            {messageLength.toLocaleString()} / {LIMITS.message.toLocaleString()}
-          </span>
-        </div>
-        <textarea
-          rows={5}
-          maxLength={LIMITS.message}
-          placeholder="What's the idea, who is it for, and is there a deadline?"
-          {...fieldProps("message")}
-          aria-describedby={describedBy("message", errors.message ? "" : `${id}-message-hint`)}
-          onChange={(e) => setMessageLength(e.currentTarget.value.length)}
-        />
-        {error("message") ?? (
-          <p className="cf-hint" id={`${id}-message-hint`}>
-            {remaining > 0
-              ? `${remaining} more character${remaining === 1 ? "" : "s"} needed.`
-              : <><Check size={14} /> Looks good.</>}
+        {enhanced && (
+          <p className="cf-count-steps">
+            {step === REVIEW ? "Review" : `Step ${step + 1} of ${STEPS.length}`}
           </p>
         )}
       </div>
 
-      <div className="cf-foot">
-        <button type="submit" className="btn btn-lg">
-          {brief ? "Open email again" : "Send project brief"} <ArrowRight size={18} />
-        </button>
-        <p className="cf-note">Opens your email app with the message ready to send.</p>
+      {enhanced && (
+        <ol className="cf-progress" aria-label="Progress">
+          {STEPS.map((s, i) => (
+            <li
+              key={s.label}
+              className={i < progress ? "is-done" : i === progress ? "is-current" : undefined}
+              aria-current={i === step ? "step" : undefined}
+            >
+              <span className="cf-progress-bar" aria-hidden="true" />
+              <span className="cf-progress-label">
+                {s.label}
+                <span className="sr-only">{i < progress ? " (done)" : ""}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      )}
+
+      <div className="cf-stage">
+        <fieldset
+          {...stepProps(0)}
+          aria-labelledby={`${id}-step-0`}
+          aria-describedby={errors.type ? errorId("type") : `${id}-step-0-text`}
+        >
+          {heading(0)}
+          <div className="cf-chips cf-chips-lg">
+            {projectTypes.map((t) => (
+              <label key={t} className="cf-chip">
+                <input
+                  type="radio"
+                  name="type"
+                  value={t}
+                  checked={values.type === t}
+                  onChange={() => set("type", t)}
+                  aria-invalid={errors.type ? true : undefined}
+                />
+                <span>{t}</span>
+              </label>
+            ))}
+          </div>
+          {error("type")}
+        </fieldset>
+
+        <fieldset {...stepProps(1)} aria-labelledby={`${id}-step-1`} aria-describedby={`${id}-step-1-text`}>
+          {heading(1)}
+          <div className="cf-chips cf-chips-lg">
+            {budgets.map((b) => (
+              <label key={b} className="cf-chip">
+                <input type="radio" name="budget" value={b} checked={values.budget === b} onChange={() => set("budget", b)} />
+                <span>{b}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <div {...stepProps(2)}>
+          {heading(2)}
+          <div className="cf-field">
+            <label htmlFor={`${id}-message`} className="sr-only">About the project</label>
+            <div
+              className={`cf-textbox${errors.message ? " is-invalid" : ""}${remaining <= 0 ? " is-ready" : ""}`}
+              style={{ ["--fill" as string]: Math.min(1, ownLength / MESSAGE_MIN) }}
+            >
+              <textarea
+                ref={messageRef}
+                rows={5}
+                placeholder="A few sentences is plenty. Not sure where to start? Use a starter below."
+                {...textProps("message")}
+                aria-describedby={errors.message ? errorId("message") : `${id}-message-hint`}
+              />
+              <span className="cf-meter" aria-hidden="true" />
+              <div className="cf-textbox-bar">
+                {starters.length > 0 && (
+                  <div className="cf-starters" role="group" aria-label="Starter lines">
+                    {starters.map((p) => (
+                      <button key={p.label} type="button" className="cf-starter" onClick={() => addStarter(p.text)}>
+                        <span aria-hidden="true">+</span> {p.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <span className="cf-count" aria-hidden="true">
+                  {values.message.length.toLocaleString()} / {LIMITS.message.toLocaleString()}
+                </span>
+              </div>
+            </div>
+            {error("message") ?? (
+              <p className={`cf-hint${remaining <= 0 ? " is-ok" : ""}`} id={`${id}-message-hint`}>
+                {remaining > 0
+                  ? `${remaining} more character${remaining === 1 ? "" : "s"} needed.`
+                  : <><Check size={14} /> Looks good.</>}
+              </p>
+            )}
+          </div>
+        </div>
+
+        <div {...stepProps(3)}>
+          {heading(3)}
+          <div className="cf-row">
+            <div className="cf-field">
+              <label htmlFor={`${id}-name`}>Your name</label>
+              <input type="text" autoComplete="name" {...textProps("name")} aria-describedby={errors.name ? errorId("name") : undefined} />
+              {error("name")}
+            </div>
+            <div className="cf-field">
+              <label htmlFor={`${id}-email`}>Email</label>
+              <input
+                type="email"
+                autoComplete="email"
+                inputMode="email"
+                spellCheck={false}
+                {...textProps("email")}
+                aria-describedby={errors.email ? errorId("email") : undefined}
+              />
+              {error("email")}
+            </div>
+          </div>
+        </div>
+
+        {enhanced && (
+          <div data-step={REVIEW} className={`cf-step cf-step-${dir}`} hidden={step !== REVIEW}>
+            <div className="cf-step-head">
+              <h3 className="cf-step-title" tabIndex={-1}>Review your brief</h3>
+              <p className="cf-step-text">Check the details, then we&apos;ll open your email app with everything filled in.</p>
+            </div>
+            <dl className="cf-review">
+              {[
+                { label: "Project", value: values.type, step: 0 },
+                { label: "Budget", value: values.budget || "Not specified", step: 1 },
+                { label: "Details", value: values.message.trim(), step: 2, long: true },
+                { label: "Name", value: values.name.trim(), step: 3 },
+                { label: "Email", value: values.email.trim(), step: 3 },
+              ].map((r) => (
+                <div key={r.label} className="cf-review-row">
+                  <dt>{r.label}</dt>
+                  <dd className={r.long ? "is-long" : undefined}>{r.value}</dd>
+                  <button type="button" className="cf-edit" onClick={() => edit(r.step)}>
+                    Edit<span className="sr-only"> {r.label.toLowerCase()}</span>
+                  </button>
+                </div>
+              ))}
+            </dl>
+          </div>
+        )}
       </div>
 
-      <div className="cf-status" role="status" aria-live="polite" ref={statusRef} tabIndex={-1}>
+      <div className="cf-foot">
+        {enhanced && step > 0 && !fromReview && (
+          <button type="button" className="cf-back" onClick={() => goTo(step - 1, "back")}>
+            <ArrowLeft size={18} /> Back
+          </button>
+        )}
+        <button type="submit" className="btn btn-lg cf-next">
+          {!enhanced
+            ? "Send project brief"
+            : step === REVIEW
+              ? brief ? "Open email again" : "Send project brief"
+              : fromReview
+                ? "Save and review"
+                : step === 1 && !values.budget
+                  ? "Skip"
+                  : step === REVIEW - 1
+                    ? "Review brief"
+                    : "Next"}
+          <ArrowRight size={18} />
+        </button>
+      </div>
+      {(!enhanced || step === REVIEW) && !brief && (
+        <p className="cf-note">Opens your email app with the message ready to send.</p>
+      )}
+
+      <div className="cf-status" role="status" aria-live="polite">
         {brief && (
           <>
             <p className="cf-status-title"><Check size={16} /> Brief ready</p>
