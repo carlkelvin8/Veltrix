@@ -8,6 +8,33 @@ import { OrbitBadge, RingText, StarBadge } from "@/components/Badge";
 import { ArrowRight, ArrowUpRight, Mail, ServiceGlyph } from "@/components/Icons";
 import { site, services, principles, team, teamPoints, process, stack } from "@/data/site";
 import { projects } from "@/data/projects";
+import { jsonLd, siteDescription, siteUrl } from "@/lib/seo";
+
+// Structured data so search engines can read who Veltrix is and what it offers.
+// Placeholder email and bare social homepages are left out until real ones are filled in.
+const orgSchema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "ProfessionalService",
+      "@id": `${siteUrl}/#org`,
+      name: site.name,
+      alternateName: site.shortName,
+      url: `${siteUrl}/`,
+      logo: `${siteUrl}/apple-icon.png`,
+      image: `${siteUrl}/og/veltrix.png`,
+      description: siteDescription,
+      ...(site.email.endsWith("your-domain.com") ? {} : { email: site.email }),
+      sameAs: site.links.map((l) => l.href).filter((href) => new URL(href).pathname.length > 1),
+      founder: team.map((m) => ({ "@type": "Person", name: m.name, jobTitle: m.role })),
+      makesOffer: services.map((s) => ({
+        "@type": "Offer",
+        itemOffered: { "@type": "Service", name: s.title, description: s.text },
+      })),
+    },
+    { "@type": "WebSite", "@id": `${siteUrl}/#website`, url: `${siteUrl}/`, name: site.name, publisher: { "@id": `${siteUrl}/#org` } },
+  ],
+};
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -35,6 +62,7 @@ export default function Home() {
   return (
     <>
       <Nav />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(orgSchema)} />
       <main id="main">
         {/* Scene 1, hero. Pinned: the type dims, fills with texture, then we fly through it. */}
         <section className="scene hero" data-scrub aria-labelledby="hero-title">
