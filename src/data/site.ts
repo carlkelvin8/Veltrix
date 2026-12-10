@@ -76,11 +76,33 @@ export const team = [
   },
 ];
 
+// `when` is a rough guide shown beside each step; adjust it to how you actually work.
 export const process = [
-  { title: "Discover", text: "We learn your goals, users and constraints, then agree on a focused scope." },
-  { title: "Design", text: "Flows and interfaces you can click through before any heavy building starts." },
-  { title: "Build", text: "Iterative delivery in small releases, with working software you can try every week." },
-  { title: "Launch", text: "Deployment, handover and support, so the product keeps working after go-live." },
+  {
+    title: "Discover",
+    when: "Week 1",
+    text: "We learn your goals, users and constraints, then agree on a focused scope.",
+    deliverables: ["Scope", "Priorities", "Estimate"],
+  },
+  {
+    title: "Design",
+    when: "Weeks 1-3",
+    text: "Flows and interfaces you can click through before any heavy building starts.",
+    deliverables: ["User flows", "Clickable prototype"],
+  },
+  {
+    title: "Build",
+    when: "Weekly releases",
+    text: "Iterative delivery in small releases, with working software you can try every week.",
+    deliverables: ["Weekly demos", "Staging link"],
+  },
+  {
+    title: "Launch",
+    when: "Go-live and after",
+    text: "Deployment, handover and support, so the product keeps working after go-live.",
+    deliverables: ["Deployment", "Handover", "Support"],
+  },
 ];
+
 
 export const stack = ["Next.js", "React", "TypeScript", "NestJS", "Laravel", "Supabase", "PostgreSQL"];

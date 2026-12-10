@@ -25,7 +25,7 @@ type Mode = "default" | "link" | "big" | "label" | "stick" | "hidden";
 
 const STICK = ".btn, .nav-link, .to-top, .back, .footer-col a, .footer-email, [data-cursor-stick]";
 const MAGNET = ".btn, [data-cursor-hide]";
-const BIG = ".mega, .st-line, .band, .step-row h3, .next-title, .case h1, .not-found h1";
+const BIG = ".mega, .st-line, .band, .tl-body h3, .next-title, .case h1, .not-found h1";
 const LINK = "a, button, [role='button'], label, summary";
 
 const SIZE: Record<Exclude<Mode, "stick">, number> = { default: 34, link: 58, big: 150, label: 96, hidden: 10 };

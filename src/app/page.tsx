@@ -4,6 +4,7 @@ import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { ProjectArt } from "@/components/ProjectArt";
 import { CopyEmail } from "@/components/CopyEmail";
+import { ProcessTimeline } from "@/components/ProcessTimeline";
 import { OrbitBadge, RingText, StarBadge } from "@/components/Badge";
 import { ArrowRight, ArrowUpRight, Mail, ServiceGlyph } from "@/components/Icons";
 import { site, services, principles, team, teamPoints, process, stack } from "@/data/site";
@@ -282,20 +283,22 @@ export default function Home() {
 
         {/* Process: big numbered rows */}
         <section id="process" className="process" aria-labelledby="process-title">
-          <div className="container">
-            <p className="kicker" data-reveal>How we work</p>
-            <h2 id="process-title" className="mega" data-reveal>
-              Idea to <span className="gold">launch.</span>
-            </h2>
-            <ol className="steps">
-              {process.map((s, i) => (
-                <li key={s.title} className="step-row" data-reveal>
-                  <span className="step-num" aria-hidden="true">{pad(i + 1)}</span>
-                  <h3>{s.title}</h3>
-                  <p className="muted">{s.text}</p>
-                </li>
-              ))}
-            </ol>
+          <div className="container process-grid">
+            <div className="process-intro">
+              <p className="kicker" data-reveal>How we work</p>
+              <h2 id="process-title" className="mega" data-reveal>
+                Idea to <span className="mega-line gold">launch.</span>
+              </h2>
+              <p className="muted process-lead" data-reveal>
+                Four clear steps, short feedback loops and working software you can try every week. No black boxes.
+              </p>
+              <div className="process-cta" data-reveal>
+                <a href="#contact" className="btn">
+                  Start with a call <ArrowRight size={18} />
+                </a>
+              </div>
+            </div>
+            <ProcessTimeline steps={process} />
           </div>
         </section>
 
