@@ -23,7 +23,7 @@ import { ArrowDown, ArrowUpRight } from "./Icons";
 
 type Mode = "default" | "link" | "big" | "label" | "stick" | "hidden";
 
-const STICK = ".btn, .nav-link, .to-top, .back, .footer-col a, .footer-email, [data-cursor-stick]";
+const STICK = ".btn, .nav-link, .to-top, .back, .case-pager-link, .footer-col a, .footer-email, [data-cursor-stick]";
 const MAGNET = ".btn, [data-cursor-hide]";
 const BIG = ".mega, .st-line, .band, .tl-body h3, .next-title, .case h1, .not-found h1";
 const LINK = "a, button, [role='button'], label, summary";

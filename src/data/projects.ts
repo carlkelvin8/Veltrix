@@ -13,6 +13,14 @@ export type Project = {
   outcome: string;
   /** Illustration used for the project card and case study header. */
   art: ProjectArt;
+  /** Optional extras for the case study page. Sections without data are hidden. */
+  client?: string;
+  duration?: string;
+  services?: string[];
+  features?: { title: string; text: string }[];
+  /** Headline numbers. Only use results you can stand behind. */
+  results?: { value: string; label: string }[];
+  quote?: { text: string; author: string; role: string };
   /** true = sample content. Set to false (or delete the flag) once you've replaced it with a real project. */
   placeholder?: boolean;
 };
@@ -30,6 +38,20 @@ export const projects: Project[] = [
     challenge: "Describe the problem the client had and why it mattered to their business.",
     approach: "Explain how you scoped, designed and built the solution, and the key decisions you made.",
     outcome: "Share the result: what shipped, what changed for the client, and any numbers you can stand behind.",
+    client: "Sample client",
+    duration: "12 weeks",
+    services: ["Product design", "Full-stack development", "Billing and payments", "Launch support"],
+    features: [
+      { title: "Accounts and teams", text: "Sign-up, invites and roles so each customer can manage their own workspace." },
+      { title: "Plans and billing", text: "Subscription plans, trials and invoices handled without manual work." },
+      { title: "Automated reminders", text: "Scheduled emails that nudge users at the right moment, set up once." },
+    ],
+    results: [
+      { value: "00", label: "Sample metric: replace with a real result" },
+      { value: "00%", label: "Sample metric: replace with a real result" },
+      { value: "00", label: "Sample metric: replace with a real result" },
+    ],
+    quote: { text: "Sample quote: add a short line from your client about working with you.", author: "Client name", role: "Role, Company" },
     art: "saas",
     placeholder: true,
   },
@@ -44,6 +66,19 @@ export const projects: Project[] = [
     challenge: "Describe the problem the client had and why it mattered to their business.",
     approach: "Explain how you scoped, designed and built the solution, and the key decisions you made.",
     outcome: "Share the result: what shipped, what changed for the client, and any numbers you can stand behind.",
+    client: "Sample client",
+    duration: "8 weeks",
+    services: ["Product design", "Front-end development", "Data visualisation"],
+    features: [
+      { title: "One clear overview", text: "The day's key numbers on a single screen, readable at a glance." },
+      { title: "Filters that stick", text: "Saved views so each team sees the data that matters to them." },
+      { title: "Exports and reports", text: "Share a snapshot with stakeholders in one click." },
+    ],
+    results: [
+      { value: "00", label: "Sample metric: replace with a real result" },
+      { value: "00%", label: "Sample metric: replace with a real result" },
+      { value: "00", label: "Sample metric: replace with a real result" },
+    ],
     art: "dashboard",
     placeholder: true,
   },
@@ -58,6 +93,18 @@ export const projects: Project[] = [
     challenge: "Describe the problem the client had and why it mattered to their business.",
     approach: "Explain how you scoped, designed and built the solution, and the key decisions you made.",
     outcome: "Share the result: what shipped, what changed for the client, and any numbers you can stand behind.",
+    client: "Sample client",
+    duration: "10 weeks",
+    services: ["Backend architecture", "API development", "Security review"],
+    features: [
+      { title: "Secure by default", text: "Token auth, rate limits and input validation on every endpoint." },
+      { title: "Built for mobile", text: "Lean responses and pagination tuned for iOS and Android clients." },
+      { title: "Documented", text: "An API reference the app developers can rely on." },
+    ],
+    results: [
+      { value: "00", label: "Sample metric: replace with a real result" },
+      { value: "00%", label: "Sample metric: replace with a real result" },
+    ],
     art: "api",
     placeholder: true,
   },
@@ -72,6 +119,20 @@ export const projects: Project[] = [
     challenge: "Describe the problem the client had and why it mattered to their business.",
     approach: "Explain how you scoped, designed and built the solution, and the key decisions you made.",
     outcome: "Share the result: what shipped, what changed for the client, and any numbers you can stand behind.",
+    client: "Sample client",
+    duration: "6 weeks",
+    services: ["AI integration", "Product design", "Full-stack development"],
+    features: [
+      { title: "Answers from your data", text: "Responses grounded in the client's own documents, with sources." },
+      { title: "Guardrails", text: "Clear limits on what the assistant will and won't answer." },
+      { title: "Feedback loop", text: "Users rate answers so quality can be tracked and improved." },
+    ],
+    results: [
+      { value: "00", label: "Sample metric: replace with a real result" },
+      { value: "00%", label: "Sample metric: replace with a real result" },
+      { value: "00", label: "Sample metric: replace with a real result" },
+    ],
+    quote: { text: "Sample quote: add a short line from your client about working with you.", author: "Client name", role: "Role, Company" },
     art: "ai",
     placeholder: true,
   },
