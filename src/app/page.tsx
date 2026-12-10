@@ -135,6 +135,9 @@ export default function Home() {
                 <p className="kicker">Portfolio</p>
                 <h2 id="work-title" className="mega">Selected <span className="gold">work.</span></h2>
                 <p className="muted">A look at the kinds of products we design and build, end to end.</p>
+                <p className="work-count" aria-hidden="true">
+                  <span>{pad(projects.length)}</span> projects
+                </p>
                 <p className="work-hint" aria-hidden="true">Keep scrolling <ArrowRight size={16} /></p>
               </div>
               {projects.map((p, i) => (
@@ -155,10 +158,26 @@ export default function Home() {
                       </div>
                       <span className="arrow-circle" aria-hidden="true"><ArrowUpRight size={20} /></span>
                     </div>
+                    <dl className="work-facts">
+                      <div><dt>Year</dt><dd>{p.year}</dd></div>
+                      <div><dt>Stack</dt><dd>{p.stack.slice(0, 3).join(" · ")}</dd></div>
+                    </dl>
                     <span className="sr-only">View case study</span>
                   </div>
                 </Link>
               ))}
+              <Link href="/#contact" className="work-outro spot" data-cursor="Talk" data-cursor-icon="arrow">
+                <span className="work-outro-kicker">Next up</span>
+                <span className="work-outro-title">Your product <span className="mega-line">could be next.</span></span>
+                <span className="btn btn-dark">Start a project <ArrowRight size={18} /></span>
+              </Link>
+            </div>
+
+            {/* Scroll position through the gallery (pinned mode only) */}
+            <div className="work-progress" aria-hidden="true">
+              <span>Scroll</span>
+              <i><b /></i>
+              <span>{pad(projects.length)} projects</span>
             </div>
           </div>
         </section>
