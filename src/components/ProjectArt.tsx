@@ -3,7 +3,7 @@ import type { ProjectArt as Variant } from "@/data/projects";
 const LINE = "rgba(255,255,255,0.16)";
 const FAINT = "rgba(255,255,255,0.05)";
 const SOFT = "rgba(255,255,255,0.22)";
-const GOLD = "#D4B26A";
+const GOLD = "#FFFFFF";
 
 /** Decorative illustration for a project. `id` must be unique on the page (used for gradient ids). */
 export function ProjectArt({ variant, id, className }: { variant: Variant; id: string; className?: string }) {
@@ -11,8 +11,8 @@ export function ProjectArt({ variant, id, className }: { variant: Variant; id: s
     <svg viewBox="0 0 480 300" className={className} aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid meet">
       <defs>
         <linearGradient id={`${id}-panel`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#16264a" />
-          <stop offset="1" stopColor="#0c1730" />
+          <stop offset="0" stopColor="#1c1c1c" />
+          <stop offset="1" stopColor="#121212" />
         </linearGradient>
         <linearGradient id={`${id}-gold`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor={GOLD} stopOpacity="0.45" />
@@ -53,7 +53,7 @@ function Saas({ id }: { id: string }) {
         const hot = i === 1;
         return (
           <g key={i}>
-            <rect x={x} y="86" width="70" height="122" rx="10" fill={hot ? "rgba(212,178,106,0.08)" : FAINT} stroke={hot ? GOLD : LINE} />
+            <rect x={x} y="86" width="70" height="122" rx="10" fill={hot ? "rgba(255, 255, 255,0.08)" : FAINT} stroke={hot ? GOLD : LINE} />
             <rect x={x + 12} y="100" width="30" height="6" rx="3" fill={SOFT} />
             <rect x={x + 12} y="116" width={hot ? 40 : 34} height="14" rx="4" fill={hot ? GOLD : SOFT} opacity={hot ? 0.95 : 0.7} />
             {[0, 1, 2].map((j) => (
@@ -66,7 +66,7 @@ function Saas({ id }: { id: string }) {
       <rect x="168" y="226" width="234" height="28" rx="8" fill={FAINT} stroke={LINE} />
       <rect x="182" y="237" width="90" height="6" rx="3" fill={SOFT} opacity="0.6" />
       <rect x="364" y="233" width="28" height="14" rx="7" fill={GOLD} opacity="0.85" />
-      <circle cx="385" cy="240" r="5" fill="#0c1730" />
+      <circle cx="385" cy="240" r="5" fill="#121212" />
     </g>
   );
 }
@@ -78,7 +78,7 @@ function Dashboard({ id }: { id: string }) {
       <Window id={id} />
       {[0, 1, 2].map((i) => (
         <g key={i}>
-          <rect x={80 + i * 110} y="84" width="98" height="46" rx="8" fill={FAINT} stroke={i === 0 ? "rgba(212,178,106,0.6)" : LINE} />
+          <rect x={80 + i * 110} y="84" width="98" height="46" rx="8" fill={FAINT} stroke={i === 0 ? "rgba(255, 255, 255,0.6)" : LINE} />
           <rect x={92 + i * 110} y="96" width="34" height="5" rx="2.5" fill={SOFT} opacity="0.6" />
           <rect x={92 + i * 110} y="108" width={[52, 40, 46][i]} height="11" rx="3" fill={i === 0 ? GOLD : SOFT} opacity={i === 0 ? 0.9 : 0.75} />
         </g>
@@ -104,7 +104,7 @@ function Api({ id }: { id: string }) {
       <rect x="54" y="70" width="88" height="164" rx="16" fill={`url(#${id}-panel)`} stroke={LINE} />
       <rect x="84" y="80" width="28" height="5" rx="2.5" fill={SOFT} opacity="0.6" />
       {[0, 1, 2, 3].map((i) => (
-        <rect key={i} x="68" y={100 + i * 26} width="60" height="18" rx="5" fill={i === 1 ? "rgba(212,178,106,0.14)" : FAINT} stroke={i === 1 ? "rgba(212,178,106,0.6)" : LINE} />
+        <rect key={i} x="68" y={100 + i * 26} width="60" height="18" rx="5" fill={i === 1 ? "rgba(255, 255, 255,0.14)" : FAINT} stroke={i === 1 ? "rgba(255, 255, 255,0.6)" : LINE} />
       ))}
       {/* Server */}
       {[0, 1, 2].map((i) => (
@@ -117,7 +117,7 @@ function Api({ id }: { id: string }) {
       {/* Database */}
       <g>
         <path d="M352 108v84c0 9 20 16 44 16s44-7 44-16v-84" fill={`url(#${id}-panel)`} stroke={LINE} />
-        <ellipse cx="396" cy="108" rx="44" ry="16" fill="#16264a" stroke={LINE} />
+        <ellipse cx="396" cy="108" rx="44" ry="16" fill="#1c1c1c" stroke={LINE} />
         <path d="M352 136c0 9 20 16 44 16s44-7 44-16M352 164c0 9 20 16 44 16s44-7 44-16" fill="none" stroke={LINE} />
         <ellipse cx="396" cy="108" rx="20" ry="6" fill="none" stroke={GOLD} opacity="0.7" />
       </g>
@@ -126,7 +126,7 @@ function Api({ id }: { id: string }) {
       <path d="M296 152H352" stroke={GOLD} strokeWidth="2" strokeDasharray="4 6" className="art-flow" />
       <circle cx="167" cy="152" r="4" fill={GOLD} />
       <circle cx="324" cy="152" r="4" fill={GOLD} />
-      <rect x="210" y="236" width="68" height="20" rx="10" fill="rgba(212,178,106,0.12)" stroke="rgba(212,178,106,0.5)" />
+      <rect x="210" y="236" width="68" height="20" rx="10" fill="rgba(255, 255, 255,0.12)" stroke="rgba(255, 255, 255,0.5)" />
       <rect x="224" y="243" width="40" height="6" rx="3" fill={GOLD} opacity="0.8" />
     </g>
   );
@@ -141,9 +141,9 @@ function Ai({ id }: { id: string }) {
       <rect x="252" y="99" width="110" height="6" rx="3" fill={SOFT} opacity="0.7" />
       <rect x="252" y="111" width="70" height="5" rx="2.5" fill={SOFT} opacity="0.4" />
       {/* Assistant bubble */}
-      <circle cx="94" cy="152" r="14" fill="rgba(212,178,106,0.14)" stroke="rgba(212,178,106,0.6)" />
+      <circle cx="94" cy="152" r="14" fill="rgba(255, 255, 255,0.14)" stroke="rgba(255, 255, 255,0.6)" />
       <path d="M94 143.5 96.2 149.8 102.5 152 96.2 154.2 94 160.5 91.8 154.2 85.5 152 91.8 149.8Z" fill={GOLD} />
-      <rect x="118" y="138" width="214" height="74" rx="12" fill="rgba(212,178,106,0.06)" stroke="rgba(212,178,106,0.45)" />
+      <rect x="118" y="138" width="214" height="74" rx="12" fill="rgba(255, 255, 255,0.06)" stroke="rgba(255, 255, 255,0.45)" />
       {[0, 1, 2].map((i) => (
         <rect key={i} x="134" y={154 + i * 14} width={[176, 150, 120][i]} height="6" rx="3" fill={SOFT} opacity={0.75 - i * 0.15} />
       ))}
@@ -153,7 +153,7 @@ function Ai({ id }: { id: string }) {
       <rect x="80" y="226" width="320" height="30" rx="15" fill={FAINT} stroke={LINE} />
       <rect x="98" y="238" width="120" height="6" rx="3" fill={SOFT} opacity="0.4" />
       <circle cx="384" cy="241" r="10" fill={GOLD} opacity="0.9" />
-      <path d="M380 241h8M385 237.5l3.5 3.5-3.5 3.5" stroke="#0c1730" strokeWidth="1.8" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M380 241h8M385 237.5l3.5 3.5-3.5 3.5" stroke="#121212" strokeWidth="1.8" fill="none" strokeLinecap="round" strokeLinejoin="round" />
       <g className="art-twinkle">
         <path d="M420 70 422.4 76.6 429 79 422.4 81.4 420 88 417.6 81.4 411 79 417.6 76.6Z" fill={GOLD} />
       </g>

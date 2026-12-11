@@ -6,7 +6,7 @@ type MarkProps = {
   title?: string;
 };
 
-export function Mark({ size = 32, outer = "#FFFFFF", inner = "#D4B26A", className, title }: MarkProps) {
+export function Mark({ size = 32, outer = "currentColor", inner = "currentColor", className, title }: MarkProps) {
   return (
     <svg
       viewBox="0 0 96 96"
