@@ -58,11 +58,12 @@ export const principles = [
 // Short points shown beside the team heading.
 export const teamPoints = ["No hand-offs", "Design and engineering in-house", "One team, start to finish"];
 
-// Group photo shown above the individual cards. Set `photo` to "" to hide it.
+// Group photo shown above the individual cards: a transparent cutout that stands on the ivory.
+// Set `photo` to "" to hide it.
 export const teamPhoto = {
-  photo: "/team/group.webp",
-  width: 1999,
-  height: 1124,
+  photo: "/team/team-group.webp",
+  width: 1756,
+  height: 934,
 };
 
 export const team = [

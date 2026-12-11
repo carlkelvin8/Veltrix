@@ -262,34 +262,36 @@ export default function Home() {
         {/* Team: flat ivory block (the white photo backgrounds blend into it) */}
         <section id="team" className="flat flat-ivory team" aria-labelledby="team-title">
           <div className="container">
-            <div className="team-head">
-              <div>
+            {/* With a group photo: intro on the left, photo on the right */}
+            <div className={teamPhoto.photo ? "team-head team-head-split" : "team-head"}>
+              <div className="team-intro">
                 <p className="kicker" data-reveal>The team</p>
                 <h2 id="team-title" className="mega" data-reveal>
                   The people <span className="mega-line">behind Veltrix.</span>
                 </h2>
+                <div className="team-aside" data-reveal>
+                  <p className="flat-lead">
+                    You work directly with the people who design and build your product, from the first call to launch day.
+                  </p>
+                  <ul className="team-points">
+                    {teamPoints.map((t) => <li key={t}>{t}</li>)}
+                  </ul>
+                </div>
               </div>
-              <div className="team-aside" data-reveal>
-                <p className="flat-lead">
-                  You work directly with the people who design and build your product, from the first call to launch day.
-                </p>
-                <ul className="team-points">
-                  {teamPoints.map((t) => <li key={t}>{t}</li>)}
-                </ul>
-              </div>
+              {teamPhoto.photo && (
+                <figure className="team-group" data-reveal>
+                  <Image
+                    src={teamPhoto.photo}
+                    alt={`The Veltrix team together: ${team.map((m) => m.name).join(", ")}`}
+                    width={teamPhoto.width}
+                    height={teamPhoto.height}
+                    quality={90}
+                    sizes="(max-width: 1080px) 92vw, 760px"
+                  />
+                </figure>
+              )}
             </div>
-            {teamPhoto.photo && (
-              <figure className="team-group" data-reveal>
-                <Image
-                  src={teamPhoto.photo}
-                  alt={`The Veltrix team together: ${team.map((m) => m.name).join(", ")}`}
-                  width={teamPhoto.width}
-                  height={teamPhoto.height}
-                  sizes="(max-width: 1280px) 92vw, 1200px"
-                />
-              </figure>
-            )}
-            <ul className="team-grid">
+            <ul className={teamPhoto.photo ? "team-grid team-grid-compact" : "team-grid"}>
               {team.map((m, i) => (
                 <li key={m.photo} className="member" data-reveal style={{ ["--d" as string]: `${i * 120}ms` }}>
                   <div className="member-photo">
@@ -298,7 +300,11 @@ export default function Home() {
                       alt={`Portrait of ${m.name}, ${m.role}`}
                       width={m.width}
                       height={m.height}
-                      sizes="(max-width: 680px) 90vw, (max-width: 1280px) 33vw, 420px"
+                      sizes={
+                        teamPhoto.photo
+                          ? "(max-width: 680px) 46vw, (max-width: 1280px) 24vw, 320px"
+                          : "(max-width: 680px) 90vw, (max-width: 1280px) 33vw, 420px"
+                      }
                     />
                     <div className="member-plate">
                       <h3>{m.name}</h3>
