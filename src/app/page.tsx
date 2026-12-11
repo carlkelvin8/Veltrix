@@ -8,7 +8,7 @@ import { ProcessTimeline } from "@/components/ProcessTimeline";
 import { ContactForm } from "@/components/ContactForm";
 import { OrbitBadge, StarBadge } from "@/components/Badge";
 import { ArrowRight, ArrowUpRight, Mail, ServiceGlyph } from "@/components/Icons";
-import { site, services, principles, team, teamPoints, process, stack, projectTypes, budgets, contactSteps } from "@/data/site";
+import { site, services, principles, team, teamPoints, teamPhoto, process, stack, projectTypes, budgets, contactSteps } from "@/data/site";
 import { projects } from "@/data/projects";
 import { jsonLd, siteDescription, siteUrl } from "@/lib/seo";
 
@@ -278,6 +278,17 @@ export default function Home() {
                 </ul>
               </div>
             </div>
+            {teamPhoto.photo && (
+              <figure className="team-group" data-reveal>
+                <Image
+                  src={teamPhoto.photo}
+                  alt={`The Veltrix team together: ${team.map((m) => m.name).join(", ")}`}
+                  width={teamPhoto.width}
+                  height={teamPhoto.height}
+                  sizes="(max-width: 1280px) 92vw, 1200px"
+                />
+              </figure>
+            )}
             <ul className="team-grid">
               {team.map((m, i) => (
                 <li key={m.photo} className="member" data-reveal style={{ ["--d" as string]: `${i * 120}ms` }}>
