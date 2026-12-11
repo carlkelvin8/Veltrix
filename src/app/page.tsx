@@ -140,7 +140,7 @@ export default function Home() {
         </section>
 
         {/* Services: flat gold block */}
-        <section id="services" className="flat flat-gold services" aria-labelledby="services-title">
+        <section id="services" className="flat flat-ivory services" aria-labelledby="services-title">
           <div className="container">
             <div className="svc-head">
               <div>
