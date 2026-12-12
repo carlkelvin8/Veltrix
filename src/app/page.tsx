@@ -6,6 +6,7 @@ import { ProjectVisual } from "@/components/ProjectVisual";
 import { CopyEmail } from "@/components/CopyEmail";
 import { ProcessTimeline } from "@/components/ProcessTimeline";
 import { ContactForm } from "@/components/ContactForm";
+import { contactConfigured } from "@/lib/contact-config";
 import { OrbitBadge, StarBadge } from "@/components/Badge";
 import { ArrowRight, ArrowUpRight, Mail, ServiceGlyph } from "@/components/Icons";
 import { site, services, principles, team, teamPoints, teamPhoto, process, stack, projectTypes, budgets, contactSteps } from "@/data/site";
@@ -367,7 +368,7 @@ export default function Home() {
               </div>
             </div>
             <div className="contact-card" data-reveal>
-              <ContactForm email={site.email} projectTypes={projectTypes} budgets={budgets} />
+              <ContactForm email={site.email} projectTypes={projectTypes} budgets={budgets} direct={contactConfigured()} />
             </div>
           </div>
         </section>

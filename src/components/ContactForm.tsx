@@ -5,7 +5,8 @@ import { ArrowLeft, ArrowRight, Check, Copy, Mail, Pencil, User } from "./Icons"
 import { copyText } from "@/lib/copyText";
 import { track } from "@vercel/analytics";
 
-type Props = { email: string; projectTypes: string[]; budgets: string[] };
+// `direct`: the server can send briefs itself (see app/api/contact). Otherwise the email app opens.
+type Props = { email: string; projectTypes: string[]; budgets: string[]; direct?: boolean };
 type Field = "type" | "name" | "email" | "message";
 type Errors = Partial<Record<Field, string>>;
 type Values = { type: string; budget: string; message: string; name: string; email: string };
@@ -106,11 +107,12 @@ function buildBrief(v: Values): Brief {
 }
 
 /**
- * Project brief, asked one question at a time. There is no backend: on send it opens the visitor's
- * email app with a ready-made message to the studio address, so nothing is stored or sent by the site.
- * Before JavaScript loads, every question shows at once and the form posts to the email app.
+ * Project brief, asked one question at a time. When sending is set up (`direct`), the brief goes to
+ * POST /api/contact and is emailed to the team; nothing is stored. Otherwise, or if that fails, it
+ * opens the visitor's email app with a ready-made message. Before JavaScript loads, every question
+ * shows at once and the form posts to the email app.
  */
-export function ContactForm({ email, projectTypes, budgets }: Props) {
+export function ContactForm({ email, projectTypes, budgets, direct = false }: Props) {
   const id = useId();
   const [enhanced, setEnhanced] = useState(false);
   const [step, setStep] = useState(0);
@@ -123,6 +125,9 @@ export function ContactForm({ email, projectTypes, budgets }: Props) {
   const [emailSuggestion, setEmailSuggestion] = useState<string | null>(null);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [copied, setCopied] = useState<"idle" | "copied" | "failed">("idle");
+  const [sending, setSending] = useState<"idle" | "sending" | "sent" | "failed">("idle");
+  const [sendError, setSendError] = useState("");
+  const [honeypot, setHoneypot] = useState("");
   const formRef = useRef<HTMLFormElement>(null);
   const moved = useRef(false);
   const messageRef = useRef<HTMLTextAreaElement>(null);
@@ -145,6 +150,7 @@ export function ContactForm({ email, projectTypes, budgets }: Props) {
     setValues((s) => ({ ...s, [k]: v }));
     if (k === "email") setEmailSuggestion(null);
     setBrief(null);
+    if (sending === "failed") setSending("idle");
     // Once a field shows an error, re-check as they type so it clears the moment it's fixed.
     if (k !== "budget" && errors[k]) setErrors((e) => ({ ...e, [k]: checkField(k, v) }));
   };
@@ -176,17 +182,77 @@ export function ContactForm({ email, projectTypes, budgets }: Props) {
         return;
       }
     }
+    if (direct) void sendDirect();
+    else openMail();
+  };
+
+  const openMail = () => {
     const b = buildBrief(values);
     setBrief(b);
     // Only the chosen options are sent, never the visitor's name, email or message.
-    track("Brief sent", { type: values.type || "Not set", budget: values.budget || "Not set" });
+    track("Brief sent", { type: values.type || "Not set", budget: values.budget || "Not set", method: "email app" });
     window.location.href = `mailto:${email}?subject=${encodeURIComponent(b.subject)}&body=${encodeURIComponent(b.body)}`;
+  };
+
+  const sendDirect = async () => {
+    if (sending === "sending") return;
+    setSending("sending");
+    setSendError("");
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...values, company: honeypot }),
+      });
+      if (res.ok) {
+        setSending("sent");
+        track("Brief sent", { type: values.type || "Not set", budget: values.budget || "Not set", method: "direct" });
+        return;
+      }
+      const data = (await res.json().catch(() => null)) as { error?: { code?: string; details?: { fields?: string[] } } } | null;
+      const code = data?.error?.code;
+      if (code === "CONTACT_UNAVAILABLE") {
+        setSending("idle");
+        openMail();
+        return;
+      }
+      if (code === "VALIDATION_ERROR") {
+        // The server disagreed with a field: send them back to the first step that has it.
+        const fields = data?.error?.details?.fields ?? [];
+        const i = STEPS.findIndex((st) => st.fields.some((f) => fields.includes(f)));
+        setSending("idle");
+        if (i >= 0) {
+          goTo(i, "back");
+          window.requestAnimationFrame(() => checkStep(i));
+          return;
+        }
+      }
+      setSendError(
+        code === "RATE_LIMITED"
+          ? "You've sent a few briefs already. Please wait a bit, or open it in your email app instead."
+          : "We couldn't send your brief just now. Try again, or open it in your email app instead.",
+      );
+      setSending("failed");
+    } catch {
+      setSendError("You seem to be offline. Try again, or open it in your email app instead.");
+      setSending("failed");
+    }
+  };
+
+  const reset = () => {
+    setValues({ type: "", budget: "", message: "", name: "", email: "" });
+    setErrors({});
+    setTouched({});
+    setBrief(null);
+    setSending("idle");
+    setFromReview(false);
+    goTo(0, "back");
   };
 
   // Enter in a text field, and the main button, both land here.
   const onSubmit = (ev: React.FormEvent<HTMLFormElement>) => {
     ev.preventDefault();
-    if (step === REVIEW) return send();
+    if (step === REVIEW) return sending === "sent" ? reset() : send();
     if (!checkStep(step)) return;
     if (fromReview) {
       setFromReview(false);
@@ -453,11 +519,15 @@ export function ContactForm({ email, projectTypes, budgets }: Props) {
           <div data-step={REVIEW} className={`cf-step cf-step-${dir}`} hidden={step !== REVIEW}>
             <div className="cf-step-head">
               <h3 className="cf-step-title" tabIndex={-1}>Review your brief</h3>
-              <p className="cf-step-text">This is the email we&apos;ll open for you. Change anything before sending.</p>
+              <p className="cf-step-text">
+                {direct
+                  ? "This is what we'll send to the team. Change anything before sending."
+                  : "This is the email we'll open for you. Change anything before sending."}
+              </p>
             </div>
             <div className="cf-mail">
               <dl className="cf-mail-head">
-                <div><dt>To</dt><dd>{email}</dd></div>
+                <div><dt>To</dt><dd>{direct ? "The IzipCore team" : email}</dd></div>
                 <div><dt>Subject</dt><dd>{preview.subject}</dd></div>
               </dl>
               <div className="cf-mail-body">
@@ -517,23 +587,29 @@ export function ContactForm({ email, projectTypes, budgets }: Props) {
       </div>
 
       <div className="cf-foot">
-        {enhanced && step > 0 && !fromReview && (
+        {enhanced && step > 0 && !fromReview && sending !== "sent" && (
           <button type="button" className="cf-back" onClick={() => goTo(step - 1, "back")}>
             <ArrowLeft size={18} /> Back
           </button>
         )}
-        {enhanced && step === REVIEW && (
+        {enhanced && step === REVIEW && sending !== "sent" && (
           <button type="button" className="cf-copy" onClick={copyBrief}>
             {copied === "copied" ? <Check size={18} /> : <Copy size={18} />}
             {copied === "copied" ? "Copied" : copied === "failed" ? "Copy failed" : "Copy"}
             <span className="sr-only"> the brief</span>
           </button>
         )}
-        <button type="submit" className="btn btn-lg cf-next">
+        <button type="submit" className="btn btn-lg cf-next" disabled={sending === "sending"} aria-busy={sending === "sending" || undefined}>
           {!enhanced
             ? "Send project brief"
             : step === REVIEW
-              ? brief ? "Open email again" : "Open in email app"
+              ? sending === "sent"
+                ? "Send another brief"
+                : sending === "sending"
+                  ? "Sending…"
+                  : direct && !brief
+                    ? sending === "failed" ? "Try again" : "Send brief"
+                    : brief ? "Open email again" : "Open in email app"
               : fromReview
                 ? "Save and review"
                 : step === 1 && !values.budget
@@ -544,15 +620,41 @@ export function ContactForm({ email, projectTypes, budgets }: Props) {
           <ArrowRight size={18} />
         </button>
       </div>
-      {(!enhanced || step === REVIEW) && !brief && (
+      {(!enhanced || step === REVIEW) && !brief && sending === "idle" && (
         <p className="cf-note">
-          {enhanced
-            ? "Nothing is sent until you press send in your email app."
-            : "Opens your email app with the message ready to send."}
+          {!enhanced
+            ? "Opens your email app with the message ready to send."
+            : direct
+              ? "Sent straight to our inbox. We reply by email."
+              : "Nothing is sent until you press send in your email app."}
         </p>
       )}
 
+      {/* Honeypot: hidden from people and screen readers; bots that fill it are quietly ignored. */}
+      <div className="cf-hp" aria-hidden="true">
+        <label>
+          Company
+          <input type="text" name="company" tabIndex={-1} autoComplete="off" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} />
+        </label>
+      </div>
+
       <div className="cf-status" role="status" aria-live="polite">
+        {sending === "sent" && (
+          <>
+            <p className="cf-status-title"><Check size={16} /> Brief sent</p>
+            <p>Thanks, {values.name.trim().split(/\s+/)[0]}! The team has your brief and will reply to {values.email.trim()}.</p>
+          </>
+        )}
+        {sending === "failed" && (
+          <div className="cf-status-error">
+            <p>{sendError}</p>
+            <div className="cf-status-actions">
+              <button type="button" className="cf-status-mail" onClick={openMail}>
+                <Mail size={16} /> Open in email app
+              </button>
+            </div>
+          </div>
+        )}
         {brief && (
           <>
             <p className="cf-status-title"><Check size={16} /> Brief ready</p>
