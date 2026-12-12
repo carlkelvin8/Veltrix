@@ -96,6 +96,38 @@ export const projects: Project[] = [
     url: "https://app.aiclinforce.com/",
   },
   {
+    slug: "lesgo",
+    title: "LeSgo",
+    category: "Mobile app and backend",
+    summary:
+      "The customer app and backend for an all-in-one transport platform: food delivery, errands, cargo, rides and travel booking in a single Android app.",
+    year: "2026",
+    role: "Customer app and backend development",
+    stack: ["Flutter", "Laravel"],
+    challenge:
+      "LESGO Courier Services offers food delivery, errands, long-haul cargo, rides and travel bookings. Customers needed one app for all of them instead of a separate service for each, with live updates on every order and ride.",
+    approach:
+      "We built the Flutter customer app and the Laravel backend behind it. Each service has its own booking flow inside one app, under a single customer account, with live tracking on every order and ride.",
+    outcome:
+      "The LeSgo customer app is live on Google Play, with food delivery, errands, cargo, rides and travel booking in one place.",
+    client: "LESGO Courier Services",
+    duration: "4+ months",
+    services: ["Mobile app development", "Backend and API"],
+    features: [
+      { title: "Five services, one app", text: "LesEat, LesGo and LesBuy, Lescargo, LesRide and LesTravel, each with its own booking flow." },
+      { title: "Real-time tracking", text: "Live updates on every order and ride, from pickup to drop-off." },
+      { title: "Rides your way", text: "Choose a car, motorcycle or tricycle, or reserve seats and private vans for longer trips." },
+    ],
+    art: "api",
+    image: {
+      src: "/work/lesgo.jpg",
+      width: 1440,
+      height: 900,
+      alt: "LeSgo app icon on a purple tile with its five services: LesEat, LesGo and LesBuy, Lescargo, LesRide and LesTravel",
+    },
+    url: "https://play.google.com/store/apps/details?id=com.lesgo_customer",
+  },
+  {
     slug: "pili-adheseal",
     title: "Pili AdheSeal",
     category: "Company website",

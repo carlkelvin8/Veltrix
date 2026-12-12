@@ -87,7 +87,7 @@ export default async function ProjectPage({ params }: Props) {
             {project.placeholder && <span className="tag">Sample</span>}
             {project.url && (
               <a href={project.url} className="tag tag-link" target="_blank" rel="noopener noreferrer">
-                Visit live site <ArrowUpRight size={14} /><span className="sr-only"> (opens in a new tab)</span>
+                {project.url.includes("play.google.com") ? "View on Google Play" : "Visit live site"} <ArrowUpRight size={14} /><span className="sr-only"> (opens in a new tab)</span>
               </a>
             )}
           </div>
