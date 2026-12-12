@@ -140,4 +140,5 @@ export const contactSteps = [
   "You get a clear plan, timeline and estimate.",
 ];
 
-export const stack = ["Next.js", "React", "TypeScript", "NestJS", "Laravel", "Supabase", "PostgreSQL"];
+// Shown in the hero ("Built with") and the marquee band. Keep it to what the case studies actually use.
+export const stack = ["Flutter", "Laravel", "Vue", "Next.js", "React", "TypeScript", "Supabase", "PostgreSQL"];
