@@ -1,0 +1,321 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { Robot, type RobotMood } from "./Robot";
+
+type Msg = { role: "user" | "assistant"; content: string; error?: boolean };
+
+// Mirrors the server limits in src/lib/chat-guard.ts.
+const MAX_HISTORY = 16;
+const MAX_USER_CHARS = 800;
+const MAX_REPLY_CHARS = 2400;
+
+const GREETING = "Hi, I'm Izi! I can tell you what IzipCore builds, how a project runs, or help you get one started. What are you working on?";
+const SUGGESTIONS = ["What do you build?", "How does a project work?", "How do I get a quote?", "Pwede ba mag-Tagalog?"];
+
+/** History the API accepts: alternating, starting with the visitor, at most MAX_HISTORY messages. */
+function toPayload(history: Msg[]) {
+  const clean = history.filter((m) => !m.error && m.content.trim());
+  let msgs = clean.slice(-MAX_HISTORY);
+  while (msgs.length && msgs[0].role !== "user") msgs = msgs.slice(1);
+  return msgs.map((m) => ({ role: m.role, content: m.content.slice(0, m.role === "user" ? MAX_USER_CHARS : MAX_REPLY_CHARS) }));
+}
+
+/** Plain text in, React out (never HTML): lines starting with "- " become a list. */
+function Reply({ text }: { text: string }) {
+  const blocks: (string | string[])[] = [];
+  for (const line of text.split("\n")) {
+    const t = line.trim();
+    if (!t) continue;
+    const item = /^[-*•]\s+(.*)/.exec(t);
+    if (item) {
+      const last = blocks[blocks.length - 1];
+      if (Array.isArray(last)) last.push(item[1]);
+      else blocks.push([item[1]]);
+    } else blocks.push(t);
+  }
+  return (
+    <>
+      {blocks.map((b, i) =>
+        Array.isArray(b) ? (
+          <ul key={i}>{b.map((li, j) => <li key={j}>{li}</li>)}</ul>
+        ) : (
+          <p key={i}>{b}</p>
+        ),
+      )}
+    </>
+  );
+}
+
+export function ChatBot() {
+  const [open, setOpen] = useState(false);
+  const [messages, setMessages] = useState<Msg[]>([]);
+  const [input, setInput] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [mood, setMood] = useState<RobotMood>("idle");
+  const [hello, setHello] = useState(false);
+
+  const rootRef = useRef<HTMLDivElement>(null);
+  const launcherRef = useRef<HTMLButtonElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const logRef = useRef<HTMLDivElement>(null);
+  const abortRef = useRef<AbortController | null>(null);
+
+  // The robot's eyes follow the pointer (skipped for reduced motion and touch-only devices).
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || matchMedia("(prefers-reduced-motion: reduce)").matches || !matchMedia("(pointer: fine)").matches) return;
+    let frame = 0;
+    const onMove = (e: PointerEvent) => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const bot = root.querySelector<SVGElement>(".robot");
+        if (!bot) return;
+        const r = bot.getBoundingClientRect();
+        const dx = e.clientX - (r.left + r.width / 2);
+        const dy = e.clientY - (r.top + r.height * 0.4);
+        const d = Math.max(1, Math.hypot(dx, dy));
+        const k = Math.min(1, d / 260);
+        root.style.setProperty("--look-x", ((dx / d) * k).toFixed(3));
+        root.style.setProperty("--look-y", ((dy / d) * k).toFixed(3));
+      });
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("pointermove", onMove);
+    };
+  }, []);
+
+  // A one-time "hi" bubble a few seconds after arriving, unless already dismissed this visit.
+  useEffect(() => {
+    if (sessionStorage.getItem("izi-hello")) return;
+    const show = setTimeout(() => setHello(true), 6000);
+    const hide = setTimeout(() => setHello(false), 16000);
+    return () => {
+      clearTimeout(show);
+      clearTimeout(hide);
+    };
+  }, []);
+
+  const dismissHello = () => {
+    setHello(false);
+    sessionStorage.setItem("izi-hello", "1");
+  };
+
+  const openChat = () => {
+    dismissHello();
+    setOpen(true);
+  };
+
+  const closeChat = useCallback(() => {
+    abortRef.current?.abort();
+    setOpen(false);
+    launcherRef.current?.focus();
+  }, []);
+
+  useEffect(() => {
+    if (open) inputRef.current?.focus();
+  }, [open]);
+
+  useEffect(() => {
+    logRef.current?.scrollTo({ top: logRef.current.scrollHeight });
+  }, [messages, busy]);
+
+  useEffect(() => () => abortRef.current?.abort(), []);
+
+  async function send(text: string) {
+    const content = text.trim().slice(0, MAX_USER_CHARS);
+    if (!content || busy) return;
+    const history: Msg[] = [...messages, { role: "user", content }];
+    setMessages([...history, { role: "assistant", content: "" }]);
+    setInput("");
+    setBusy(true);
+    setMood("thinking");
+
+    const controller = new AbortController();
+    abortRef.current = controller;
+    const update = (patch: Partial<Msg>) =>
+      setMessages((prev) => {
+        const next = prev.slice();
+        next[next.length - 1] = { ...next[next.length - 1], ...patch };
+        return next;
+      });
+
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: toPayload(history) }),
+        signal: controller.signal,
+      });
+      if (!res.ok || !res.body) {
+        const data = (await res.json().catch(() => null)) as { error?: { code?: string } } | null;
+        const code = data?.error?.code;
+        const message =
+          code === "RATE_LIMITED"
+            ? "I need a short break. Please try again in a few minutes, or use the contact form."
+            : code === "CHAT_UNAVAILABLE"
+              ? "My chat isn't switched on yet. You can reach the team through the contact form."
+              : code === "VALIDATION_ERROR"
+                ? "That was a bit long for me. Could you shorten it, or start a new chat?"
+                : "Something went wrong on my side. Please try again, or use the contact form.";
+        update({ content: message, error: true });
+        setMood("idle");
+        return;
+      }
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let reply = "";
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        reply += decoder.decode(value, { stream: true });
+        if (reply) setMood("talking");
+        update({ content: reply });
+      }
+      reply += decoder.decode();
+      update({ content: reply.trim() || "Sorry, I didn't catch that. Could you ask again?" });
+      setMood("happy");
+      setTimeout(() => setMood("idle"), 1600);
+    } catch (err) {
+      if ((err as Error).name === "AbortError") {
+        update({ content: "Stopped.", error: true });
+      } else {
+        update({ content: "I lost the connection. Please try again.", error: true });
+      }
+      setMood("idle");
+    } finally {
+      abortRef.current = null;
+      setBusy(false);
+    }
+  }
+
+  const onSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    void send(input);
+  };
+
+  const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+      e.preventDefault();
+      void send(input);
+    }
+  };
+
+  const onPanelKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "Escape") {
+      e.stopPropagation();
+      closeChat();
+    }
+  };
+
+  const reset = () => {
+    abortRef.current?.abort();
+    setMessages([]);
+    setMood("idle");
+    inputRef.current?.focus();
+  };
+
+  return (
+    <div ref={rootRef} className={`izi ${open ? "is-open" : ""}`} data-cursor-plain>
+      {open && (
+        <div
+          className="izi-panel"
+          role="dialog"
+          aria-modal="false"
+          aria-labelledby="izi-title"
+          onKeyDown={onPanelKeyDown}
+        >
+          <header className="izi-head">
+            <div className="izi-head-text">
+              <p id="izi-title" className="izi-name">Izi</p>
+              <p className="izi-status">
+                <span className="izi-dot" aria-hidden="true" />
+                {busy ? (mood === "talking" ? "Typing…" : "Thinking…") : "IzipCore's AI assistant"}
+              </p>
+            </div>
+            {messages.length > 0 && (
+              <button type="button" className="izi-icon-btn" onClick={reset} aria-label="Start a new chat">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              </button>
+            )}
+            <button type="button" className="izi-icon-btn" onClick={closeChat} aria-label="Close chat">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+            </button>
+          </header>
+
+          <div ref={logRef} className="izi-log" role="log" aria-live="polite" aria-label="Conversation with Izi">
+            <div className="izi-msg izi-bot">
+              <p>{GREETING}</p>
+            </div>
+            {messages.map((m, i) => (
+              <div key={i} className={`izi-msg ${m.role === "user" ? "izi-user" : "izi-bot"} ${m.error ? "izi-error" : ""}`}>
+                {m.role === "assistant" && !m.content ? (
+                  <span className="izi-typing" aria-label="Izi is thinking"><i /><i /><i /></span>
+                ) : m.role === "assistant" ? (
+                  <Reply text={m.content} />
+                ) : (
+                  <p>{m.content}</p>
+                )}
+              </div>
+            ))}
+            {messages.length === 0 && (
+              <div className="izi-suggest" aria-label="Suggested questions">
+                {SUGGESTIONS.map((s) => (
+                  <button key={s} type="button" onClick={() => void send(s)}>{s}</button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <form className="izi-form" onSubmit={onSubmit}>
+            <label htmlFor="izi-input" className="sr-only">Message Izi</label>
+            <textarea
+              id="izi-input"
+              ref={inputRef}
+              rows={1}
+              value={input}
+              maxLength={MAX_USER_CHARS}
+              placeholder="Ask about your project…"
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={onKeyDown}
+            />
+            {busy ? (
+              <button type="button" className="izi-send" onClick={() => abortRef.current?.abort()} aria-label="Stop the reply">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" /></svg>
+              </button>
+            ) : (
+              <button type="submit" className="izi-send" disabled={!input.trim()} aria-label="Send message">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              </button>
+            )}
+          </form>
+          <p className="izi-foot">
+            AI answers can be wrong; please don&apos;t share private info.{" "}
+            <a href="#contact" onClick={() => setOpen(false)}>Talk to the team</a>
+          </p>
+        </div>
+      )}
+
+      {hello && !open && (
+        <div className="izi-hello" role="status">
+          <button type="button" className="izi-hello-text" onClick={openChat}>Hi! Need help with a project?</button>
+          <button type="button" className="izi-hello-x" onClick={dismissHello} aria-label="Dismiss">×</button>
+        </div>
+      )}
+
+      <button
+        ref={launcherRef}
+        type="button"
+        className="izi-launcher"
+        data-cursor-plain
+        onClick={() => (open ? closeChat() : openChat())}
+        aria-expanded={open}
+        aria-label={open ? "Close chat with Izi" : "Chat with Izi, IzipCore's AI assistant"}
+      >
+        <Robot mood={open ? mood : "idle"} />
+      </button>
+    </div>
+  );
+}
