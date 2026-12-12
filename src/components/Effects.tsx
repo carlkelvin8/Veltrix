@@ -7,7 +7,7 @@ import { useEffect } from "react";
  * Page-wide progressive enhancements:
  * - `data-reveal`: fades elements in as they scroll into view
  * - `data-scrub`: writes the scroll progress through a tall section to `--p` (0 to 1),
- *   which the CSS uses to drive pinned, scroll-linked scenes
+ *   which the CSS uses to drive pinned, scroll-linked scenes, and `--enter` (0 to 1) as it slides in
  * - `data-hscroll`: also writes `--shift`, the horizontal distance its `.hscroll-track` must travel
  * - `.spot` / `[data-pointer]`: feeds the pointer position (--mx, --my) for hover lighting
  * Without JavaScript, or with reduced motion, the CSS falls back to a static, fully readable layout.
@@ -25,11 +25,16 @@ export function Effects() {
     const io = supported
       ? new IntersectionObserver(
           (entries) => {
+            // Elements entering together (kicker, heading, intro) cascade in reading order
+            // instead of all at once. An inline --d set in the markup wins.
+            let step = 0;
             for (const entry of entries) {
-              if (entry.isIntersecting) {
-                entry.target.classList.add("in");
-                io?.unobserve(entry.target);
-              }
+              if (!entry.isIntersecting) continue;
+              const el = entry.target as HTMLElement;
+              if (!el.style.getPropertyValue("--d")) el.style.setProperty("--d", `${Math.min(step, 5) * 110}ms`);
+              step++;
+              el.classList.add("in");
+              io?.unobserve(el);
             }
           },
           { rootMargin: "0px 0px -8% 0px", threshold: 0.12 },
@@ -75,6 +80,8 @@ export function Effects() {
         const travel = r.height - vh;
         const p = travel > 0 ? Math.min(1, Math.max(0, -r.top / travel)) : 0;
         el.style.setProperty("--p", p.toFixed(4));
+        // 0 while the section's top is below the screen, 1 once it reaches the top (before pinning).
+        el.style.setProperty("--enter", Math.min(1, Math.max(0, 1 - r.top / vh)).toFixed(4));
         // Lets CSS hide controls that have faded out, so invisible buttons can't be clicked.
         el.toggleAttribute("data-past", p > 0.3);
       }

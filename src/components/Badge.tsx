@@ -34,7 +34,7 @@ export function OrbitBadge({ lines, className }: { lines: [string, string]; clas
     <div className={`badge-sticker badge-orbit ${className ?? ""}`} aria-hidden="true">
       <svg viewBox="0 0 120 120" className="badge-ring">
         <circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" strokeWidth="1.4" />
-        <circle cx="60" cy="8" r="4" fill="currentColor" />
+        <circle cx="60" cy="8" r="7" fill="currentColor" />
       </svg>
       <span className="badge-text">
         {lines[0]}

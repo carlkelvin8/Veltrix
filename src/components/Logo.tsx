@@ -16,7 +16,7 @@ export function Mark({ size = 32, stem = "currentColor", className, title }: Mar
       viewBox="0 0 96 96"
       width={size}
       height={size}
-      className={className}
+      className={className ? `mark ${className}` : "mark"}
       role={title ? "img" : undefined}
       aria-label={title}
       aria-hidden={title ? undefined : true}
@@ -33,15 +33,17 @@ export function Mark({ size = 32, stem = "currentColor", className, title }: Mar
       </defs>
       {/* Open ring: a circle of r=33 around (48,48), gap on the right */}
       <path
+        className="mk-ring"
         d="M70.6 23.7 A33 33 0 1 0 70.6 72.3"
+        pathLength={1}
         fill="none"
         stroke={`url(#${id}-ring)`}
         strokeWidth="8"
         strokeLinecap="round"
       />
-      <circle cx="48" cy="35.5" r="11" fill={`url(#${id}-glow)`} />
-      <circle cx="48" cy="35.5" r="5.2" fill="#14B8A6" />
-      <rect x="44" y="45" width="8" height="21.5" rx="4" fill={stem} />
+      <circle className="mk-glow" cx="48" cy="35.5" r="11" fill={`url(#${id}-glow)`} />
+      <circle className="mk-dot" cx="48" cy="35.5" r="5.2" fill="#14B8A6" />
+      <rect className="mk-stem" x="44" y="45" width="8" height="21.5" rx="4" fill={stem} />
     </svg>
   );
 }
