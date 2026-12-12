@@ -79,9 +79,9 @@ export const team = [
     name: "Carl Manahan",
     role: "CEO",
     bio: "",
-    photo: "/team/member-2.jpg",
-    width: 1240,
-    height: 1772,
+    photo: "/team/member-2.webp",
+    width: 1086,
+    height: 1448,
   },
   {
     name: "Joshua Abella",
