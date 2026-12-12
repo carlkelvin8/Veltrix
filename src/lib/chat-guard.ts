@@ -1,0 +1,77 @@
+// Input validation and rate limiting for POST /api/chat. Pure and dependency-free so it can be
+// unit tested with plain Node (tests/chat.test.mjs).
+
+export type ChatRole = "user" | "assistant";
+export type ChatMessage = { role: ChatRole; content: string };
+
+export const LIMITS = {
+  /** Messages per request, i.e. how much history the widget may send back. */
+  messages: 16,
+  /** One visitor message. */
+  userChars: 800,
+  /** One earlier reply from the bot, echoed back as history. */
+  assistantChars: 2400,
+  /** The whole conversation. */
+  totalChars: 12000,
+} as const;
+
+export type ValidationResult =
+  | { ok: true; messages: ChatMessage[] }
+  | { ok: false; code: "VALIDATION_ERROR"; message: string };
+
+const fail = (message: string): ValidationResult => ({ ok: false, code: "VALIDATION_ERROR", message });
+
+/**
+ * Checks the request body at the trust boundary. Only `role` and `content` are copied, so nothing
+ * else a client sends (a system prompt, model, max_tokens...) can reach the model.
+ */
+export function validateChatRequest(body: unknown): ValidationResult {
+  if (typeof body !== "object" || body === null) return fail("Body must be a JSON object.");
+  const raw = (body as { messages?: unknown }).messages;
+  if (!Array.isArray(raw) || raw.length === 0) return fail("messages must be a non-empty array.");
+  if (raw.length > LIMITS.messages) return fail(`At most ${LIMITS.messages} messages are allowed.`);
+
+  const messages: ChatMessage[] = [];
+  let total = 0;
+  for (let i = 0; i < raw.length; i++) {
+    const item = raw[i] as { role?: unknown; content?: unknown } | null;
+    if (typeof item !== "object" || item === null) return fail(`Message ${i + 1} is not an object.`);
+    const expected: ChatRole = i % 2 === 0 ? "user" : "assistant";
+    if (item.role !== expected) return fail(`Message ${i + 1} must have role "${expected}".`);
+    if (typeof item.content !== "string") return fail(`Message ${i + 1} content must be text.`);
+    const content = item.content.trim();
+    if (!content) return fail(`Message ${i + 1} is empty.`);
+    const max = expected === "user" ? LIMITS.userChars : LIMITS.assistantChars;
+    if (content.length > max) return fail(`Message ${i + 1} is longer than ${max} characters.`);
+    total += content.length;
+    messages.push({ role: expected, content });
+  }
+  if (messages[messages.length - 1].role !== "user") return fail("The last message must be from the user.");
+  if (total > LIMITS.totalChars) return fail("The conversation is too long. Please start a new chat.");
+  return { ok: true, messages };
+}
+
+/**
+ * Fixed-window limiter kept in memory. It is per server instance: on serverless or with several
+ * instances each one counts separately, so pair it with the provider's spend limit (or move the
+ * counts to a shared store such as Redis) before relying on it.
+ */
+export function createRateLimiter({ limit, windowMs, maxKeys = 5000 }: { limit: number; windowMs: number; maxKeys?: number }) {
+  const hits = new Map<string, { count: number; resetAt: number }>();
+  return {
+    check(key: string, now: number = Date.now()): { ok: true } | { ok: false; retryAfterSec: number } {
+      let entry = hits.get(key);
+      if (!entry || now >= entry.resetAt) {
+        if (hits.size >= maxKeys) {
+          for (const [k, v] of hits) if (now >= v.resetAt) hits.delete(k);
+          if (hits.size >= maxKeys) hits.delete(hits.keys().next().value as string);
+        }
+        entry = { count: 0, resetAt: now + windowMs };
+        hits.set(key, entry);
+      }
+      entry.count++;
+      if (entry.count > limit) return { ok: false, retryAfterSec: Math.max(1, Math.ceil((entry.resetAt - now) / 1000)) };
+      return { ok: true };
+    },
+  };
+}
