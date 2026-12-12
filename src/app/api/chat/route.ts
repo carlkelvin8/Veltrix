@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import type { NextRequest } from "next/server";
-import { createRateLimiter, validateChatRequest } from "@/lib/chat-guard";
+import { createRateLimiter, readLimitedBody, validateChatRequest } from "@/lib/chat-guard";
 import { chatSystemPrompt } from "@/lib/chat-prompt";
 
 // POST /api/chat
@@ -14,6 +14,7 @@ const MODEL = process.env.CHAT_MODEL || "claude-opus-5-5";
 const MAX_BODY_BYTES = 32_000;
 
 // Per visitor, and a ceiling for the whole server instance to cap spend if someone rotates IPs.
+// Both are in memory, so they count per instance: the provider's monthly spend limit is the real cap.
 const perVisitor = createRateLimiter({ limit: 12, windowMs: 10 * 60_000 });
 const perInstance = createRateLimiter({ limit: 300, windowMs: 60 * 60_000 });
 
@@ -33,9 +34,19 @@ function sameOrigin(req: NextRequest) {
   }
 }
 
+// The client IP as set by the hosting platform. On Vercel, x-vercel-forwarded-for and x-real-ip
+// are written by the edge, so a visitor can't pick them. Elsewhere, put a proxy in front that
+// overwrites x-real-ip; without one these headers are client-controlled and the per-visitor limit
+// can be dodged (the per-instance ceiling still applies).
 function visitorKey(req: NextRequest) {
-  return req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "unknown";
+  const ip = req.headers.get("x-vercel-forwarded-for") || req.headers.get("x-real-ip") || req.headers.get("x-forwarded-for");
+  return ip?.split(",")[0]?.trim() || "unknown";
 }
+
+const tooMany = (retryAfterSec: number) =>
+  errorResponse(429, "RATE_LIMITED", "Too many messages. Please try again in a few minutes.", {
+    "Retry-After": String(retryAfterSec),
+  });
 
 export async function POST(req: NextRequest) {
   // Only this site's own pages may use the endpoint (it spends money per call).
@@ -44,19 +55,16 @@ export async function POST(req: NextRequest) {
     return errorResponse(415, "UNSUPPORTED_MEDIA_TYPE", "Send JSON.");
   }
 
-  for (const limiter of [perVisitor.check(visitorKey(req)), perInstance.check("all")]) {
-    if (!limiter.ok) {
-      return errorResponse(429, "RATE_LIMITED", "Too many messages. Please try again in a few minutes.", {
-        "Retry-After": String(limiter.retryAfterSec),
-      });
-    }
-  }
+  const visitor = perVisitor.check(visitorKey(req));
+  if (!visitor.ok) return tooMany(visitor.retryAfterSec);
 
-  const text = await req.text();
-  if (text.length > MAX_BODY_BYTES) return errorResponse(413, "PAYLOAD_TOO_LARGE", "The conversation is too long.");
+  const declared = Number(req.headers.get("content-length"));
+  if (declared > MAX_BODY_BYTES) return errorResponse(413, "PAYLOAD_TOO_LARGE", "The conversation is too long.");
+  const raw = await readLimitedBody(req.body, MAX_BODY_BYTES);
+  if (!raw.ok) return errorResponse(413, "PAYLOAD_TOO_LARGE", "The conversation is too long.");
   let body: unknown;
   try {
-    body = JSON.parse(text);
+    body = JSON.parse(raw.text);
   } catch {
     return errorResponse(400, "BAD_JSON", "The request body is not valid JSON.");
   }
@@ -66,6 +74,10 @@ export async function POST(req: NextRequest) {
   if (!process.env.ANTHROPIC_API_KEY) {
     return errorResponse(503, "CHAT_UNAVAILABLE", "The chat assistant isn't set up yet.");
   }
+  // Only requests that will reach the paid API count toward the instance-wide ceiling, so junk
+  // requests can't use it up and lock everyone out.
+  const instance = perInstance.check("all");
+  if (!instance.ok) return tooMany(instance.retryAfterSec);
   client ??= new Anthropic();
 
   const stream = client.beta.messages.stream({

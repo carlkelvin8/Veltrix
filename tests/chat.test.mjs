@@ -1,8 +1,8 @@
-// Unit tests for the chat endpoint's input validation and rate limiter.
+// Unit tests for the chat endpoint: input validation, rate limiter and body size cap.
 // Run with: npm test   (Node strips the TypeScript types on import)
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { validateChatRequest, createRateLimiter, LIMITS } from "../src/lib/chat-guard.ts";
+import { validateChatRequest, createRateLimiter, readLimitedBody, LIMITS } from "../src/lib/chat-guard.ts";
 
 const user = (content) => ({ role: "user", content });
 const bot = (content) => ({ role: "assistant", content });
@@ -68,4 +68,29 @@ test("rate limiter allows up to the limit, then blocks until the window passes",
   assert.ok(blocked.retryAfterSec >= 1 && blocked.retryAfterSec <= 60);
   assert.equal(limiter.check("b", t + 3).ok, true, "other visitors are unaffected");
   assert.equal(limiter.check("a", t + 60_001).ok, true, "allowed again after the window");
+});
+
+test("readLimitedBody returns the text when under the byte limit", async () => {
+  const body = new Response("héllo").body;
+  assert.deepEqual(await readLimitedBody(body, 100), { ok: true, text: "héllo" });
+});
+
+test("readLimitedBody stops reading once the byte limit is passed", async () => {
+  let pulled = 0;
+  const chunk = new Uint8Array(1000);
+  const body = new ReadableStream({
+    pull(controller) {
+      pulled++;
+      if (pulled > 50) controller.close();
+      else controller.enqueue(chunk);
+    },
+  });
+  const r = await readLimitedBody(body, 2500);
+  assert.equal(r.ok, false);
+  assert.ok(pulled <= 4, `read ${pulled} chunks; should stop right after passing the limit`);
+});
+
+test("readLimitedBody counts bytes, not characters", async () => {
+  const r = await readLimitedBody(new Response("é".repeat(60)).body, 100); // 120 bytes
+  assert.equal(r.ok, false);
 });

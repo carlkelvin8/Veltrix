@@ -75,3 +75,34 @@ export function createRateLimiter({ limit, windowMs, maxKeys = 5000 }: { limit: 
     },
   };
 }
+
+/**
+ * Reads a request body as UTF-8 text, giving up as soon as it passes `maxBytes`, so an oversized
+ * or endless upload is never buffered in full. Counts bytes, not characters.
+ */
+export async function readLimitedBody(
+  body: ReadableStream<Uint8Array> | null,
+  maxBytes: number,
+): Promise<{ ok: true; text: string } | { ok: false }> {
+  if (!body) return { ok: true, text: "" };
+  const reader = body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > maxBytes) {
+      await reader.cancel().catch(() => {});
+      return { ok: false };
+    }
+    chunks.push(value);
+  }
+  const all = new Uint8Array(size);
+  let offset = 0;
+  for (const c of chunks) {
+    all.set(c, offset);
+    offset += c.byteLength;
+  }
+  return { ok: true, text: new TextDecoder().decode(all) };
+}
