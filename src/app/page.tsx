@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
-import { ProjectArt } from "@/components/ProjectArt";
+import { ProjectVisual } from "@/components/ProjectVisual";
 import { CopyEmail } from "@/components/CopyEmail";
 import { ProcessTimeline } from "@/components/ProcessTimeline";
 import { ContactForm } from "@/components/ContactForm";
@@ -192,7 +192,7 @@ export default function Home() {
               {projects.map((p, i) => (
                 <Link key={p.slug} href={`/work/${p.slug}`} className="work-card spot" data-cursor="View" data-cursor-icon="arrow">
                   <div className="work-art">
-                    <ProjectArt variant={p.art} id={`home-${p.slug}`} className="project-art" />
+                    <ProjectVisual project={p} id={`home-${p.slug}`} sizes="(max-width: 1080px) 92vw, 560px" />
                     <span className="work-num" aria-hidden="true">{pad(i + 1)}</span>
                   </div>
                   <div className="work-info">

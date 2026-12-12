@@ -3,8 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
-import { ProjectArt } from "@/components/ProjectArt";
-import { ArrowLeft, ArrowRight } from "@/components/Icons";
+import { ProjectVisual } from "@/components/ProjectVisual";
+import { ArrowLeft, ArrowRight, ArrowUpRight } from "@/components/Icons";
 import { CaseToc } from "@/components/CaseToc";
 import { getProject, projects } from "@/data/projects";
 import { site } from "@/data/site";
@@ -22,6 +22,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!project) return {};
   const path = `/work/${project.slug}`;
   const title = `${project.title} case study`;
+  // A real screenshot makes a better share preview than the site-wide image.
+  const ogImage = project.image
+    ? { url: project.image.src, width: project.image.width, height: project.image.height, alt: project.image.alt }
+    : shareImage;
   return {
     title,
     description: project.summary,
@@ -35,9 +39,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: path,
       title: `${title} | ${site.name}`,
       description: project.summary,
-      images: [shareImage],
+      images: [ogImage],
     },
-    twitter: { card: "summary_large_image", title: `${title} | ${site.name}`, description: project.summary, images: [shareImage] },
+    twitter: { card: "summary_large_image", title: `${title} | ${site.name}`, description: project.summary, images: [ogImage] },
   };
 }
 
@@ -81,6 +85,11 @@ export default async function ProjectPage({ params }: Props) {
           <div className="project-meta" data-reveal>
             <span className="tag tag-gold">{project.category}</span>
             {project.placeholder && <span className="tag">Sample</span>}
+            {project.url && (
+              <a href={project.url} className="tag tag-link" target="_blank" rel="noopener noreferrer">
+                Visit live site <ArrowUpRight size={14} /><span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            )}
           </div>
           <h1 data-reveal style={{ ["--d" as string]: "80ms" }}>{project.title}</h1>
           <div className="case-intro">
@@ -96,7 +105,7 @@ export default async function ProjectPage({ params }: Props) {
         <div className="container">
           <div className="case-art" data-reveal style={{ ["--d" as string]: "260ms" }}>
             <div className="case-art-inner">
-              <ProjectArt variant={project.art} id={`case-${project.slug}`} className="project-art" />
+              <ProjectVisual project={project} id={`case-${project.slug}`} sizes="(max-width: 1280px) 94vw, 1200px" />
             </div>
           </div>
           {project.placeholder && (
@@ -187,7 +196,7 @@ export default async function ProjectPage({ params }: Props) {
               <span className="next-go">View case study <ArrowRight size={18} /></span>
             </div>
             <div className="next-art">
-              <ProjectArt variant={next.art} id={`next-${next.slug}`} className="project-art" />
+              <ProjectVisual project={next} id={`next-${next.slug}`} sizes="(max-width: 860px) 92vw, 480px" />
             </div>
           </Link>
           <nav className="case-pager" aria-label="More case studies">

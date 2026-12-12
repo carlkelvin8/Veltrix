@@ -11,8 +11,12 @@ export type Project = {
   challenge: string;
   approach: string;
   outcome: string;
-  /** Illustration used for the project card and case study header. */
+  /** Illustration used for the project card and case study header when there is no `image`. */
   art: ProjectArt;
+  /** Real screenshot (in /public/work), filling the card instead of the illustration. */
+  image?: { src: string; width: number; height: number; alt: string };
+  /** Public address of the shipped product, linked from the case study. */
+  url?: string;
   /** Optional extras for the case study page. Sections without data are hidden. */
   client?: string;
   duration?: string;
