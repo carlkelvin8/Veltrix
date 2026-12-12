@@ -11,8 +11,8 @@ export function ProjectArt({ variant, id, className }: { variant: Variant; id: s
     <svg viewBox="0 0 480 300" className={className} aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid meet">
       <defs>
         <linearGradient id={`${id}-panel`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#1c1c1c" />
-          <stop offset="1" stopColor="#121212" />
+          <stop offset="0" stopColor="#1A2350" />
+          <stop offset="1" stopColor="#121A3D" />
         </linearGradient>
         <linearGradient id={`${id}-gold`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor={GOLD} stopOpacity="0.45" />
@@ -66,7 +66,7 @@ function Saas({ id }: { id: string }) {
       <rect x="168" y="226" width="234" height="28" rx="8" fill={FAINT} stroke={LINE} />
       <rect x="182" y="237" width="90" height="6" rx="3" fill={SOFT} opacity="0.6" />
       <rect x="364" y="233" width="28" height="14" rx="7" fill={GOLD} opacity="0.85" />
-      <circle cx="385" cy="240" r="5" fill="#121212" />
+      <circle cx="385" cy="240" r="5" fill="#121A3D" />
     </g>
   );
 }
@@ -117,7 +117,7 @@ function Api({ id }: { id: string }) {
       {/* Database */}
       <g>
         <path d="M352 108v84c0 9 20 16 44 16s44-7 44-16v-84" fill={`url(#${id}-panel)`} stroke={LINE} />
-        <ellipse cx="396" cy="108" rx="44" ry="16" fill="#1c1c1c" stroke={LINE} />
+        <ellipse cx="396" cy="108" rx="44" ry="16" fill="#1A2350" stroke={LINE} />
         <path d="M352 136c0 9 20 16 44 16s44-7 44-16M352 164c0 9 20 16 44 16s44-7 44-16" fill="none" stroke={LINE} />
         <ellipse cx="396" cy="108" rx="20" ry="6" fill="none" stroke={GOLD} opacity="0.7" />
       </g>
@@ -153,7 +153,7 @@ function Ai({ id }: { id: string }) {
       <rect x="80" y="226" width="320" height="30" rx="15" fill={FAINT} stroke={LINE} />
       <rect x="98" y="238" width="120" height="6" rx="3" fill={SOFT} opacity="0.4" />
       <circle cx="384" cy="241" r="10" fill={GOLD} opacity="0.9" />
-      <path d="M380 241h8M385 237.5l3.5 3.5-3.5 3.5" stroke="#121212" strokeWidth="1.8" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M380 241h8M385 237.5l3.5 3.5-3.5 3.5" stroke="#121A3D" strokeWidth="1.8" fill="none" strokeLinecap="round" strokeLinejoin="round" />
       <g className="art-twinkle">
         <path d="M420 70 422.4 76.6 429 79 422.4 81.4 420 88 417.6 81.4 411 79 417.6 76.6Z" fill={GOLD} />
       </g>

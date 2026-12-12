@@ -2,24 +2,24 @@
    IzipCore design tokens
    Direction: cinematic, scroll-driven one-pager. Huge condensed type,
    pinned scenes, flat brand-colour blocks (white, light grey) between dark scenes.
-   Palette: IzipCore brand. White page, navy blocks, blue-to-purple accent, teal highlight.
+   Palette: IzipCore brand, no black. White page, navy text and blocks, blue-to-purple accent, teal highlight.
    The --gold* / --ivory / --bronze / --navy names are kept from the first palette so components
    don't change; read them as accent / light / accent-on-light / dark.
    ========================================================================== */
 :root {
-  /* Surfaces: white page, black elements */
+  /* Surfaces: white page, navy elements */
   --bg: #ffffff;
   --bg-rgb: 255, 255, 255;
-  --fg-rgb: 10, 10, 10;      /* tints, lines and glows are drawn in this colour */
+  --fg-rgb: 11, 16, 41;      /* tints, lines and glows are drawn in this colour */
   --navy: #0B1029;           /* dark panels behind project illustrations */
-  --surface: #f5f5f3;
-  --line: rgba(10, 10, 10, 0.1);
-  --line-strong: rgba(10, 10, 10, 0.2);
+  --surface: #F3F5FB;
+  --line: rgba(11, 16, 41, 0.1);
+  --line-strong: rgba(11, 16, 41, 0.2);
 
   /* Text */
-  --text: #0a0a0a;
-  --muted: #55554f;          /* 7.6:1 on white */
-  --faint: #6b6b65;          /* 5.4:1 on white */
+  --text: #0B1029;
+  --muted: #4B5372;          /* 7.6:1 on white, 6.7:1 on ivory */
+  --faint: #5E6585;          /* 5.7:1 on white, 5.1:1 on ivory */
 
   /* Brand: raw logo colours, for marks and large display only */
   --brand-navy: #0B1029;
@@ -29,17 +29,17 @@
   --brand-gradient: linear-gradient(120deg, var(--brand-blue), var(--brand-purple));
 
   /* Accent: brand colours deepened to pass 4.5:1 on white for text and fills */
-  --gold: #2F66F0;           /* 4.9:1 on white */
-  --gold-light: #7C4DEE;     /* 5.1:1 on white */
+  --gold: #2A5CE6;           /* 5.6:1 on white, 4.9:1 on ivory */
+  --gold-light: #7445EA;     /* 5.5:1 on white */
   --gold-deep: #6D3FE0;      /* 6.1:1 on white */
-  --gold-soft: rgba(47, 102, 240, 0.08);
-  --gold-line: rgba(47, 102, 240, 0.4);
+  --gold-soft: rgba(42, 92, 230, 0.08);
+  --gold-line: rgba(42, 92, 230, 0.4);
   --teal-text: #0D7569;      /* teal for small text on white, 5.6:1 */
   --on-gold: #ffffff;        /* text on an accent fill */
-  --ivory: #f0f0ed;          /* light grey sections; also light text on black blocks */
-  --ink: #0a0a0a;
-  --ink-muted: rgba(10, 10, 10, 0.78);
-  --ink-line: rgba(10, 10, 10, 0.22);
+  --ivory: #EEF1FA;          /* light navy-tint sections; also light text on navy blocks */
+  --ink: #0B1029;
+  --ink-muted: rgba(11, 16, 41, 0.78);
+  --ink-line: rgba(11, 16, 41, 0.22);
   --bronze: #6D3FE0;
 
   /* Type */
@@ -57,10 +57,10 @@
   --fast: 180ms;
   --med: 320ms;
 
-  --shadow: 0 1px 2px rgba(10, 10, 10, 0.04), 0 30px 60px -34px rgba(10, 10, 10, 0.28);
+  --shadow: 0 1px 2px rgba(11, 16, 41, 0.04), 0 30px 60px -34px rgba(11, 16, 41, 0.28);
 }
 
-/* Black blocks on the white page: project art panels and the contact form */
+/* Navy blocks on the white page: project art panels and the contact form */
 .contact-card, .work-art, .case-art, .next-art, .member-plate {
   --bg: #0B1029; --bg-rgb: 11, 16, 41; --fg-rgb: 240, 243, 255; --surface: #141B3A;
   --line: rgba(var(--fg-rgb), 0.09); --line-strong: rgba(var(--fg-rgb), 0.18);
@@ -180,7 +180,7 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
 .btn-ghost { background: rgba(var(--fg-rgb), 0.04); color: var(--text); border-color: var(--line-strong); backdrop-filter: blur(8px); }
 .btn-ghost::after { display: none; }
 .btn-ghost:hover { background: rgba(var(--fg-rgb), 0.1); border-color: rgba(var(--fg-rgb), 0.35); box-shadow: none; }
-.btn-dark { background: var(--on-gold); color: var(--gold); }  /* inverse button on a black card */
+.btn-dark { background: var(--on-gold); color: var(--gold); }  /* inverse button on a navy card */
 .btn-dark:hover { background: var(--ivory); color: var(--gold); box-shadow: none; }
 .btn-outline-dark { background: transparent; color: var(--ink); border-color: var(--ink); }
 .btn-outline-dark::after { display: none; }
@@ -243,7 +243,7 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
     background: rgba(var(--bg-rgb), 0.92);
     backdrop-filter: saturate(160%) blur(18px); -webkit-backdrop-filter: saturate(160%) blur(18px);
     border-color: rgba(var(--fg-rgb), 0.2); border-radius: 999px;
-    box-shadow: 0 20px 50px -24px rgba(10, 10, 10, 0.25);
+    box-shadow: 0 20px 50px -24px rgba(11, 16, 41, 0.25);
   }
 }
 /* Phones: a solid bar once scrolled */
@@ -501,8 +501,8 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
 .st-bg { position: absolute; inset: -10%; pointer-events: none; }
 .orb { position: absolute; border-radius: 50%; filter: blur(60px); }
 .orb-1 { width: 55vw; aspect-ratio: 1; left: -8%; top: 10%; background: radial-gradient(circle, rgba(var(--fg-rgb), 0.45), transparent 65%); }
-.orb-2 { width: 50vw; aspect-ratio: 1; right: -10%; top: -6%; background: radial-gradient(circle, rgba(150, 150, 150, 0.5), transparent 65%); }
-.orb-3 { width: 40vw; aspect-ratio: 1; right: 10%; bottom: -10%; background: radial-gradient(circle, rgba(181, 181, 181, 0.4), transparent 65%); }
+.orb-2 { width: 50vw; aspect-ratio: 1; right: -10%; top: -6%; background: radial-gradient(circle, rgba(139, 92, 246, 0.35), transparent 65%); }
+.orb-3 { width: 40vw; aspect-ratio: 1; right: 10%; bottom: -10%; background: radial-gradient(circle, rgba(20, 184, 166, 0.3), transparent 65%); }
 .st-dots {
   position: absolute; inset: 0;
   background-image: radial-gradient(rgba(var(--fg-rgb), 0.16) 1px, transparent 1.4px);
@@ -571,7 +571,7 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
 .svc-body p { color: var(--ink-muted); font-size: 16px; max-width: 440px; transition: color var(--med); }
 .svc-points { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; }
 .svc-points li {
-  padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(10, 10, 10, 0.35);
+  padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(11, 16, 41, 0.35);
   font-size: 13px; font-weight: 700; line-height: 1.2;
   transition: border-color var(--med), color var(--med), background var(--med);
 }
@@ -649,7 +649,7 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
 }
 .work-outro::after {
   content: ""; position: absolute; right: -18%; bottom: -30%; width: 70%; aspect-ratio: 1; z-index: -1; border-radius: 50%;
-  border: 1.5px solid rgba(10, 10, 10, 0.18); box-shadow: 0 0 0 40px rgba(10, 10, 10, 0.04), 0 0 0 90px rgba(10, 10, 10, 0.03);
+  border: 1.5px solid rgba(11, 16, 41, 0.18); box-shadow: 0 0 0 40px rgba(11, 16, 41, 0.04), 0 0 0 90px rgba(11, 16, 41, 0.03);
   transition: transform 900ms var(--ease);
 }
 .work-outro.spot::before { background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(var(--fg-rgb), 0.55), transparent 60%); }
@@ -693,7 +693,7 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
 .team-aside .flat-lead { margin-top: 0; }
 .team-points { display: grid; gap: 10px; }
 .team-points li {
-  display: flex; align-items: center; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid rgba(10, 10, 10, 0.14);
+  display: flex; align-items: center; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid rgba(11, 16, 41, 0.14);
   font-size: 14px; font-weight: 700;
 }
 .team-points li::before { content: "✦"; font-size: 11px; color: var(--bronze); }
@@ -758,7 +758,7 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
   border-radius: 28px;
   /* The photos' white backgrounds take this colour through multiply. */
   background: radial-gradient(90% 70% at 50% 20%, #fbfbf9 0%, #ecece7 60%, #d6d6cf 100%);
-  box-shadow: 0 30px 60px -40px rgba(10, 10, 10, 0.55);
+  box-shadow: 0 30px 60px -40px rgba(11, 16, 41, 0.55);
   transition: box-shadow 600ms var(--ease), transform 600ms var(--ease);
 }
 /* Gold frame that draws in on hover */
@@ -776,16 +776,16 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
 .member-plate {
   position: absolute; left: 16px; right: 16px; bottom: 16px; z-index: 1;
   padding: 18px 22px; border-radius: 18px;
-  background: rgba(10, 10, 10, 0.9); color: var(--ivory);
+  background: rgba(11, 16, 41, 0.9); color: var(--ivory);
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-  box-shadow: 0 18px 40px -20px rgba(10, 10, 10, 0.8);
+  box-shadow: 0 18px 40px -20px rgba(11, 16, 41, 0.8);
   transition: transform 600ms var(--ease), background 600ms var(--ease);
 }
 .member-plate h3 { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: clamp(20px, 2.1vw, 32px); line-height: 0.95; text-wrap: balance; }
 .member-role { margin-top: 6px; color: var(--gold); font-size: 12px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; }
 .member-bio { margin-top: 20px; color: var(--ink-muted); }
 @media (hover: hover) and (pointer: fine) {
-  .member:hover .member-photo { transform: translateY(-6px); box-shadow: 0 40px 70px -40px rgba(10, 10, 10, 0.7); }
+  .member:hover .member-photo { transform: translateY(-6px); box-shadow: 0 40px 70px -40px rgba(11, 16, 41, 0.7); }
   .member:hover .member-photo::after { box-shadow: inset 0 0 0 1.5px rgba(var(--fg-rgb), 0.9); }
   .member:hover .member-photo img { transform: scale(1.06); filter: saturate(1.05); }
   .member:hover .member-plate { transform: translateY(-6px); }
@@ -844,8 +844,8 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
 .contact .mega-xl { font-size: clamp(48px, 16.5cqi, 120px); }
 .contact-next { margin-top: 40px; max-width: 520px; }
 .contact-next-title, .contact-direct > p { font-size: 12px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; }
-.contact-next ol { margin-top: 14px; border-top: 1px solid rgba(10, 10, 10, 0.2); }
-.contact-next li { display: flex; gap: 18px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid rgba(10, 10, 10, 0.2); font-weight: 600; }
+.contact-next ol { margin-top: 14px; border-top: 1px solid rgba(11, 16, 41, 0.2); }
+.contact-next li { display: flex; gap: 18px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid rgba(11, 16, 41, 0.2); font-weight: 600; }
 .contact-next li span { flex: none; min-width: 28px; font-family: var(--display); font-size: 20px; line-height: 1; }
 .contact-direct { margin-top: 36px; }
 .contact-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 12px; }
@@ -860,7 +860,7 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
 .contact-card {
   padding: clamp(24px, 3vw, 40px); border-radius: 28px;
   background: var(--ink); color: var(--ivory);
-  box-shadow: 0 40px 80px -40px rgba(10, 10, 10, 0.75);
+  box-shadow: 0 40px 80px -40px rgba(11, 16, 41, 0.75);
 }
 .contact-form { display: grid; gap: 22px; }
 /* Step-by-step brief */
@@ -1162,7 +1162,7 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
   position: relative; margin-top: clamp(40px, 5vw, 64px); padding: clamp(28px, 4vw, 48px); border-radius: 28px;
   background: var(--gold); color: var(--on-gold);
 }
-.case-quote::before { content: "\201C"; position: absolute; right: 28px; top: -18px; font-family: var(--display); font-size: 180px; line-height: 1; color: rgba(10, 10, 10, 0.14); }
+.case-quote::before { content: "\201C"; position: absolute; right: 28px; top: -18px; font-family: var(--display); font-size: 180px; line-height: 1; color: rgba(11, 16, 41, 0.14); }
 .case-quote, .case-quote blockquote { margin-inline: 0; }
 .case-quote blockquote { margin-block: 0; }
 .case-quote blockquote p { position: relative; font-family: var(--display); text-transform: uppercase; font-size: clamp(28px, 3vw, 46px); line-height: 1.02; max-width: 26ch; }
