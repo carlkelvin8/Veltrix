@@ -32,6 +32,38 @@ export type Project = {
 // Real work first, then the remaining sample entries. Each one gets its own page at /work/<slug>.
 export const projects: Project[] = [
   {
+    slug: "achievia",
+    title: "Achievia",
+    category: "Mobile app and admin",
+    summary:
+      "A self-paced review app for the MedTech board exam (MTLE), with a landing site and a staff admin portal for managing students, content and subscriptions.",
+    year: "2026",
+    role: "Mobile app, admin portal and website",
+    stack: ["Android", "iOS", "Web admin"],
+    challenge:
+      "Achievia wanted to help Medical Technology students and repeat examinees prepare for the MTLE on their own schedule. That meant a large question bank students could practise from anywhere, realistic mock boards, and a way for the team to manage students, content and subscriptions without touching code.",
+    approach:
+      "We built three parts that work together: a mobile app for Android and iOS where students study and take mock exams, a staff admin portal for running the review programme, and a landing site that explains the app, its plans and the free trial. Study tools, timed exams and results were designed around how board-exam reviewers actually study.",
+    outcome:
+      "The landing site and admin portal are live at achieviareview.com, and the Android and iOS apps are preparing for store release.",
+    client: "Achievia",
+    duration: "4+ months",
+    services: ["Mobile app development", "Admin portal", "Landing website"],
+    features: [
+      { title: "Study decks and practice", text: "Active-recall decks, topic practice, picture-based questions, mnemonics and a terminology search across 12 subjects." },
+      { title: "Board exam simulator", text: "Timed mock boards per subject with automatic GWA, pass or fail remarks, rationales and performance analytics." },
+      { title: "Staff admin portal", text: "One place to manage students and sections, the question bank and study content, and subscription plans." },
+    ],
+    art: "dashboard",
+    image: {
+      src: "/work/achievia.jpg",
+      width: 1440,
+      height: 900,
+      alt: "Achievia home page: a 3D heart on a deep blue background with the headline “Pass your MedTech board exam with confidence”",
+    },
+    url: "https://achieviareview.com/",
+  },
+  {
     slug: "pili-adheseal",
     title: "Pili AdheSeal",
     category: "Company website",
