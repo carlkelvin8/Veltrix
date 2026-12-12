@@ -105,7 +105,7 @@ export default async function ProjectPage({ params }: Props) {
         <div className="container">
           <div className="case-art" data-reveal style={{ ["--d" as string]: "260ms" }}>
             <div className="case-art-inner">
-              <ProjectVisual project={project} id={`case-${project.slug}`} sizes="(max-width: 1280px) 94vw, 1200px" />
+              <ProjectVisual project={project} id={`case-${project.slug}`} sizes="(max-width: 1280px) 94vw, 1200px" eager />
             </div>
           </div>
           {project.placeholder && (

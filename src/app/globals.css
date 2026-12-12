@@ -912,7 +912,7 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
 .cf-progress-bar::after { content: ""; position: absolute; inset: 0; background: var(--gold); transform: scaleX(0); transform-origin: left; transition: transform var(--med) var(--ease); }
 .cf-progress .is-done .cf-progress-bar::after, .cf-progress .is-current .cf-progress-bar::after { transform: scaleX(1); }
 .cf-progress .is-current .cf-progress-bar::after { background: var(--gold-light); }
-.cf-progress-label { font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(var(--fg-rgb), 0.42); transition: color var(--med); }
+.cf-progress-label { font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(var(--fg-rgb), 0.58); transition: color var(--med); }
 .cf-progress .is-done .cf-progress-label { color: rgba(var(--fg-rgb), 0.7); }
 .cf-progress .is-current .cf-progress-label { color: var(--gold-light); }
 .is-stepped .cf-stage { min-height: 290px; }
