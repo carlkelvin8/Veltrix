@@ -29,8 +29,40 @@ export type Project = {
   placeholder?: boolean;
 };
 
-// Replace these sample entries with your real work. Each one gets its own page at /work/<slug>.
+// Real work first, then the remaining sample entries. Each one gets its own page at /work/<slug>.
 export const projects: Project[] = [
+  {
+    slug: "pili-adheseal",
+    title: "Pili AdheSeal",
+    category: "Company website",
+    summary:
+      "A company website for a Batangas maker of bio-based adhesives and sealants, built to present its product lines and invite custom-formulation inquiries.",
+    year: "2026",
+    role: "Website development",
+    stack: ["Next.js"],
+    challenge:
+      "Pili AdheSeal turns agricultural waste into industrial adhesives and sealants for sectors from construction to aviation. A new, bio-based material needs explaining, so the company wanted a website that tells engineers and buyers what it makes and how it works with them, and makes the next step obvious.",
+    approach:
+      "We built a scroll-led home page that moves from the mission to the five product lines, a four-step process from consultation to commercial production, the industries served and the recognition the company has earned. Every product points to a custom-formulation request, so interest turns into a conversation.",
+    outcome:
+      "The site is live at pili-adheseal.com, giving the team one place to send customers, partners and press.",
+    client: "Pili AdheSeal Inc.",
+    duration: "4 weeks",
+    services: ["Website development", "Responsive build"],
+    features: [
+      { title: "Product lines at a glance", text: "Five product lines, each with a short pitch and a direct request for a custom formulation." },
+      { title: "How they work", text: "A four-step path from technical consultation to commercial production, plus the eight industries served." },
+      { title: "Recognition and press", text: "Awards, press features and partner logos in one place, so new visitors can see who backs the company." },
+    ],
+    art: "saas",
+    image: {
+      src: "/work/pili-adheseal.jpg",
+      width: 1440,
+      height: 900,
+      alt: "Pili AdheSeal home page: the headline “Sustainable Solutions” on a deep green background with buttons for products and contact",
+    },
+    url: "https://pili-adheseal.com/",
+  },
   {
     slug: "sample-subscription-saas",
     title: "Subscription SaaS",
