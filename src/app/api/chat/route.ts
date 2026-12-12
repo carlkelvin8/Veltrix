@@ -2,6 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import type { NextRequest } from "next/server";
 import { createRateLimiter, readLimitedBody, validateChatRequest } from "@/lib/chat-guard";
 import { chatSystemPrompt } from "@/lib/chat-prompt";
+import { errorResponse, sameOrigin, tooMany, visitorKey } from "@/lib/request-guard";
 
 // POST /api/chat
 // Request:  { messages: [{ role: "user" | "assistant", content: string }, ...] }  (alternating, last from the user)
@@ -19,34 +20,6 @@ const perVisitor = createRateLimiter({ limit: 12, windowMs: 10 * 60_000 });
 const perInstance = createRateLimiter({ limit: 300, windowMs: 60 * 60_000 });
 
 let client: Anthropic | null = null;
-
-function errorResponse(status: number, code: string, message: string, headers?: HeadersInit) {
-  return Response.json({ error: { code, message } }, { status, headers });
-}
-
-function sameOrigin(req: NextRequest) {
-  const origin = req.headers.get("origin");
-  if (!origin) return false;
-  try {
-    return new URL(origin).host === req.headers.get("host");
-  } catch {
-    return false;
-  }
-}
-
-// The client IP as set by the hosting platform. On Vercel, x-vercel-forwarded-for and x-real-ip
-// are written by the edge, so a visitor can't pick them. Elsewhere, put a proxy in front that
-// overwrites x-real-ip; without one these headers are client-controlled and the per-visitor limit
-// can be dodged (the per-instance ceiling still applies).
-function visitorKey(req: NextRequest) {
-  const ip = req.headers.get("x-vercel-forwarded-for") || req.headers.get("x-real-ip") || req.headers.get("x-forwarded-for");
-  return ip?.split(",")[0]?.trim() || "unknown";
-}
-
-const tooMany = (retryAfterSec: number) =>
-  errorResponse(429, "RATE_LIMITED", "Too many messages. Please try again in a few minutes.", {
-    "Retry-After": String(retryAfterSec),
-  });
 
 export async function POST(req: NextRequest) {
   // Only this site's own pages may use the endpoint (it spends money per call).
