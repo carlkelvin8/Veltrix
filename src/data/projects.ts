@@ -64,6 +64,38 @@ export const projects: Project[] = [
     url: "https://achieviareview.com/",
   },
   {
+    slug: "ai-clinforce",
+    title: "AI ClinForce",
+    category: "AI and backend",
+    summary:
+      "AI candidate matching and the backend behind a clinical hiring platform, where employers post jobs and screen clinicians and clinicians apply and track their applications.",
+    year: "2026",
+    role: "AI matching and backend development",
+    stack: ["Laravel", "Vue"],
+    challenge:
+      "AI ClinForce connects healthcare employers with nurses, medical technologists and other clinicians. Employers needed to get from a long list of applicants to the right shortlist quickly, and the platform needed a dependable core for jobs, applications and both kinds of accounts.",
+    approach:
+      "We built the backend that runs the platform: employer and clinician accounts, job posts, applications and the hiring pipeline from applied to hired. On top of it we added AI candidate matching, which scores each applicant against a job so employers can see the strongest fits first.",
+    outcome:
+      "AI-powered candidate matching is live on app.aiclinforce.com, and employers see a match score for each applicant as they screen.",
+    client: "AI ClinForce Partners",
+    duration: "4+ months",
+    services: ["AI matching", "Backend and API"],
+    features: [
+      { title: "AI candidate matching", text: "Each applicant gets a match score for the job, so employers can start with the strongest fits." },
+      { title: "Hiring pipeline", text: "Applications move from applied to shortlisted, interview and hired, with the numbers employers track." },
+      { title: "Two kinds of accounts", text: "Employers post jobs and screen candidates; clinicians browse roles, apply and follow their applications." },
+    ],
+    art: "ai",
+    image: {
+      src: "/work/aiclinforce.jpg",
+      width: 1440,
+      height: 900,
+      alt: "AI ClinForce home page: the headline “The modern way to hire clinical talent” beside an employer dashboard with a hiring pipeline and AI match scores",
+    },
+    url: "https://app.aiclinforce.com/",
+  },
+  {
     slug: "pili-adheseal",
     title: "Pili AdheSeal",
     category: "Company website",
