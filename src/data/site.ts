@@ -1,7 +1,7 @@
 // Edit this file to change the site's name, contact details and copy.
 export const site = {
-  name: "Veltrix AI Solutions",
-  shortName: "Veltrix",
+  name: "IzipCore",
+  shortName: "IzipCore",
   // TODO: replace the social links below with your real profiles.
   email: "veltrixsolutions23@gmail.com",
   links: [
@@ -15,7 +15,7 @@ export const site = {
     // The title is shown as `title` followed by `accent` (the accent is set in the gold serif italic).
     title: "Software and AI,",
     accent: "engineered with care.",
-    text: "Veltrix designs and builds web apps, dashboards and intelligent tools for startup founders: clean to use, solid underneath, and ready to grow.",
+    text: "IzipCore designs and builds web apps, dashboards and intelligent tools for startup founders: clean to use, solid underneath, and ready to grow.",
   },
 };
 

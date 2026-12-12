@@ -1,16 +1,17 @@
 /* ==========================================================================
-   Veltrix design tokens
+   IzipCore design tokens
    Direction: cinematic, scroll-driven one-pager. Huge condensed type,
    pinned scenes, flat brand-colour blocks (white, light grey) between dark scenes.
-   Palette: black + white. The --gold* / --ivory / --bronze / --navy names are kept from the
-   first palette so components don't change; read them as accent / light / accent-on-light / dark.
+   Palette: IzipCore brand. White page, navy blocks, blue-to-purple accent, teal highlight.
+   The --gold* / --ivory / --bronze / --navy names are kept from the first palette so components
+   don't change; read them as accent / light / accent-on-light / dark.
    ========================================================================== */
 :root {
   /* Surfaces: white page, black elements */
   --bg: #ffffff;
   --bg-rgb: 255, 255, 255;
   --fg-rgb: 10, 10, 10;      /* tints, lines and glows are drawn in this colour */
-  --navy: #111111;           /* dark panels behind project illustrations */
+  --navy: #0B1029;           /* dark panels behind project illustrations */
   --surface: #f5f5f3;
   --line: rgba(10, 10, 10, 0.1);
   --line-strong: rgba(10, 10, 10, 0.2);
@@ -20,18 +21,26 @@
   --muted: #55554f;          /* 7.6:1 on white */
   --faint: #6b6b65;          /* 5.4:1 on white */
 
-  /* Brand */
-  --gold: #0a0a0a;
-  --gold-light: #2b2b2b;
-  --gold-deep: #55554f;
-  --gold-soft: rgba(10, 10, 10, 0.07);
-  --gold-line: rgba(10, 10, 10, 0.35);
+  /* Brand: raw logo colours, for marks and large display only */
+  --brand-navy: #0B1029;
+  --brand-blue: #3B7BFF;
+  --brand-purple: #8B5CF6;
+  --brand-teal: #14B8A6;
+  --brand-gradient: linear-gradient(120deg, var(--brand-blue), var(--brand-purple));
+
+  /* Accent: brand colours deepened to pass 4.5:1 on white for text and fills */
+  --gold: #2F66F0;           /* 4.9:1 on white */
+  --gold-light: #7C4DEE;     /* 5.1:1 on white */
+  --gold-deep: #6D3FE0;      /* 6.1:1 on white */
+  --gold-soft: rgba(47, 102, 240, 0.08);
+  --gold-line: rgba(47, 102, 240, 0.4);
+  --teal-text: #0D7569;      /* teal for small text on white, 5.6:1 */
   --on-gold: #ffffff;        /* text on an accent fill */
   --ivory: #f0f0ed;          /* light grey sections; also light text on black blocks */
   --ink: #0a0a0a;
   --ink-muted: rgba(10, 10, 10, 0.78);
   --ink-line: rgba(10, 10, 10, 0.22);
-  --bronze: #4a4a46;
+  --bronze: #6D3FE0;
 
   /* Type */
   --sans: var(--font-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -53,10 +62,10 @@
 
 /* Black blocks on the white page: project art panels and the contact form */
 .contact-card, .work-art, .case-art, .next-art, .member-plate {
-  --bg: #0a0a0a; --bg-rgb: 10, 10, 10; --fg-rgb: 245, 245, 242; --surface: #161616;
+  --bg: #0B1029; --bg-rgb: 11, 16, 41; --fg-rgb: 240, 243, 255; --surface: #141B3A;
   --line: rgba(var(--fg-rgb), 0.09); --line-strong: rgba(var(--fg-rgb), 0.18);
-  --text: #f5f5f2; --muted: #a8a8a3; --faint: #86867f;
-  --gold: #ffffff; --gold-light: #e6e6e6; --gold-deep: #b5b5b5; --on-gold: #0a0a0a;
+  --text: #f0f3ff; --muted: #a9b1cc; --faint: #8b93b0;
+  --gold: #ffffff; --gold-light: #c4b5fd; --gold-deep: #93b4ff; --on-gold: #0B1029;
   --gold-soft: rgba(var(--fg-rgb), 0.14); --gold-line: rgba(var(--fg-rgb), 0.42);
 }
 
@@ -108,8 +117,8 @@ code { background: rgba(var(--fg-rgb), 0.08); padding: 2px 7px; border-radius: 6
 .bg-layer {
   position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background:
-    radial-gradient(60rem 40rem at 85% -10%, rgba(var(--fg-rgb), 0.08), transparent 60%),
-    radial-gradient(50rem 40rem at -10% 20%, rgba(150, 150, 150, 0.14), transparent 60%),
+    radial-gradient(60rem 40rem at 85% -10%, rgba(59, 123, 255, 0.08), transparent 60%),
+    radial-gradient(50rem 40rem at -10% 20%, rgba(139, 92, 246, 0.08), transparent 60%),
     var(--bg);
 }
 
@@ -247,7 +256,10 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
 }
 .nav-logo { display: inline-flex; min-height: 44px; align-items: center; border-radius: 8px; }
 .logo { display: inline-flex; align-items: center; gap: 12px; }
-.logo-word { font-weight: 600; letter-spacing: 0.32em; font-size: 15px; }
+.logo-word { font-weight: 700; letter-spacing: -0.01em; font-size: 20px; line-height: 1; }
+.logo-izip { color: var(--brand-blue); }   /* 20px bold counts as large text: 3.8:1 passes */
+.logo-core { color: var(--brand-purple); }
+.footer-tagline { font-size: 12px; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase; color: var(--teal-text); }
 .nav-desktop { position: relative; margin-left: auto; }
 .nav-links { display: flex; align-items: center; gap: 2px; }
 /* Pill that slides to the hovered or active link */
@@ -318,7 +330,7 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
   background: radial-gradient(closest-side, rgba(var(--fg-rgb), 0.06), rgba(var(--fg-rgb), 0.025) 55%, transparent);
   opacity: 0.6;
 }
-/* Aurora: soft gold and blue light drifting slowly, nudged by the pointer (--mx/--my come from .spot) */
+/* Aurora: soft brand blue, purple and teal light drifting slowly, nudged by the pointer (--mx/--my come from .spot) */
 .hero-aurora {
   position: absolute; inset: -10%;
   translate: calc((var(--mx, 50vw) - 50vw) * -0.035) calc((var(--my, 50vh) - 50vh) * -0.035);
@@ -327,9 +339,9 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
   -webkit-mask-image: radial-gradient(ellipse 70% 65% at 50% 48%, #000 35%, transparent 80%);
 }
 .au { position: absolute; border-radius: 50%; mix-blend-mode: multiply; will-change: transform; }
-.au-1 { left: 8%; top: 14%; width: 58vmax; aspect-ratio: 1; background: radial-gradient(closest-side, rgba(var(--fg-rgb), 0.2), rgba(var(--fg-rgb), 0.06) 55%, transparent); }
-.au-2 { right: 2%; top: 26%; width: 62vmax; aspect-ratio: 1; background: radial-gradient(closest-side, rgba(140, 140, 140, 0.42), rgba(150, 150, 150, 0.12) 55%, transparent); }
-.au-3 { left: 30%; bottom: 0; width: 44vmax; aspect-ratio: 1; background: radial-gradient(closest-side, rgba(160, 160, 160, 0.36), transparent 70%); }
+.au-1 { left: 8%; top: 14%; width: 58vmax; aspect-ratio: 1; background: radial-gradient(closest-side, rgba(59, 123, 255, 0.3), rgba(59, 123, 255, 0.08) 55%, transparent); }
+.au-2 { right: 2%; top: 26%; width: 62vmax; aspect-ratio: 1; background: radial-gradient(closest-side, rgba(139, 92, 246, 0.32), rgba(139, 92, 246, 0.09) 55%, transparent); }
+.au-3 { left: 30%; bottom: 0; width: 44vmax; aspect-ratio: 1; background: radial-gradient(closest-side, rgba(20, 184, 166, 0.3), transparent 70%); }
 @media (prefers-reduced-motion: no-preference) {
   .au-1 { animation: au-drift-1 22s ease-in-out infinite alternate; }
   .au-2 { animation: au-drift-2 27s ease-in-out infinite alternate; }
@@ -366,7 +378,7 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
   color: transparent;
   background:
     linear-gradient(rgba(255, 255, 255, 0.4) 2px, transparent 2px) 0 0 / 100% 14px,
-    linear-gradient(115deg, #2a2a2a 0%, #0a0a0a 18%, #6a6a6a 36%, #b5b5b5 48%, #0a0a0a 62%, #2a2a2a 74%, #8a8a8a 88%, #0a0a0a 100%);
+    linear-gradient(115deg, #3B7BFF 0%, #0B1029 18%, #8B5CF6 36%, #14B8A6 48%, #0B1029 62%, #3B7BFF 74%, #8B5CF6 88%, #0B1029 100%);
   background-size: 100% 14px, 300% 100%;
   -webkit-background-clip: text; background-clip: text;
 }
@@ -1204,7 +1216,7 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
 .to-top { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; font-weight: 600; color: var(--muted); transition: color var(--fast); }
 .to-top:hover { color: var(--gold); }
 .footer-word {
-  font-family: var(--display); font-size: clamp(110px, 26vw, 420px); letter-spacing: 0.02em; line-height: 0.78;
+  font-family: var(--display); font-size: clamp(80px, 21vw, 360px); letter-spacing: 0.02em; line-height: 0.78;
   text-align: center; margin-bottom: -0.08em; user-select: none;
   background: linear-gradient(180deg, rgba(var(--fg-rgb), 0.22), transparent 85%);
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
@@ -1213,9 +1225,9 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
 /* Hover glow: a bright gold copy of the word, lit around the pointer (--mx/--my from Effects.tsx) */
 .footer-word::after {
   content: attr(data-text); position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(circle min(34vw, 560px) at var(--mx, 50%) var(--my, 40%), #fafafa, var(--gold-light) 18%, var(--gold) 38%, rgba(var(--fg-rgb), 0.25) 62%, transparent 80%);
+  background: radial-gradient(circle min(34vw, 560px) at var(--mx, 50%) var(--my, 40%), var(--brand-teal), var(--brand-blue) 22%, var(--brand-purple) 42%, rgba(139, 92, 246, 0.25) 64%, transparent 80%);
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 0 18px rgba(var(--fg-rgb), 0.55)) drop-shadow(0 0 60px rgba(var(--fg-rgb), 0.35));
+  filter: drop-shadow(0 0 18px rgba(59, 123, 255, 0.45)) drop-shadow(0 0 60px rgba(139, 92, 246, 0.3));
   opacity: 0; transition: opacity 600ms var(--ease);
 }
 @media (hover: hover) and (pointer: fine) {

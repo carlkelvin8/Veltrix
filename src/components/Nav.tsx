@@ -118,7 +118,7 @@ export function Nav() {
     // Keyboard users tabbing into a hidden bar bring it back.
     <header className={cls} onFocusCapture={() => setHidden(false)}>
       <div className="container nav-inner">
-        <Link href="/" aria-label="Veltrix AI Solutions, home" className="nav-logo" onClick={close}>
+        <Link href="/" aria-label="IzipCore, home" className="nav-logo" onClick={close}>
           <Logo />
         </Link>
 

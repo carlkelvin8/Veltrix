@@ -10,6 +10,7 @@ export function Footer() {
         <div className="footer-top">
           <div className="footer-brand">
             <Logo size={30} />
+            <p className="footer-tagline">Intelligence at the core</p>
             <p className="muted">Web apps, dashboards and AI features for startup founders.</p>
             <a className="footer-email" href={`mailto:${site.email}`}>{site.email}</a>
           </div>
@@ -44,7 +45,7 @@ export function Footer() {
           </a>
         </div>
       </div>
-      <p className="footer-word" data-pointer data-text="VELTRIX" aria-hidden="true">VELTRIX</p>
+      <p className="footer-word" data-pointer data-text="IZIPCORE" aria-hidden="true">IZIPCORE</p>
     </footer>
   );
 }

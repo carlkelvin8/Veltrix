@@ -92,7 +92,7 @@ function checkField(f: Field, raw: string): string | undefined {
 function buildBrief(v: Values): Brief {
   const name = v.name.trim();
   const body = [
-    `Hi Veltrix,`,
+    `Hi IzipCore,`,
     ``,
     v.message.trim(),
     ``,

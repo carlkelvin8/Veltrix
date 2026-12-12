@@ -1,6 +1,6 @@
-# Veltrix AI Solutions: portfolio site
+# IzipCore: portfolio site
 
-A Next.js (App Router, TypeScript) portfolio for Veltrix AI Solutions, using the refined navy-and-gold "E" branding. No CSS framework and no external requests at runtime: the Manrope font is bundled locally, and the Anton display font is downloaded and self-hosted by Next.js at build time (the build machine needs internet access).
+A Next.js (App Router, TypeScript) portfolio for IzipCore ("Intelligence at the core"), using the navy, blue-to-purple and teal "Ci" branding. No CSS framework and no external requests at runtime: the Manrope font is bundled locally, and the Anton display font is downloaded and self-hosted by Next.js at build time (the build machine needs internet access).
 
 ## Run it
 

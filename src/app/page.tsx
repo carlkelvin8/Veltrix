@@ -12,7 +12,7 @@ import { site, services, principles, team, teamPoints, teamPhoto, process, stack
 import { projects } from "@/data/projects";
 import { jsonLd, siteDescription, siteUrl } from "@/lib/seo";
 
-// Structured data so search engines can read who Veltrix is and what it offers.
+// Structured data so search engines can read who IzipCore is and what it offers.
 // Placeholder email and bare social homepages are left out until real ones are filled in.
 const orgSchema = {
   "@context": "https://schema.org",
@@ -24,7 +24,7 @@ const orgSchema = {
       alternateName: site.shortName,
       url: `${siteUrl}/`,
       logo: `${siteUrl}/apple-icon.png`,
-      image: `${siteUrl}/og/veltrix.png`,
+      image: `${siteUrl}/og/izipcore.png`,
       description: siteDescription,
       ...(site.email.endsWith("your-domain.com") ? {} : { email: site.email }),
       sameAs: site.links.map((l) => l.href).filter((href) => new URL(href).pathname.length > 1),
@@ -267,7 +267,7 @@ export default function Home() {
               <div className="team-intro">
                 <p className="kicker" data-reveal>The team</p>
                 <h2 id="team-title" className="mega" data-reveal>
-                  The people <span className="mega-line">behind Veltrix.</span>
+                  The people <span className="mega-line">behind IzipCore.</span>
                 </h2>
                 <div className="team-aside" data-reveal>
                   <p className="flat-lead">
@@ -282,7 +282,7 @@ export default function Home() {
                 <figure className="team-group" data-reveal>
                   <Image
                     src={teamPhoto.photo}
-                    alt={`The Veltrix team together: ${team.map((m) => m.name).join(", ")}`}
+                    alt={`The IzipCore team together: ${team.map((m) => m.name).join(", ")}`}
                     width={teamPhoto.width}
                     height={teamPhoto.height}
                     quality={90}
