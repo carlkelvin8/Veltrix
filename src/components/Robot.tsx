@@ -2,15 +2,24 @@ import { useId } from "react";
 
 export type RobotMood = "idle" | "thinking" | "talking" | "happy";
 
+// Izi's palette, from the mascot sheet.
+const BODY_LIGHT = "#6CCBFF";
+const BODY = "#0EA5FF";
+const BODY_DARK = "#2563EB";
+const GLOW = "#00D8FF";
+const SCREEN = "#EAF6FF";
+const EYE = "#1D63E0";
+
 /**
- * Izi, the IzipCore robot, drawn chibi-style: a big round head, a tiny body, sparkly eyes and a
- * heart on the antenna (the teal of the logo dot). Pure SVG; all motion lives in CSS (.robot-*)
- * keyed off data-mood, and the pupils follow the --look-x / --look-y custom properties (-1..1)
- * that the parent sets.
+ * Izi, the IzipCore AI companion: a soft blue dome of a body with a scalloped hem, stubby arms and
+ * legs, a glowing face screen and a Z on the chest. Pure SVG; all motion lives in CSS (.robot-*)
+ * keyed off data-mood (neutral, thinking with a "?", a glowing face while talking, happy eyes and a
+ * wave), and the eyes follow the --look-x / --look-y custom properties (-1..1) the parent sets.
  */
 export function Robot({ mood = "idle", className }: { mood?: RobotMood; className?: string }) {
   const id = useId().replace(/:/g, "");
-  const shell = `url(#${id}-shell)`;
+  const body = `url(#${id}-body)`;
+  const limb = `url(#${id}-limb)`;
   return (
     <svg
       viewBox="0 0 120 132"
@@ -20,102 +29,90 @@ export function Robot({ mood = "idle", className }: { mood?: RobotMood; classNam
       focusable="false"
     >
       <defs>
-        <linearGradient id={`${id}-shell`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#6FA0FF" />
-          <stop offset="0.55" stopColor="#7C6CFF" />
-          <stop offset="1" stopColor="#A78BFA" />
+        <radialGradient id={`${id}-body`} cx="0.36" cy="0.22" r="0.95">
+          <stop offset="0" stopColor={BODY_LIGHT} />
+          <stop offset="0.5" stopColor={BODY} />
+          <stop offset="1" stopColor={BODY_DARK} />
+        </radialGradient>
+        <linearGradient id={`${id}-limb`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={BODY} />
+          <stop offset="1" stopColor={BODY_DARK} />
         </linearGradient>
-        <radialGradient id={`${id}-glow`}>
-          <stop offset="0" stopColor="#5EEAD4" stopOpacity="0.9" />
-          <stop offset="1" stopColor="#14B8A6" stopOpacity="0" />
-        </radialGradient>
-        <radialGradient id={`${id}-face`} cx="0.5" cy="0.35" r="0.75">
-          <stop offset="0" stopColor="#1A2350" />
-          <stop offset="1" stopColor="#0B1029" />
-        </radialGradient>
+        <linearGradient id={`${id}-screen`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#FFFFFF" />
+          <stop offset="1" stopColor={SCREEN} />
+        </linearGradient>
+        <filter id={`${id}-blur`} x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="2.6" />
+        </filter>
       </defs>
 
       <g className="robot-float">
-        {/* antenna with a heart bulb */}
-        <g className="robot-antenna">
-          <path d="M60 22 Q58 16 61 12" fill="none" stroke="#0B1029" strokeWidth="3.5" strokeLinecap="round" />
-          <circle cx="61" cy="8" r="12" fill={`url(#${id}-glow)`} className="robot-bulb-glow" />
-          <path className="robot-bulb" d="M61 14 C52 8.5 54.5 1.5 61 5 C67.5 1.5 70 8.5 61 14 Z" fill="#14B8A6" />
-          <circle cx="58.3" cy="6.2" r="1.3" fill="#fff" opacity="0.85" />
+        {/* legs and feet, tucked under the hem */}
+        <rect x="38" y="98" width="18" height="22" rx="9" fill={limb} />
+        <rect x="64" y="98" width="18" height="22" rx="9" fill={limb} />
+        <ellipse cx="46" cy="121" rx="11.5" ry="6" fill={BODY_DARK} />
+        <ellipse cx="74" cy="121" rx="11.5" ry="6" fill={BODY_DARK} />
+
+        {/* arms: the right one waves */}
+        <ellipse cx="17" cy="76" rx="8" ry="12" fill={limb} transform="rotate(22 17 76)" />
+        <g className="robot-wave">
+          <ellipse cx="103" cy="76" rx="8" ry="12" fill={limb} transform="rotate(-22 103 76)" />
         </g>
 
-        {/* round headphone ears */}
-        <circle cx="13" cy="58" r="9" fill="#0B1029" />
-        <circle cx="13" cy="58" r="3.5" fill="#5EEAD4" className="robot-core" />
-        <circle cx="107" cy="58" r="9" fill="#0B1029" />
-        <circle cx="107" cy="58" r="3.5" fill="#5EEAD4" className="robot-core" />
+        {/* the body: one dome from head to a scalloped hem */}
+        <path
+          d="M18 60 C18 27 36 8 60 8 C84 8 102 27 102 60 L102 100
+             a7 5 0 0 1 -14 0 a7 5 0 0 1 -14 0 a7 5 0 0 1 -14 0
+             a7 5 0 0 1 -14 0 a7 5 0 0 1 -14 0 a7 5 0 0 1 -14 0 Z"
+          fill={body}
+        />
+        <ellipse cx="38" cy="21" rx="12" ry="4.5" fill="#fff" opacity="0.4" transform="rotate(-30 38 21)" />
 
-        {/* big round head */}
-        <rect x="14" y="20" width="92" height="76" rx="36" fill={shell} />
-        <ellipse cx="40" cy="30" rx="14" ry="5" fill="#fff" opacity="0.35" transform="rotate(-18 40 30)" />
+        {/* glowing face screen */}
+        <rect className="robot-face-glow" x="26" y="20" width="68" height="52" rx="22" fill={GLOW} filter={`url(#${id}-blur)`} />
+        <rect x="29.5" y="23.5" width="61" height="45" rx="19" fill={`url(#${id}-screen)`} stroke={GLOW} strokeOpacity="0.75" strokeWidth="2" />
 
-        {/* face screen */}
-        <rect x="23" y="31" width="74" height="55" rx="26" fill={`url(#${id}-face)`} />
-
-        {/* eyes: the socket group blinks, the pupil group follows the pointer */}
+        {/* eyes: the outer group blinks, the inner one follows the pointer */}
         <g className="robot-eye">
           <g className="robot-pupil">
-            <ellipse cx="44" cy="57" rx="9" ry="10.5" fill="#5EEAD4" />
-            <circle cx="47.5" cy="52.5" r="3.4" fill="#fff" />
-            <circle cx="41" cy="61.5" r="1.5" fill="#fff" opacity="0.8" />
+            <ellipse cx="49" cy="46" rx="6" ry="8.4" fill={EYE} />
+            <circle cx="51" cy="42.2" r="1.9" fill="#fff" opacity="0.9" />
           </g>
         </g>
         <g className="robot-eye">
           <g className="robot-pupil">
-            <ellipse cx="76" cy="57" rx="9" ry="10.5" fill="#5EEAD4" />
-            <circle cx="79.5" cy="52.5" r="3.4" fill="#fff" />
-            <circle cx="73" cy="61.5" r="1.5" fill="#fff" opacity="0.8" />
+            <ellipse cx="71" cy="46" rx="6" ry="8.4" fill={EYE} />
+            <circle cx="73" cy="42.2" r="1.9" fill="#fff" opacity="0.9" />
           </g>
         </g>
 
         {/* happy eyes (hover, and when a reply lands) */}
-        <g className="robot-happy-eyes" fill="none" stroke="#5EEAD4" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M36 60 Q44 49 52 60" />
-          <path d="M68 60 Q76 49 84 60" />
+        <g className="robot-happy-eyes" fill="none" stroke={EYE} strokeWidth="3.8" strokeLinecap="round">
+          <path d="M42.5 50 Q49 40 55.5 50" />
+          <path d="M64.5 50 Q71 40 77.5 50" />
         </g>
 
-        {/* blush */}
-        <ellipse className="robot-blush" cx="32" cy="72" rx="6.5" ry="3.8" fill="#F9A8D4" opacity="0.75" />
-        <ellipse className="robot-blush" cx="88" cy="72" rx="6.5" ry="3.8" fill="#F9A8D4" opacity="0.75" />
+        {/* Z on the chest */}
+        <path
+          d="M51 77 H69.5 V80.6 L58.2 90 H69.5 V93.6 H50.5 V90 L61.8 80.6 H51 Z"
+          fill="#fff"
+          opacity="0.92"
+          transform="skewX(-10) translate(15.5 0)"
+        />
 
-        {/* mouth: a little cat smile, an open moving mouth while talking */}
-        <path className="robot-smile" d="M54 72 Q57 76 60 72 Q63 76 66 72" fill="none" stroke="#5EEAD4" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-        <g className="robot-mouth">
-          <rect x="55" y="70" width="10" height="8" rx="4" fill="#5EEAD4" />
-          <ellipse cx="60" cy="76" rx="3" ry="1.6" fill="#F472B6" />
+        {/* "?" while Izi is thinking */}
+        <g className="robot-dots" fill="none" stroke={BODY_DARK} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M98 13 Q98 6 104 6 Q110 6 110 12 Q110 16 104 18 V21" />
+          <circle cx="104" cy="27" r="1.4" fill={BODY_DARK} stroke="none" />
         </g>
 
-        {/* thinking dots */}
-        <g className="robot-dots" fill="#5EEAD4">
-          <circle cx="49" cy="59" r="3.6" />
-          <circle cx="60" cy="59" r="3.6" />
-          <circle cx="71" cy="59" r="3.6" />
-        </g>
-
-        {/* tiny body */}
-        <rect x="40" y="96" width="40" height="26" rx="13" fill="#0B1029" />
-        <circle cx="60" cy="108" r="6.5" fill={shell} />
-        <path className="robot-core" d="M60 111.5 C55.5 108.6 56.8 105 60 106.8 C63.2 105 64.5 108.6 60 111.5 Z" fill="#5EEAD4" />
-
-        {/* stubby arms: the right one waves */}
-        <rect x="29" y="99" width="12" height="17" rx="6" fill={shell} />
-        <g className="robot-wave">
-          <rect x="79" y="99" width="12" height="17" rx="6" fill={shell} />
-        </g>
-
-        {/* little feet */}
-        <ellipse cx="51" cy="123.5" rx="7" ry="4" fill="#0B1029" />
-        <ellipse cx="69" cy="123.5" rx="7" ry="4" fill="#0B1029" />
-
-        {/* hearts that float up when Izi is happy */}
-        <g className="robot-love" fill="#F472B6">
-          <path d="M100 30 C94 26.4 95.6 21.8 100 24.2 C104.4 21.8 106 26.4 100 30 Z" />
-          <path d="M108 42 C104 39.6 105 36.5 108 38.1 C111 36.5 112 39.6 108 42 Z" />
+        {/* excited ticks around the head when Izi is happy */}
+        <g className="robot-love" fill="none" stroke={BODY} strokeWidth="3.2" strokeLinecap="round">
+          <path d="M14 20 L19 27" />
+          <path d="M8 33 L15 35" />
+          <path d="M106 20 L101 27" />
+          <path d="M112 33 L105 35" />
         </g>
       </g>
     </svg>
