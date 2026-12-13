@@ -141,7 +141,14 @@ export default function Home() {
             <StarBadge lines={["No", "fluff"]} className="sticker-1" />
             <OrbitBadge lines={["No", "bloat"]} className="sticker-2" />
             <StarBadge lines={["No", "jargon"]} className="sticker-3" />
-            <Izi pose="superhero" className="st-izi" />
+            {/* The wrapper takes the scroll-driven flight; inside, Izi hovers and his cape flutters */}
+            <span className="st-izi" aria-hidden="true">
+              <span className="st-izi-trail" />
+              <span className="st-izi-body">
+                <Izi pose="superhero" className="st-izi-pic" />
+                <Izi pose="superhero" className="st-izi-cape" />
+              </span>
+            </span>
           </div>
         </section>
 

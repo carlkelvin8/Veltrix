@@ -1258,7 +1258,36 @@ button.cf-status-mail { border: 0; background: none; padding: 0; font: inherit; 
 .nf-izi { grid-column: 2; grid-row: 1; width: 100%; animation: izi-breathe 4.5s ease-in-out infinite; }
 
 /* Statement: Izi flies in with the stickers */
-.st-izi { position: absolute; z-index: 2; left: 11%; bottom: 9%; width: clamp(124px, 13vw, 200px); rotate: -6deg; filter: drop-shadow(0 14px 24px rgba(42, 92, 230, 0.22)); }
+.st-izi { position: absolute; z-index: 2; left: 11%; bottom: 9%; width: clamp(124px, 13vw, 200px); rotate: -6deg; display: block; pointer-events: none; }
+/* Superhero Izi: hovers on the spot, cape flapping, a shadow breathing under him */
+.st-izi-body { position: relative; display: block; animation: izi-hover 2.6s ease-in-out infinite; }
+.st-izi-pic { width: 100%; filter: drop-shadow(0 14px 24px rgba(42, 92, 230, 0.22)); }
+/* A second copy, clipped to the cape alone, stretches out from where the cape meets his back.
+   It only ever grows past the original, so the cape underneath never peeks out. */
+.st-izi-cape {
+  position: absolute; inset: 0; width: 100%;
+  clip-path: inset(40% 0 6% 63%); transform-origin: 63% 48%;
+  animation: izi-cape 0.9s ease-in-out infinite alternate;
+}
+.st-izi::after {
+  content: ""; position: absolute; left: 22%; right: 30%; bottom: -10%; height: 12%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(42, 92, 230, 0.28), transparent);
+  animation: izi-shadow 2.6s ease-in-out infinite;
+  opacity: calc(1 - var(--fx, 0) * 3);
+}
+/* Speed lines behind him, only while he flies off (driven by the scroll scene's --fx / --fy) */
+.st-izi-trail {
+  position: absolute; right: 70%; top: 34%; width: 120%; height: 38%; opacity: 0;
+  background:
+    linear-gradient(90deg, transparent, rgba(59, 123, 255, 0.55)) 0 10% / 100% 3px no-repeat,
+    linear-gradient(90deg, transparent, rgba(116, 69, 234, 0.45)) 30% 50% / 70% 3px no-repeat,
+    linear-gradient(90deg, transparent, rgba(59, 123, 255, 0.5)) 15% 90% / 85% 3px no-repeat;
+  border-radius: 3px; transform-origin: 100% 50%;
+}
+@keyframes izi-hover { 0%, 100% { translate: 0 0; rotate: -1.5deg; } 50% { translate: 0 -10px; rotate: 1.5deg; } }
+@keyframes izi-cape { from { transform: scale(1, 1) skewY(0deg); } to { transform: scale(1.07, 1.03) skewY(-4deg); } }
+@keyframes izi-shadow { 0%, 100% { scale: 1; } 50% { scale: 0.78; } }
+@keyframes izi-trail { from { translate: 6% 0; } to { translate: -6% 0; } }
 
 /* Services: Izi at the laptop above the intro */
 .svc-izi { width: clamp(132px, 12vw, 176px); margin-bottom: 18px; }
@@ -1600,6 +1629,12 @@ button.cf-status-mail { border: 0; background: none; padding: 0; font: inherit; 
   .js .sticker-1 { opacity: calc(var(--s1) - var(--b) * 1.6); transform: scale(calc(0.3 + var(--s1) * 0.7)) translateY(calc(var(--b) * -80px)); }
   .js .sticker-2 { opacity: calc(var(--s2) - var(--b) * 1.6); transform: scale(calc(0.3 + var(--s2) * 0.7)) translateY(calc(var(--b) * -80px)); }
   .js .sticker-3 { opacity: calc(var(--s3) - var(--b) * 1.6); transform: scale(calc(0.3 + var(--s3) * 0.7)) translateY(calc(var(--b) * -80px)); }
+  .js .st-izi-trail {
+    opacity: calc(clamp(0, var(--fx) * 5, 1) - clamp(0, calc((var(--p, 0) - 0.9) / 0.05), 1));
+    animation: izi-trail 0.35s linear infinite alternate;
+    /* the lines point back along his path: flat while he skims, tilting as he climbs */
+    rotate: calc(var(--fy) * -50deg);
+  }
   .js .st-izi {
     opacity: calc(var(--s2) - clamp(0, calc((var(--p, 0) - 0.94) / 0.04), 1));
     transform:
