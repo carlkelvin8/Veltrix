@@ -3,7 +3,7 @@ export const site = {
   name: "IzipCore",
   shortName: "IzipCore",
   // TODO: replace the social links below with your real profiles.
-  email: "veltrixsolutions23@gmail.com",
+  email: "izipcore@gmail.com",
   links: [
     { label: "Facebook", href: "https://facebook.com/" },
     { label: "LinkedIn", href: "https://linkedin.com/" },
