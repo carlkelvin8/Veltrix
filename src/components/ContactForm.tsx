@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Copy, Mail, Pencil, User } from "./Icons";
 import { copyText } from "@/lib/copyText";
+import { Izi } from "./Izi";
 import { track } from "@vercel/analytics";
 
 // `direct`: the server can send briefs itself (see app/api/contact). Otherwise the email app opens.
@@ -640,10 +641,13 @@ export function ContactForm({ email, projectTypes, budgets, direct = false }: Pr
 
       <div className="cf-status" role="status" aria-live="polite">
         {sending === "sent" && (
-          <>
-            <p className="cf-status-title"><Check size={16} /> Brief sent</p>
-            <p>Thanks, {values.name.trim().split(/\s+/)[0]}! The team has your brief and will reply to {values.email.trim()}.</p>
-          </>
+          <div className="cf-status-sent">
+            <Izi pose="excited" className="cf-status-izi" eager />
+            <div>
+              <p className="cf-status-title"><Check size={16} /> Brief sent</p>
+              <p>Thanks, {values.name.trim().split(/\s+/)[0]}! The team has your brief and will reply to {values.email.trim()}.</p>
+            </div>
+          </div>
         )}
         {sending === "failed" && (
           <div className="cf-status-error">

@@ -8,6 +8,7 @@ import { ProcessTimeline } from "@/components/ProcessTimeline";
 import { ContactForm } from "@/components/ContactForm";
 import { contactConfigured } from "@/lib/contact-config";
 import { OrbitBadge, StarBadge } from "@/components/Badge";
+import { Izi } from "@/components/Izi";
 import { ArrowRight, ArrowUpRight, Mail, ServiceGlyph } from "@/components/Icons";
 import { site, services, principles, team, teamPoints, teamPhoto, process, stack, projectTypes, budgets, contactSteps } from "@/data/site";
 import { projects } from "@/data/projects";
@@ -137,6 +138,7 @@ export default function Home() {
             <StarBadge lines={["No", "fluff"]} className="sticker-1" />
             <OrbitBadge lines={["No", "bloat"]} className="sticker-2" />
             <StarBadge lines={["No", "jargon"]} className="sticker-3" />
+            <Izi pose="superhero" className="st-izi" />
           </div>
         </section>
 
@@ -151,6 +153,7 @@ export default function Home() {
                 </h2>
               </div>
               <div className="svc-aside" data-reveal>
+                <Izi pose="developer" className="svc-izi" />
                 <p className="flat-lead">
                   From the first prototype to a product your customers rely on, we cover the full stack.
                 </p>
@@ -368,6 +371,7 @@ export default function Home() {
               </div>
             </div>
             <div className="contact-card" data-reveal>
+              <Izi pose="cheerful" className="contact-izi" />
               <ContactForm email={site.email} projectTypes={projectTypes} budgets={budgets} direct={contactConfigured()} />
             </div>
           </div>

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Robot, type RobotMood } from "./Robot";
+import { Izi } from "./Izi";
 import { LIMITS, toChatPayload, type HistoryMessage as Msg } from "@/lib/chat-guard";
 
 const MAX_USER_CHARS = LIMITS.userChars;
@@ -298,6 +299,7 @@ export function ChatBot() {
 
       {hello && !open && (
         <div className="izi-hello" role="status">
+          <Izi pose="waving" className="izi-hello-izi" eager />
           <button type="button" className="izi-hello-text" onClick={openChat}>Hi! Need help with a project?</button>
           <button type="button" className="izi-hello-x" onClick={dismissHello} aria-label="Dismiss">×</button>
         </div>
