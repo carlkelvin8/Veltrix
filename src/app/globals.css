@@ -1848,8 +1848,9 @@ button.cf-status-mail { border: 0; background: none; padding: 0; font: inherit; 
   box-shadow: 0 1px 2px rgba(11, 16, 41, 0.06), 0 0 0 1.5px rgba(42, 92, 230, 0.35);
   animation: izi-in-right 280ms cubic-bezier(.2,.9,.3,1) both;
 }
-.izi-error { background: #FFF6E8; color: #6B3A00; box-shadow: 0 0 0 1px rgba(214, 137, 16, 0.25); }
-.izi-error li::marker { color: #B4690E; }
+/* a failed reply: a calm light blue, set apart from Izi's gradient without alarm colours */
+.izi-error { background: #F6F8FF; color: var(--brand-navy); box-shadow: 0 0 0 1px rgba(42, 92, 230, 0.14); }
+.izi-error li::marker { color: var(--gold); }
 .izi-error-cta {
   display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; min-height: 36px; padding: 6px 12px; border-radius: 999px;
   background: #fff; color: var(--gold); font: 600 13.5px/1.2 var(--font-sans); text-decoration: none; box-shadow: 0 0 0 1px rgba(42, 92, 230, 0.25);
