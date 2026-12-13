@@ -2,13 +2,9 @@
 export const site = {
   name: "IzipCore",
   shortName: "IzipCore",
-  // TODO: replace the social links below with your real profiles.
   email: "izipcore@gmail.com",
-  links: [
-    { label: "Facebook", href: "https://facebook.com/" },
-    { label: "LinkedIn", href: "https://linkedin.com/" },
-    { label: "GitHub", href: "https://github.com/" },
-  ],
+  // Social profiles, shown in the footer and listed as `sameAs` in the structured data.
+  links: [{ label: "X", href: "https://x.com/IzipCore" }],
   hero: {
     // Short line above the headline saying what we build.
     eyebrow: "Web apps · Dashboards · AI features",
