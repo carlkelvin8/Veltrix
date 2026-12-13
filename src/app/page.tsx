@@ -134,7 +134,10 @@ export default function Home() {
             <h2 id="statement-title" className="st-line st-a">
               <span className="st-thin">Less noise,</span> <span>more product.</span>
             </h2>
-            <p className="st-line st-b">Built to ship. Built to last.</p>
+            <p className="st-line st-b">
+              <span className="st-b1"><span>Built to ship.</span></span>{" "}
+              <span className="st-b2"><span>Built to last.</span></span>
+            </p>
             <StarBadge lines={["No", "fluff"]} className="sticker-1" />
             <OrbitBadge lines={["No", "bloat"]} className="sticker-2" />
             <StarBadge lines={["No", "jargon"]} className="sticker-3" />

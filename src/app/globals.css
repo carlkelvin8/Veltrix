@@ -533,6 +533,8 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
 .st-a span { display: block; }
 .st-thin { color: transparent; -webkit-text-stroke: 1.5px rgba(var(--fg-rgb), 0.75); }
 .st-b { font-size: min(8vw, 13vh); color: var(--gold); }
+.st-b1, .st-b2 { display: block; overflow: hidden; padding: 0.04em 0.06em 0.08em; }
+.st-b1 > span, .st-b2 > span { display: inline-block; }
 /* Solid brand-colour stickers: the shape is filled with --sticker-bg, the text uses color */
 .badge-sticker {
   --sticker-bg: var(--gold);
@@ -1562,6 +1564,13 @@ button.cf-status-mail { border: 0; background: none; padding: 0; font: inherit; 
     --s2: clamp(0, calc((var(--p, 0) - 0.3) / 0.12), 1);
     --s3: clamp(0, calc((var(--p, 0) - 0.42) / 0.12), 1);
     --b: clamp(0, calc((var(--p, 0) - 0.62) / 0.18), 1);
+    /* second line: each phrase rises in turn, then "Built to last." fills with colour */
+    --b1: clamp(0, calc((var(--p, 0) - 0.62) / 0.12), 1);
+    --b2: clamp(0, calc((var(--p, 0) - 0.71) / 0.12), 1);
+    --fill: clamp(0, calc((var(--p, 0) - 0.8) / 0.16), 1);
+    /* superhero Izi flies off once the stickers have gone: along the bottom, then up the right */
+    --fx: clamp(0, calc((var(--p, 0) - 0.6) / 0.22), 1);
+    --fy: clamp(0, calc((var(--p, 0) - 0.78) / 0.18), 1);
   }
   .js .st-bg { transform: scale(calc(1 + var(--p, 0) * 0.35)) rotate(calc(var(--p, 0) * 8deg)); }
   .js .orb-1 { translate: calc(var(--p, 0) * 18vw) calc(var(--p, 0) * -10vh); }
@@ -1573,16 +1582,32 @@ button.cf-status-mail { border: 0; background: none; padding: 0; font: inherit; 
     /* While the panel slides in (--enter < 1) the headline holds at screen centre, so the panel wipes it into view */
     transform: translate(-50%, calc(-50% + (1 - var(--a)) * 90px - var(--b) * 120px - (1 - var(--enter, 1)) * 100vh));
   }
-  /* Hand-over: the first line is gone by --b 0.42 and this one starts at 0.35, so the two
-     barely overlap (on phones the second line wraps right under the first) */
+  /* Hand-over: the first line has mostly risen away before the second one's words rise out of
+     their masks, one phrase after the other; then the line grows a touch as "last" fills in */
   .js .st-b {
-    opacity: clamp(0, calc((var(--b) - 0.35) / 0.65), 1);
-    transform: translate(-50%, calc(-50% + (1 - var(--b)) * 60px)) scale(calc(0.86 + var(--b) * 0.14));
+    opacity: clamp(0, calc(var(--b1) * 3), 1);
+    transform: translate(-50%, -50%) scale(calc(0.94 + var(--fill) * 0.06));
+  }
+  .js .st-b1 > span { transform: translateY(calc((1 - var(--b1)) * 110%)); }
+  .js .st-b2 > span {
+    transform: translateY(calc((1 - var(--b2)) * 110%));
+    /* outlined at first, then filled left to right */
+    color: transparent; -webkit-text-stroke: 2px var(--gold);
+    background: linear-gradient(90deg, var(--gold) 50%, transparent 50%) no-repeat;
+    background-size: 200% 100%; background-position: calc(100% - var(--fill) * 100%) 0;
+    -webkit-background-clip: text; background-clip: text;
   }
   .js .sticker-1 { opacity: calc(var(--s1) - var(--b) * 1.6); transform: scale(calc(0.3 + var(--s1) * 0.7)) translateY(calc(var(--b) * -80px)); }
   .js .sticker-2 { opacity: calc(var(--s2) - var(--b) * 1.6); transform: scale(calc(0.3 + var(--s2) * 0.7)) translateY(calc(var(--b) * -80px)); }
   .js .sticker-3 { opacity: calc(var(--s3) - var(--b) * 1.6); transform: scale(calc(0.3 + var(--s3) * 0.7)) translateY(calc(var(--b) * -80px)); }
-  .js .st-izi { opacity: calc(var(--s2) - var(--b) * 1.6); transform: scale(calc(0.3 + var(--s2) * 0.7)) translateY(calc(var(--b) * -80px)); }
+  .js .st-izi {
+    opacity: calc(var(--s2) - clamp(0, calc((var(--p, 0) - 0.94) / 0.04), 1));
+    transform:
+      /* skims along the bottom past the words first, then climbs the right edge and away */
+      translate(calc(var(--fx) * var(--izi-run, 74vw)), calc(var(--fy) * var(--fy) * -100vh))
+      rotate(calc(var(--fx) * -8deg - var(--fy) * 18deg))
+      scale(calc(0.3 + var(--s2) * 0.7));
+  }
 }
 
 /* Work: pinned horizontal gallery, large screens only */
@@ -1614,6 +1639,8 @@ button.cf-status-mail { border: 0; background: none; padding: 0; font: inherit; 
 @media (prefers-reduced-motion: no-preference) and (max-width: 680px) {
   .js .hero { height: 220vh; }
   .js .statement { height: 240vh; }
+  /* the words fill more of a phone screen, so Izi climbs at the very edge, half off screen */
+  .js .st-stage { --izi-run: 86vw; }
 }
 
 /* ==========================================================================
