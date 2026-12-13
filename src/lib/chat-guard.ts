@@ -106,3 +106,28 @@ export async function readLimitedBody(
   }
   return { ok: true, text: new TextDecoder().decode(all) };
 }
+
+export type HistoryMessage = ChatMessage & { error?: boolean };
+
+/**
+ * Turns the widget's chat log into history that passes validateChatRequest: alternating turns that
+ * start and end with the visitor, within the limits above. Failed and empty replies are left out,
+ * and so is the question a failed reply answered, so the visitor's next question goes through
+ * instead of two questions in a row being rejected.
+ */
+export function toChatPayload(history: HistoryMessage[]): ChatMessage[] {
+  const turns: ChatMessage[] = [];
+  for (const m of history) {
+    if (m.error || !m.content.trim()) continue;
+    const last = turns[turns.length - 1];
+    if (m.role === "user") {
+      if (last?.role === "user") turns.pop();
+      turns.push({ role: "user", content: m.content.slice(0, LIMITS.userChars) });
+    } else if (last?.role === "user") {
+      turns.push({ role: "assistant", content: m.content.slice(0, LIMITS.assistantChars) });
+    }
+  }
+  let recent = turns.slice(-LIMITS.messages);
+  while (recent.length && recent[0].role !== "user") recent = recent.slice(1);
+  return recent;
+}

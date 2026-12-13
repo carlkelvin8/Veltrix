@@ -2,24 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Robot, type RobotMood } from "./Robot";
+import { LIMITS, toChatPayload, type HistoryMessage as Msg } from "@/lib/chat-guard";
 
-type Msg = { role: "user" | "assistant"; content: string; error?: boolean };
-
-// Mirrors the server limits in src/lib/chat-guard.ts.
-const MAX_HISTORY = 16;
-const MAX_USER_CHARS = 800;
-const MAX_REPLY_CHARS = 2400;
+const MAX_USER_CHARS = LIMITS.userChars;
 
 const GREETING = "Hi, I'm Izi! I can tell you what IzipCore builds, how a project runs, or help you get one started. What are you working on?";
 const SUGGESTIONS = ["What do you build?", "How does a project work?", "How do I get a quote?", "Pwede ba mag-Tagalog?"];
-
-/** History the API accepts: alternating, starting with the visitor, at most MAX_HISTORY messages. */
-function toPayload(history: Msg[]) {
-  const clean = history.filter((m) => !m.error && m.content.trim());
-  let msgs = clean.slice(-MAX_HISTORY);
-  while (msgs.length && msgs[0].role !== "user") msgs = msgs.slice(1);
-  return msgs.map((m) => ({ role: m.role, content: m.content.slice(0, m.role === "user" ? MAX_USER_CHARS : MAX_REPLY_CHARS) }));
-}
 
 /** Plain text in, React out (never HTML): lines starting with "- " become a list. */
 function Reply({ text }: { text: string }) {
@@ -124,10 +112,20 @@ export function ChatBot() {
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
+  // Sending removes the button that was pressed (the suggestions go, Send turns into Stop), which
+  // would drop focus to the page and leave Escape and the keyboard dead. Move focus first: to the
+  // message box, or on touch screens to the conversation so the on-screen keyboard stays down.
+  function keepFocusInPanel() {
+    if (document.activeElement === inputRef.current) return;
+    const touch = window.matchMedia("(pointer: coarse)").matches;
+    (touch ? logRef.current : inputRef.current)?.focus({ preventScroll: true });
+  }
+
   async function send(text: string) {
     const content = text.trim().slice(0, MAX_USER_CHARS);
     if (!content || busy) return;
     const history: Msg[] = [...messages, { role: "user", content }];
+    keepFocusInPanel();
     setMessages([...history, { role: "assistant", content: "" }]);
     setInput("");
     setBusy(true);
@@ -146,7 +144,7 @@ export function ChatBot() {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: toPayload(history) }),
+        body: JSON.stringify({ messages: toChatPayload(history) }),
         signal: controller.signal,
       });
       if (!res.ok || !res.body) {
@@ -245,7 +243,7 @@ export function ChatBot() {
             </button>
           </header>
 
-          <div ref={logRef} className="izi-log" role="log" aria-live="polite" aria-label="Conversation with Izi">
+          <div ref={logRef} className="izi-log" tabIndex={-1} role="log" aria-live="polite" aria-label="Conversation with Izi">
             <div className="izi-msg izi-bot">
               <p>{GREETING}</p>
             </div>
