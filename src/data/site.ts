@@ -4,7 +4,10 @@ export const site = {
   shortName: "IzipCore",
   email: "izipcore@gmail.com",
   // Social profiles, shown in the footer and listed as `sameAs` in the structured data.
-  links: [{ label: "X", href: "https://x.com/IzipCore" }],
+  links: [
+    { label: "Facebook", href: "https://www.facebook.com/profile.php?id=61597658210098" },
+    { label: "X", href: "https://x.com/IzipCore" },
+  ],
   hero: {
     // Short line above the headline saying what we build.
     eyebrow: "Web apps · Dashboards · AI features",
