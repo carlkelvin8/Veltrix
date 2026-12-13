@@ -57,7 +57,7 @@ export function ChatBot() {
     const onMove = (e: PointerEvent) => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        const bot = root.querySelector<SVGElement>(".robot");
+        const bot = root.querySelector<HTMLElement>(".robot");
         if (!bot) return;
         const r = bot.getBoundingClientRect();
         const dx = e.clientX - (r.left + r.width / 2);
