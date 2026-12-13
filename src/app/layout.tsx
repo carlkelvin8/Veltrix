@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { Anton } from "next/font/google";
+import { Anton, Nunito } from "next/font/google";
 import "./globals.css";
 import { site } from "@/data/site";
 import { shareImage, siteDescription, siteUrl } from "@/lib/seo";
@@ -27,6 +27,15 @@ const display = Anton({
   subsets: ["latin"],
   variable: "--font-display",
   display: "swap",
+});
+
+// Izi's chat voice: rounded and friendly like the mascot. Variable font, so every weight comes in
+// one file. Not preloaded: the chat starts closed, so pages don't pay for it up front.
+const chat = Nunito({
+  subsets: ["latin"],
+  variable: "--font-chat",
+  display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -61,7 +70,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${manrope.variable} ${display.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${manrope.variable} ${display.variable} ${chat.variable}`} suppressHydrationWarning>
       <head>
         {/* Marks JS as available before paint so scroll-reveal never hides content for no-JS visitors. */}
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />

@@ -1724,7 +1724,8 @@ button.cf-status-mail { border: 0; background: none; padding: 0; font: inherit; 
 }
 
 /* ===== Izi, the chat robot ===== */
-.izi { --look-x: 0; --look-y: 0; position: fixed; right: 20px; bottom: 20px; z-index: 200; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; pointer-events: none; }
+/* The whole chat speaks in Nunito, rounded like Izi (falls back to the system font until it loads) */
+.izi { --look-x: 0; --look-y: 0; --chat-font: var(--font-chat), ui-rounded, system-ui, sans-serif; font-family: var(--chat-font); position: fixed; right: 20px; bottom: 20px; z-index: 200; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; pointer-events: none; }
 .izi > * { pointer-events: auto; }
 
 .izi-launcher {
@@ -1791,7 +1792,7 @@ button.cf-status-mail { border: 0; background: none; padding: 0; font: inherit; 
 
 /* hello bubble */
 .izi-hello { display: flex; align-items: center; gap: 4px; margin-right: 6px; padding: 4px 4px 4px 8px; border-radius: 18px 18px 6px 18px; background: var(--brand-navy); color: #f0f3ff; box-shadow: 0 12px 30px -12px rgba(11, 16, 41, 0.5); animation: izi-pop 420ms cubic-bezier(.2,1.4,.4,1) both; }
-.izi-hello-text { border: 0; background: none; color: inherit; font: 600 14px/1.3 var(--font-sans); cursor: pointer; padding: 6px 0; }
+.izi-hello-text { border: 0; background: none; color: inherit; font: 600 14px/1.3 var(--chat-font); cursor: pointer; padding: 6px 0; }
 .izi-hello-x { width: 32px; height: 32px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.12); color: inherit; font-size: 18px; line-height: 1; cursor: pointer; }
 .izi-hello-x:hover { background: rgba(255, 255, 255, 0.22); }
 .izi-hello-izi { flex: none; width: 34px; margin-right: 4px; transform-origin: 50% 100%; animation: izi-wave 2.4s ease-in-out 400ms infinite; }
@@ -1810,7 +1811,7 @@ button.cf-status-mail { border: 0; background: none; padding: 0; font: inherit; 
 }
 .izi-head::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--brand-gradient); }
 .izi-head-text { flex: 1; min-width: 0; }
-.izi-name { margin: 0; font: 400 22px/1 var(--font-display); letter-spacing: 0.02em; }
+.izi-name { margin: 0; font: 900 22px/1 var(--chat-font); letter-spacing: 0.01em; }
 .izi-status { margin: 5px 0 0; display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: #c4cbe6; }
 .izi-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--brand-teal); box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.25); animation: izi-live 2.4s ease-in-out infinite; }
 .izi-head[data-offline] .izi-dot { background: #F5A524; box-shadow: 0 0 0 3px rgba(245, 165, 36, 0.25); animation: none; }
@@ -1831,7 +1832,7 @@ button.cf-status-mail { border: 0; background: none; padding: 0; font: inherit; 
 }
 .izi-log:focus-visible { outline: 2px solid var(--brand-blue); outline-offset: -2px; }
 .izi-row { display: flex; align-items: flex-end; gap: 8px; max-width: 92%; animation: izi-in-left 320ms cubic-bezier(.2,.9,.3,1) both; }
-.izi-msg { max-width: 86%; padding: 10px 14px; border-radius: 18px; font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
+.izi-msg { max-width: 86%; padding: 10px 14px; border-radius: 18px; font-size: 15px; font-weight: 500; line-height: 1.5; overflow-wrap: anywhere; }
 .izi-row .izi-msg { max-width: none; min-width: 0; }
 .izi-msg p { margin: 0; }
 .izi-msg p + p, .izi-msg p + ul, .izi-msg ul + p { margin-top: 8px; }
@@ -1853,7 +1854,7 @@ button.cf-status-mail { border: 0; background: none; padding: 0; font: inherit; 
 .izi-error li::marker { color: var(--gold); }
 .izi-error-cta {
   display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; min-height: 36px; padding: 6px 12px; border-radius: 999px;
-  background: #fff; color: var(--gold); font: 600 13.5px/1.2 var(--font-sans); text-decoration: none; box-shadow: 0 0 0 1px rgba(42, 92, 230, 0.25);
+  background: #fff; color: var(--gold); font: 600 13.5px/1.2 var(--chat-font); text-decoration: none; box-shadow: 0 0 0 1px rgba(42, 92, 230, 0.25);
   transition: background 200ms, color 200ms;
 }
 .izi-error-cta:hover { background: var(--gold); color: #fff; }
@@ -1866,7 +1867,7 @@ button.cf-status-mail { border: 0; background: none; padding: 0; font: inherit; 
 .izi-suggest { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 0 42px; }
 .izi-suggest button {
   min-height: 40px; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(42, 92, 230, 0.28); background: #fff; color: var(--gold);
-  font: 600 13.5px/1.2 var(--font-sans); cursor: pointer; transition: background 200ms, color 200ms, transform 200ms, border-color 200ms;
+  font: 600 13.5px/1.2 var(--chat-font); cursor: pointer; transition: background 200ms, color 200ms, transform 200ms, border-color 200ms;
   animation: izi-in-left 320ms cubic-bezier(.2,.9,.3,1) both;
 }
 .izi-suggest button:nth-child(2) { animation-delay: 60ms; }
@@ -1877,7 +1878,7 @@ button.cf-status-mail { border: 0; background: none; padding: 0; font: inherit; 
 /* composer: one pill holding the message box and the send button */
 .izi-form { display: flex; align-items: flex-end; gap: 6px; margin: 10px 12px 8px; padding: 4px 4px 4px 6px; border: 1px solid rgba(11, 16, 41, 0.12); border-radius: 24px; background: var(--surface); transition: border-color 200ms, box-shadow 200ms, background 200ms; }
 .izi-form:focus-within { border-color: var(--brand-blue); background: #fff; box-shadow: 0 0 0 4px rgba(59, 123, 255, 0.16); }
-.izi-form textarea { flex: 1; min-height: 40px; max-height: 120px; padding: 9px 8px; resize: none; border: 0; background: transparent; font: 16px/1.4 var(--font-sans); color: var(--text); field-sizing: content; }
+.izi-form textarea { flex: 1; min-height: 40px; max-height: 120px; padding: 9px 8px; resize: none; border: 0; background: transparent; font: 16px/1.4 var(--chat-font); color: var(--text); field-sizing: content; }
 .izi-form textarea:focus { outline: none; }
 .izi-form textarea::placeholder { color: var(--faint); }
 .izi-send { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--brand-gradient); color: #fff; cursor: pointer; transition: opacity 200ms, transform 200ms; }
