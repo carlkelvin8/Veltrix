@@ -1712,47 +1712,90 @@ button.cf-status-mail { border: 0; background: none; padding: 0; font: inherit; 
   box-shadow: 0 30px 70px -24px rgba(11, 16, 41, 0.5), 0 0 0 1px rgba(11, 16, 41, 0.08);
   transform-origin: 100% 100%; animation: izi-pop 380ms cubic-bezier(.2,1.2,.4,1) both;
 }
-.izi-head { display: flex; align-items: center; gap: 10px; padding: 14px 12px 14px 18px; background: var(--brand-navy); color: #f0f3ff; position: relative; }
+/* header: Izi's live face, name and status over a soft glow */
+.izi-head {
+  display: flex; align-items: center; gap: 12px; padding: 14px 10px 14px 14px; position: relative; color: #f0f3ff;
+  background: radial-gradient(120% 140% at 0% 0%, rgba(59, 123, 255, 0.35), transparent 55%), radial-gradient(90% 120% at 100% 0%, rgba(116, 69, 234, 0.3), transparent 60%), var(--brand-navy);
+}
 .izi-head::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--brand-gradient); }
 .izi-head-text { flex: 1; min-width: 0; }
 .izi-name { margin: 0; font: 400 22px/1 var(--font-display); letter-spacing: 0.02em; }
-.izi-status { margin: 4px 0 0; display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: #c4cbe6; }
-.izi-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--brand-teal); box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.25); }
-.izi-icon-btn { width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 12px; background: transparent; color: #f0f3ff; cursor: pointer; }
+.izi-status { margin: 5px 0 0; display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: #c4cbe6; }
+.izi-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--brand-teal); box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.25); animation: izi-live 2.4s ease-in-out infinite; }
+.izi-head[data-offline] .izi-dot { background: #F5A524; box-shadow: 0 0 0 3px rgba(245, 165, 36, 0.25); animation: none; }
+.izi-icon-btn { width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 12px; background: transparent; color: #f0f3ff; cursor: pointer; transition: background 200ms; }
 .izi-icon-btn:hover { background: rgba(255, 255, 255, 0.12); }
 .izi-icon-btn svg { width: 20px; height: 20px; }
-.izi-icon-btn:focus-visible, .izi-send:focus-visible, .izi-suggest button:focus-visible, .izi-hello button:focus-visible { outline: 3px solid var(--brand-teal); outline-offset: 2px; }
+.izi-icon-btn:focus-visible, .izi-send:focus-visible, .izi-suggest button:focus-visible, .izi-hello button:focus-visible, .izi-error-cta:focus-visible { outline: 3px solid var(--brand-teal); outline-offset: 2px; }
 
-.izi-log { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 18px 14px 8px; display: flex; flex-direction: column; gap: 10px; background: var(--surface); }
-.izi-msg { max-width: 86%; padding: 10px 14px; border-radius: 18px; font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; animation: izi-in 260ms ease-out both; }
+/* Izi's faces: one avatar per reaction; a new face pops in */
+.izi-face { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; overflow: hidden; background: linear-gradient(160deg, #EAF0FF, #DCE5FF); box-shadow: inset 0 0 0 1px rgba(42, 92, 230, 0.12); }
+.izi-face img { width: 112%; height: 112%; max-width: none; object-fit: contain; margin-top: 10%; animation: izi-react 480ms cubic-bezier(.2,1.5,.4,1) both; pointer-events: none; user-select: none; }
+.izi-face-head { width: 48px; height: 48px; background: linear-gradient(160deg, #F2F5FF, #D9E3FF); box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9), 0 0 0 5px rgba(59, 123, 255, 0.35); }
+
+/* conversation */
+.izi-log {
+  flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 18px 14px 10px; display: flex; flex-direction: column; gap: 12px;
+  background: radial-gradient(rgba(42, 92, 230, 0.07) 1px, transparent 1.2px) 0 0 / 18px 18px, var(--surface);
+}
+.izi-log:focus-visible { outline: 2px solid var(--brand-blue); outline-offset: -2px; }
+.izi-row { display: flex; align-items: flex-end; gap: 8px; max-width: 92%; animation: izi-in-left 320ms cubic-bezier(.2,.9,.3,1) both; }
+.izi-msg { max-width: 86%; padding: 10px 14px; border-radius: 18px; font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
+.izi-row .izi-msg { max-width: none; min-width: 0; }
 .izi-msg p { margin: 0; }
 .izi-msg p + p, .izi-msg p + ul, .izi-msg ul + p { margin-top: 8px; }
-.izi-msg ul { margin: 0; padding-left: 18px; }
+.izi-msg ul { margin: 0; padding-left: 18px; list-style: disc; }
 .izi-msg li + li { margin-top: 3px; }
-.izi-bot { align-self: flex-start; background: #fff; border-bottom-left-radius: 6px; box-shadow: 0 1px 2px rgba(11, 16, 41, 0.06); }
-.izi-user { align-self: flex-end; background: var(--gold); color: #fff; border-bottom-right-radius: 6px; }
-.izi-error { background: #FFF4E5; color: #7A3E00; }
-.izi-typing { display: inline-flex; gap: 4px; padding: 4px 0; }
-.izi-typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: robot-dot 1s ease-in-out infinite; }
+.izi-msg li::marker { color: var(--gold); }
+.izi-bot { background: #fff; color: var(--text); border-bottom-left-radius: 6px; box-shadow: 0 1px 2px rgba(11, 16, 41, 0.06), 0 0 0 1px rgba(11, 16, 41, 0.05); }
+.izi-user {
+  align-self: flex-end; color: #fff; border-bottom-right-radius: 6px;
+  background: linear-gradient(135deg, var(--gold), var(--gold-deep)); box-shadow: 0 8px 18px -10px rgba(42, 92, 230, 0.7);
+  animation: izi-in-right 280ms cubic-bezier(.2,.9,.3,1) both;
+}
+.izi-error { background: #FFF6E8; color: #6B3A00; box-shadow: 0 0 0 1px rgba(214, 137, 16, 0.25); }
+.izi-error-cta {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; min-height: 36px; padding: 6px 12px; border-radius: 999px;
+  background: #fff; color: var(--gold); font: 600 13.5px/1.2 var(--font-sans); text-decoration: none; box-shadow: 0 0 0 1px rgba(42, 92, 230, 0.25);
+  transition: background 200ms, color 200ms;
+}
+.izi-error-cta:hover { background: var(--gold); color: #fff; }
+.izi-error-cta svg { width: 16px; height: 16px; }
+.izi-typing { display: inline-flex; gap: 4px; padding: 6px 2px; }
+.izi-typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); opacity: 0.5; animation: robot-dot 1s ease-in-out infinite; }
 .izi-typing i:nth-child(2) { animation-delay: 0.15s; }
 .izi-typing i:nth-child(3) { animation-delay: 0.3s; }
 
-.izi-suggest { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
-.izi-suggest button { min-height: 40px; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(42, 92, 230, 0.3); background: #fff; color: var(--gold); font: 600 13.5px/1.2 var(--font-sans); cursor: pointer; transition: background 200ms, color 200ms; }
-.izi-suggest button:hover { background: var(--gold); color: #fff; }
+.izi-suggest { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 0 42px; }
+.izi-suggest button {
+  min-height: 40px; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(42, 92, 230, 0.28); background: #fff; color: var(--gold);
+  font: 600 13.5px/1.2 var(--font-sans); cursor: pointer; transition: background 200ms, color 200ms, transform 200ms, border-color 200ms;
+  animation: izi-in-left 320ms cubic-bezier(.2,.9,.3,1) both;
+}
+.izi-suggest button:nth-child(2) { animation-delay: 60ms; }
+.izi-suggest button:nth-child(3) { animation-delay: 120ms; }
+.izi-suggest button:nth-child(4) { animation-delay: 180ms; }
+.izi-suggest button:hover { background: var(--gold); border-color: var(--gold); color: #fff; transform: translateY(-1px); }
 
-.izi-form { display: flex; align-items: flex-end; gap: 8px; padding: 10px 12px; border-top: 1px solid rgba(11, 16, 41, 0.08); background: #fff; }
-.izi-form textarea { flex: 1; min-height: 44px; max-height: 120px; padding: 11px 14px; resize: none; border: 1px solid rgba(11, 16, 41, 0.14); border-radius: 14px; font: 16px/1.4 var(--font-sans); color: var(--text); background: var(--surface); field-sizing: content; }
-.izi-form textarea:focus { outline: none; border-color: var(--brand-blue); box-shadow: 0 0 0 3px rgba(59, 123, 255, 0.2); }
-.izi-send { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border: 0; border-radius: 14px; background: var(--brand-gradient); color: #fff; cursor: pointer; transition: opacity 200ms, transform 200ms; }
-.izi-send:hover:not(:disabled) { transform: translateY(-1px); }
-.izi-send:disabled { opacity: 0.4; cursor: not-allowed; }
+/* composer: one pill holding the message box and the send button */
+.izi-form { display: flex; align-items: flex-end; gap: 6px; margin: 10px 12px 8px; padding: 4px 4px 4px 6px; border: 1px solid rgba(11, 16, 41, 0.12); border-radius: 24px; background: var(--surface); transition: border-color 200ms, box-shadow 200ms, background 200ms; }
+.izi-form:focus-within { border-color: var(--brand-blue); background: #fff; box-shadow: 0 0 0 4px rgba(59, 123, 255, 0.16); }
+.izi-form textarea { flex: 1; min-height: 40px; max-height: 120px; padding: 9px 8px; resize: none; border: 0; background: transparent; font: 16px/1.4 var(--font-sans); color: var(--text); field-sizing: content; }
+.izi-form textarea:focus { outline: none; }
+.izi-form textarea::placeholder { color: var(--faint); }
+.izi-send { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--brand-gradient); color: #fff; cursor: pointer; transition: opacity 200ms, transform 200ms; }
+.izi-send:hover:not(:disabled) { transform: translateY(-1px) scale(1.04); }
+.izi-send:disabled { opacity: 0.35; cursor: not-allowed; }
 .izi-send svg { width: 20px; height: 20px; }
-.izi-foot { margin: 0; padding: 0 14px 10px; background: #fff; font-size: 12px; color: var(--faint); }
+.izi-foot { margin: 0; padding: 0 16px 12px; background: #fff; font-size: 12px; line-height: 1.45; color: var(--faint); }
 .izi-foot a { color: var(--gold); font-weight: 600; }
 
+@keyframes izi-react { 0% { opacity: 0; transform: scale(0.6) rotate(-8deg); } 60% { opacity: 1; transform: scale(1.08) rotate(3deg); } 100% { opacity: 1; transform: none; } }
+@keyframes izi-in-left { from { opacity: 0; transform: translate(-8px, 6px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes izi-in-right { from { opacity: 0; transform: translate(8px, 6px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes izi-live { 0%, 100% { box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.25); } 50% { box-shadow: 0 0 0 5px rgba(20, 184, 166, 0.08); } }
+
 @keyframes izi-pop { from { opacity: 0; transform: translateY(12px) scale(0.92); } to { opacity: 1; transform: none; } }
-@keyframes izi-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
 @media (max-width: 520px) {
   .izi { right: 12px; bottom: 12px; }

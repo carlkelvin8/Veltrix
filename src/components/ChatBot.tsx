@@ -3,12 +3,25 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Robot, type RobotMood } from "./Robot";
 import { Izi } from "./Izi";
-import { LIMITS, toChatPayload, type HistoryMessage as Msg } from "@/lib/chat-guard";
+import { LIMITS, toChatPayload, type HistoryMessage } from "@/lib/chat-guard";
+import { reactionForError, reactionForReply, type IziReaction } from "@/lib/izi-reaction";
+
+/** A chat line, plus the face Izi pulled with it and the error code when a reply failed. */
+type Msg = HistoryMessage & { reaction?: IziReaction; code?: string };
 
 const MAX_USER_CHARS = LIMITS.userChars;
 
 const GREETING = "Hi, I'm Izi! I can tell you what IzipCore builds, how a project runs, or help you get one started. What are you working on?";
 const SUGGESTIONS = ["What do you build?", "How does a project work?", "How do I get a quote?", "Pwede ba mag-Tagalog?"];
+
+/** Izi's face for one reaction. Keyed by the reaction, so a new face pops in rather than swaps. */
+function Face({ reaction, className = "" }: { reaction: IziReaction; className?: string }) {
+  return (
+    <span className={`izi-face ${className}`} aria-hidden="true">
+      <img key={reaction} src={`/izi/face/${reaction}.webp`} alt="" width={128} height={128} decoding="async" draggable={false} />
+    </span>
+  );
+}
 
 /** Plain text in, React out (never HTML): lines starting with "- " become a list. */
 function Reply({ text }: { text: string }) {
@@ -159,7 +172,7 @@ export function ChatBot() {
               : code === "VALIDATION_ERROR"
                 ? "That was a bit long for me. Could you shorten it, or start a new chat?"
                 : "Something went wrong on my side. Please try again, or use the contact form.";
-        update({ content: message, error: true });
+        update({ content: message, error: true, code, reaction: reactionForError(code) });
         setMood("idle");
         return;
       }
@@ -174,14 +187,14 @@ export function ChatBot() {
         update({ content: reply });
       }
       reply += decoder.decode();
-      update({ content: reply.trim() || "Sorry, I didn't catch that. Could you ask again?" });
+      update({ content: reply.trim() || "Sorry, I didn't catch that. Could you ask again?", reaction: reactionForReply(content) });
       setMood("happy");
       setTimeout(() => setMood("idle"), 1600);
     } catch (err) {
       if ((err as Error).name === "AbortError") {
-        update({ content: "Stopped.", error: true });
+        update({ content: "Stopped.", error: true, code: "STOPPED", reaction: reactionForError("STOPPED") });
       } else {
-        update({ content: "I lost the connection. Please try again.", error: true });
+        update({ content: "I lost the connection. Please try again.", error: true, reaction: reactionForError(undefined) });
       }
       setMood("idle");
     } finally {
@@ -216,6 +229,12 @@ export function ChatBot() {
     inputRef.current?.focus();
   };
 
+  // The header face follows the conversation: working while a reply streams, thinking while
+  // waiting, then whatever face Izi pulled with his last message (waving before the first).
+  const lastBot = [...messages].reverse().find((m) => m.role === "assistant" && m.content);
+  const headFace: IziReaction = busy ? (mood === "talking" ? "working" : "thinking") : (lastBot?.reaction ?? "waving");
+  const offline = !busy && lastBot?.code === "CHAT_UNAVAILABLE";
+
   return (
     <div ref={rootRef} className={`izi ${open ? "is-open" : ""}`} data-cursor-plain>
       {open && (
@@ -226,12 +245,13 @@ export function ChatBot() {
           aria-labelledby="izi-title"
           onKeyDown={onPanelKeyDown}
         >
-          <header className="izi-head">
+          <header className="izi-head" data-offline={offline || undefined}>
+            <Face reaction={headFace} className="izi-face-head" />
             <div className="izi-head-text">
               <p id="izi-title" className="izi-name">Izi</p>
               <p className="izi-status">
                 <span className="izi-dot" aria-hidden="true" />
-                {busy ? (mood === "talking" ? "Typing…" : "Thinking…") : "IzipCore's AI assistant"}
+                {busy ? (mood === "talking" ? "Typing…" : "Thinking…") : offline ? "Chat is offline for now" : "IzipCore's AI assistant"}
               </p>
             </div>
             {messages.length > 0 && (
@@ -245,20 +265,36 @@ export function ChatBot() {
           </header>
 
           <div ref={logRef} className="izi-log" tabIndex={-1} role="log" aria-live="polite" aria-label="Conversation with Izi">
-            <div className="izi-msg izi-bot">
-              <p>{GREETING}</p>
-            </div>
-            {messages.map((m, i) => (
-              <div key={i} className={`izi-msg ${m.role === "user" ? "izi-user" : "izi-bot"} ${m.error ? "izi-error" : ""}`}>
-                {m.role === "assistant" && !m.content ? (
-                  <span className="izi-typing" aria-label="Izi is thinking"><i /><i /><i /></span>
-                ) : m.role === "assistant" ? (
-                  <Reply text={m.content} />
-                ) : (
-                  <p>{m.content}</p>
-                )}
+            <div className="izi-row">
+              <Face reaction="waving" />
+              <div className="izi-msg izi-bot">
+                <p>{GREETING}</p>
               </div>
-            ))}
+            </div>
+            {messages.map((m, i) =>
+              m.role === "user" ? (
+                <div key={i} className="izi-msg izi-user">
+                  <p>{m.content}</p>
+                </div>
+              ) : (
+                <div key={i} className="izi-row">
+                  <Face reaction={m.content ? (m.reaction ?? (mood === "talking" ? "working" : "happy")) : "thinking"} />
+                  <div className={`izi-msg izi-bot ${m.error ? "izi-error" : ""}`}>
+                    {!m.content ? (
+                      <span className="izi-typing" aria-label="Izi is thinking"><i /><i /><i /></span>
+                    ) : (
+                      <Reply text={m.content} />
+                    )}
+                    {m.error && m.code !== "STOPPED" && (
+                      <a className="izi-error-cta" href="#contact" onClick={() => setOpen(false)}>
+                        Open the contact form
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                      </a>
+                    )}
+                  </div>
+                </div>
+              ),
+            )}
             {messages.length === 0 && (
               <div className="izi-suggest" aria-label="Suggested questions">
                 {SUGGESTIONS.map((s) => (
