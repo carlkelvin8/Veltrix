@@ -47,7 +47,7 @@ export function validateChatRequest(body: unknown): ValidationResult {
     messages.push({ role: expected, content });
   }
   if (messages[messages.length - 1].role !== "user") return fail("The last message must be from the user.");
-  if (total > LIMITS.totalChars) return fail("The conversation is too long. Please start a new chat.");
+  if (total > LIMITS.totalChars) return fail("The conversation is too long.");
   return { ok: true, messages };
 }
 
@@ -128,6 +128,10 @@ export function toChatPayload(history: HistoryMessage[]): ChatMessage[] {
     }
   }
   let recent = turns.slice(-LIMITS.messages);
+  // Drop the oldest turns until the whole conversation fits the server's total limit, so a long
+  // chat keeps working instead of failing every message from then on.
+  const size = (ms: ChatMessage[]) => ms.reduce((n, m) => n + m.content.length, 0);
+  while (recent.length > 1 && size(recent) > LIMITS.totalChars) recent = recent.slice(1);
   while (recent.length && recent[0].role !== "user") recent = recent.slice(1);
   return recent;
 }

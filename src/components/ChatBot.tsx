@@ -170,7 +170,7 @@ export function ChatBot() {
             : code === "CHAT_UNAVAILABLE"
               ? "My chat isn't switched on yet. You can reach the team through the contact form."
               : code === "VALIDATION_ERROR"
-                ? "That was a bit long for me. Could you shorten it, or start a new chat?"
+                ? "That was a bit long for me. Could you shorten it?"
                 : "Something went wrong on my side. Please try again, or use the contact form.";
         update({ content: message, error: true, code, reaction: reactionForError(code) });
         setMood("idle");
@@ -222,13 +222,6 @@ export function ChatBot() {
     }
   };
 
-  const reset = () => {
-    abortRef.current?.abort();
-    setMessages([]);
-    setMood("idle");
-    inputRef.current?.focus();
-  };
-
   // The header face follows the conversation: working while a reply streams, thinking while
   // waiting, then whatever face Izi pulled with his last message (waving before the first).
   const lastBot = [...messages].reverse().find((m) => m.role === "assistant" && m.content);
@@ -254,11 +247,6 @@ export function ChatBot() {
                 {busy ? (mood === "talking" ? "Typing…" : "Thinking…") : offline ? "Chat is offline for now" : "IzipCore's AI assistant"}
               </p>
             </div>
-            {messages.length > 0 && (
-              <button type="button" className="izi-icon-btn" onClick={reset} aria-label="Start a new chat">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-              </button>
-            )}
             <button type="button" className="izi-icon-btn" onClick={closeChat} aria-label="Close chat">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
             </button>

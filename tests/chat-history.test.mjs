@@ -54,3 +54,15 @@ test("cuts each message to the server's character limits", () => {
   assert.equal(payload[1].content.length, LIMITS.assistantChars);
   assert.ok(accepted(payload));
 });
+
+test("a long conversation is trimmed from the oldest turns to fit the server's total limit", () => {
+  const history = [];
+  for (let i = 0; i < 8; i++) history.push(user(`q${i} ` + "u".repeat(700)), bot(`a${i} ` + "b".repeat(2300)));
+  history.push(user("latest question"));
+  const payload = toChatPayload(history);
+  const total = payload.reduce((n, m) => n + m.content.length, 0);
+  assert.ok(total <= LIMITS.totalChars, `total ${total} is over ${LIMITS.totalChars}`);
+  assert.equal(validateChatRequest({ messages: payload }).ok, true);
+  assert.equal(payload[0].role, "user");
+  assert.equal(payload.at(-1).content, "latest question");
+});
