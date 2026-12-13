@@ -1255,7 +1255,7 @@ button.cf-status-mail { border: 0; background: none; padding: 0; font: inherit; 
 /* 404: Izi dozes in a column of his own beside the copy, over the big outlined 404 */
 .nf-layout { display: grid; grid-template-columns: minmax(0, 1fr) clamp(200px, 22vw, 300px); align-items: center; gap: clamp(32px, 4vw, 64px); }
 .nf-copy { grid-column: 1; grid-row: 1; }
-.nf-izi { grid-column: 2; grid-row: 1; width: 100%; animation: izi-breathe 4.5s ease-in-out infinite; }
+.nf-izi { grid-column: 2; grid-row: 1; width: 100%; transform-origin: 50% 100%; animation: izi-doze 5s ease-in-out infinite; }
 
 /* Statement: Izi flies in with the stickers */
 .st-izi { position: absolute; z-index: 2; left: 11%; bottom: 9%; width: clamp(124px, 13vw, 200px); rotate: -6deg; display: block; pointer-events: none; }
@@ -1290,18 +1290,51 @@ button.cf-status-mail { border: 0; background: none; padding: 0; font: inherit; 
 @keyframes izi-trail { from { translate: 6% 0; } to { translate: -6% 0; } }
 
 /* Services: Izi at the laptop above the intro */
-.svc-izi { width: clamp(132px, 12vw, 176px); margin-bottom: 18px; }
+.svc-izi { width: clamp(132px, 12vw, 176px); margin-bottom: 18px; transform-origin: 50% 90%; animation: izi-type 4s ease-in-out infinite; }
 
 /* Contact: Izi stands on top of the form card */
 .contact-card { position: relative; }
-.contact-izi { position: absolute; right: 28px; top: 0; width: clamp(96px, 9vw, 128px); translate: 0 -84%; }
+.contact-izi { position: absolute; right: 28px; top: 0; width: clamp(96px, 9vw, 128px); translate: 0 -84%; transform-origin: 50% 100%; animation: izi-hop 3s ease-in-out infinite; }
 
 /* Brief sent: an excited Izi next to the thank-you */
 .cf-status-sent { display: flex; align-items: center; gap: 14px; }
 .cf-status-sent > div { display: grid; gap: 6px; }
-.cf-status-izi { flex: none; width: 64px; }
+.cf-status-izi { flex: none; width: 64px; transform-origin: 50% 100%; animation: izi-pop-in 520ms cubic-bezier(.2,1.5,.4,1) both, izi-bounce 600ms ease-in-out 520ms 3; }
 
-@keyframes izi-breathe { 0%, 100% { scale: 1; } 50% { scale: 1.03; } }
+/* Each pose moves its own way. All on transform, so they stack on any translate the placement sets. */
+/* sleepy: rocks gently and breathes, as if dozing */
+@keyframes izi-doze {
+  0%, 100% { transform: rotate(-2.5deg) scale(1); }
+  25% { transform: rotate(0deg) scale(1.035); }
+  50% { transform: rotate(2.5deg) scale(1); }
+  75% { transform: rotate(0deg) scale(1.035); }
+}
+/* developer: small typing bobs, then a tilt to read back what he wrote */
+@keyframes izi-type {
+  0%, 36%, 100% { transform: none; }
+  6%, 18%, 30% { transform: translateY(2px); }
+  12%, 24% { transform: translateY(-1px); }
+  48%, 68% { transform: rotate(-5deg) translateY(-2px); }
+  80% { transform: none; }
+}
+/* cheerful: waits, crouches, jumps and lands with a little squash */
+@keyframes izi-hop {
+  0%, 52%, 100% { transform: none; }
+  60% { transform: scale(1.08, 0.9); }
+  70% { transform: translateY(-16px) scale(0.95, 1.06); }
+  80% { transform: translateY(0) scale(1.06, 0.93); }
+  88% { transform: scale(0.98, 1.02); }
+}
+/* excited: pops in when the brief is sent, then bounces a few times */
+@keyframes izi-pop-in { from { opacity: 0; transform: scale(0.3) rotate(-12deg); } to { opacity: 1; transform: none; } }
+@keyframes izi-bounce { 0%, 100% { transform: none; } 40% { transform: translateY(-7px) rotate(4deg); } 70% { transform: scale(1.04, 0.95); } }
+/* waving: rocks from his feet to wave hello, then rests */
+@keyframes izi-wave {
+  0%, 60%, 100% { transform: none; }
+  10%, 30% { transform: rotate(-10deg); }
+  20%, 40% { transform: rotate(10deg); }
+  50% { transform: rotate(-4deg); }
+}
 
 @media (max-width: 1080px) {
   .nf-layout { display: block; }
@@ -1313,7 +1346,7 @@ button.cf-status-mail { border: 0; background: none; padding: 0; font: inherit; 
   .svc-izi { width: 120px; }
   .cf-status-izi { width: 52px; }
 }
-@media (prefers-reduced-motion: reduce) { .nf-izi { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .nf-izi, .svc-izi, .contact-izi, .cf-status-izi { animation: none; } }
 
 /* ==========================================================================
    Footer
@@ -1738,7 +1771,7 @@ button.cf-status-mail { border: 0; background: none; padding: 0; font: inherit; 
 .izi-hello-text { border: 0; background: none; color: inherit; font: 600 14px/1.3 var(--font-sans); cursor: pointer; padding: 6px 0; }
 .izi-hello-x { width: 32px; height: 32px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.12); color: inherit; font-size: 18px; line-height: 1; cursor: pointer; }
 .izi-hello-x:hover { background: rgba(255, 255, 255, 0.22); }
-.izi-hello-izi { flex: none; width: 34px; margin-right: 4px; }
+.izi-hello-izi { flex: none; width: 34px; margin-right: 4px; transform-origin: 50% 100%; animation: izi-wave 2.4s ease-in-out 400ms infinite; }
 
 /* panel */
 .izi-panel {
