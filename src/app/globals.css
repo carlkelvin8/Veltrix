@@ -1731,7 +1731,20 @@ button.cf-status-mail { border: 0; background: none; padding: 0; font: inherit; 
   width: 76px; height: 76px; padding: 6px 8px 4px; border: 0; border-radius: 26px; cursor: pointer;
   background: #fff; box-shadow: 0 14px 34px -12px rgba(11, 16, 41, 0.45), 0 0 0 1px rgba(11, 16, 41, 0.06);
   transition: transform 300ms cubic-bezier(.2,.8,.2,1), box-shadow 300ms ease;
+  /* pops in once the page has settled; on scale/opacity, so hover and open keep using transform */
+  position: relative; animation: izi-launch-in 640ms cubic-bezier(.2,1.5,.4,1) 700ms both;
 }
+.izi-launcher:active { transform: scale(0.94); transition-duration: 120ms; }
+/* While the chat is closed a soft ring ripples out now and then, to say "I'm here" */
+.izi:not(.is-open) .izi-launcher::before {
+  content: ""; position: absolute; inset: -3px; border-radius: 29px; pointer-events: none;
+  border: 2px solid rgba(59, 123, 255, 0.55);
+  animation: izi-ring 7s ease-out 2.2s infinite both;
+}
+/* ...and Izi peeks: a hop and a quick smile every few seconds (not while hovered, which already smiles) */
+.izi-launcher:not(:hover) .robot[data-mood="idle"] { animation: robot-peek 9s ease-in-out 3s infinite; }
+.izi-launcher:not(:hover) .robot[data-mood="idle"] .robot-img-idle { animation: robot-peek-idle 9s linear 3s infinite; }
+.izi-launcher:not(:hover) .robot[data-mood="idle"] .robot-img-happy { animation: robot-peek-happy 9s linear 3s infinite; }
 .izi-launcher:hover { transform: translateY(-3px) rotate(-3deg); box-shadow: 0 20px 40px -14px rgba(59, 123, 255, 0.55), 0 0 0 1px rgba(59, 123, 255, 0.25); }
 .izi-launcher:focus-visible { outline: 3px solid var(--brand-blue); outline-offset: 3px; }
 .izi-launcher .robot { width: 100%; height: 100%; overflow: visible; }
@@ -1764,6 +1777,16 @@ button.cf-status-mail { border: 0; background: none; padding: 0; font: inherit; 
 @keyframes robot-hop { 0%, 100% { translate: 0 0; } 40% { translate: 0 -6px; } }
 @keyframes robot-sway { 0%, 100% { rotate: -4deg; } 50% { rotate: 4deg; } }
 @keyframes robot-bob { from { translate: 0 0; } to { translate: 0 -2px; } }
+@keyframes izi-launch-in { from { opacity: 0; scale: 0.4; translate: 0 24px; } to { opacity: 1; scale: 1; translate: 0 0; } }
+@keyframes izi-ring { 0% { opacity: 0; scale: 1; } 4% { opacity: 1; } 22%, 100% { opacity: 0; scale: 1.32; } }
+@keyframes robot-peek {
+  0%, 84%, 100% { translate: 0 0; scale: 1; }
+  87% { translate: 0 0; scale: 1.06 0.92; }
+  91% { translate: 0 -9px; scale: 0.96 1.05; }
+  95% { translate: 0 0; scale: 1.04 0.96; }
+}
+@keyframes robot-peek-idle { 0%, 86%, 98%, 100% { opacity: 1; } 88%, 96% { opacity: 0; } }
+@keyframes robot-peek-happy { 0%, 86%, 98%, 100% { opacity: 0; } 88%, 96% { opacity: 1; } }
 @keyframes robot-dot { 0%, 100% { transform: translateY(0); opacity: 0.5; } 50% { transform: translateY(-4px); opacity: 1; } }
 
 /* hello bubble */
