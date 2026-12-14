@@ -65,6 +65,18 @@ export const Sparkle = (p: IconProps) => (
   </Icon>
 );
 
+// Contact form option tiles: a server stack for backend work, a plus for anything else.
+export const Server = (p: IconProps) => (
+  <Icon {...p}>
+    <rect x="3.5" y="3.5" width="17" height="7" rx="2" />
+    <rect x="3.5" y="13.5" width="17" height="7" rx="2" />
+    <path d="M7.5 7h.01M7.5 17h.01M11.5 7h5M11.5 17h5" />
+  </Icon>
+);
+export const Plus = (p: IconProps) => (
+  <Icon {...p}><path d="M12 5v14M5 12h14" /></Icon>
+);
+
 const AppIcon = (p: IconProps) => (
   <Icon {...p}><rect x="3" y="4" width="18" height="16" rx="2.5" /><path d="M3 9h18" /><path d="M9 9v11" /></Icon>
 );

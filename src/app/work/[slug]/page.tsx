@@ -10,6 +10,7 @@ import { getProject, projects } from "@/data/projects";
 import { site } from "@/data/site";
 import { siteUrl } from "@/lib/seo";
 import { caseStudySchema, jsonLd } from "@/lib/json-ld";
+import { splitLead } from "@/lib/lead-sentence";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -51,6 +52,7 @@ export default async function ProjectPage({ params }: Props) {
   const next = projects[(i + 1) % projects.length];
   const prev = projects[(i - 1 + projects.length) % projects.length];
   const pad = (n: number) => String(n).padStart(2, "0");
+  const challenge = splitLead(project.challenge);
 
   const meta = [
     project.client && { label: "Client", value: project.client },
@@ -145,7 +147,12 @@ export default async function ProjectPage({ params }: Props) {
 
             <section id="challenge" className="case-section" aria-labelledby="challenge-title" data-reveal>
               <h2 id="challenge-title" className="case-label"><span>02</span> Challenge</h2>
-              <p className="case-statement">{project.challenge}</p>
+              {/* The first sentence leads, large; the rest follows as body text, so a long
+                  challenge reads as a statement rather than a wall of display type. */}
+              <div className="case-statement">
+                <p className="case-statement-lead">{challenge.lead}</p>
+                {challenge.rest && <p className="case-statement-rest">{challenge.rest}</p>}
+              </div>
             </section>
 
             <section id="approach" className="case-section" aria-labelledby="approach-title" data-reveal>

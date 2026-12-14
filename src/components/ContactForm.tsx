@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, Copy, Mail, Pencil, User } from "./Icons";
+import { ArrowLeft, ArrowRight, Check, Copy, Mail, Pencil, Plus, Server, ServiceGlyph, Sparkle, User } from "./Icons";
 import { copyText } from "@/lib/copyText";
 import { Izi } from "./Izi";
 import { track } from "@vercel/analytics";
@@ -26,6 +26,17 @@ const STEPS: { label: string; title: string; text: string; fields: Field[] }[] =
   { label: "You", title: "Where should we reply?", text: "We only use this to answer your brief.", fields: ["name", "email"] },
 ];
 const REVIEW = STEPS.length;
+
+// The icon on each project-type tile, matched on the option's wording so the list in data/site can
+// change freely: anything unrecognised gets the plus.
+function TypeIcon({ type }: { type: string }) {
+  const t = type.toLowerCase();
+  if (t.includes("dashboard")) return <ServiceGlyph name="dashboard" size={20} />;
+  if (/\b(backend|api)\b/.test(t)) return <Server size={20} />;
+  if (/\bai\b/.test(t)) return <Sparkle size={20} />;
+  if (/\b(web|app|saas)\b/.test(t)) return <ServiceGlyph name="app" size={20} />;
+  return <Plus size={20} />;
+}
 
 // Buttons under the details box that add a labelled line, to help people who don't know where to start.
 const STARTERS = [
@@ -431,7 +442,16 @@ export function ContactForm({ email, projectTypes, budgets, direct = false }: Pr
         <h3 id={`${id}-title`} className="cf-title">Project brief</h3>
         {enhanced && (
           <p className="cf-count-steps">
-            {step === REVIEW ? "Review" : `Step ${step + 1} of ${STEPS.length}`}
+            {step === REVIEW ? (
+              "Review"
+            ) : (
+              <>
+                <span className="sr-only">Step {step + 1} of {STEPS.length}</span>
+                <span aria-hidden="true">
+                  <b>{String(step + 1).padStart(2, "0")}</b> / {String(STEPS.length).padStart(2, "0")}
+                </span>
+              </>
+            )}
           </p>
         )}
       </div>
@@ -461,9 +481,9 @@ export function ContactForm({ email, projectTypes, budgets, direct = false }: Pr
           aria-describedby={errors.type ? errorId("type") : `${id}-step-0-text`}
         >
           {heading(0)}
-          <div className="cf-chips cf-chips-lg">
+          <div className="cf-tiles">
             {projectTypes.map((t) => (
-              <label key={t} className="cf-chip">
+              <label key={t} className="cf-tile">
                 <input
                   type="radio"
                   name="type"
@@ -472,7 +492,11 @@ export function ContactForm({ email, projectTypes, budgets, direct = false }: Pr
                   onChange={() => set("type", t)}
                   aria-invalid={errors.type ? true : undefined}
                 />
-                <span>{t}</span>
+                <span className="cf-tile-box">
+                  <span className="cf-tile-icon" aria-hidden="true"><TypeIcon type={t} /></span>
+                  <span className="cf-tile-label">{t}</span>
+                  <span className="cf-tile-check" aria-hidden="true"><Check size={14} /></span>
+                </span>
               </label>
             ))}
           </div>
@@ -481,11 +505,14 @@ export function ContactForm({ email, projectTypes, budgets, direct = false }: Pr
 
         <fieldset {...stepProps(1)} aria-labelledby={`${id}-step-1`} aria-describedby={`${id}-step-1-text`}>
           {heading(1)}
-          <div className="cf-chips cf-chips-lg">
+          <div className="cf-tiles cf-tiles-compact">
             {budgets.map((b) => (
-              <label key={b} className="cf-chip">
+              <label key={b} className="cf-tile">
                 <input type="radio" name="budget" value={b} checked={values.budget === b} onChange={() => set("budget", b)} />
-                <span>{b}</span>
+                <span className="cf-tile-box">
+                  <span className="cf-tile-label">{b}</span>
+                  <span className="cf-tile-check" aria-hidden="true"><Check size={14} /></span>
+                </span>
               </label>
             ))}
           </div>
