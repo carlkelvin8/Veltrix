@@ -396,7 +396,7 @@ export function ContactForm({ email, projectTypes, budgets, direct = false }: Pr
       // Read the value now: the event's target is gone by the time a state updater runs.
       const value = e.currentTarget.value;
       // Moving to a starter button inside the same box isn't leaving the field.
-      if (e.relatedTarget instanceof HTMLElement && e.relatedTarget.closest(".cf-textbox")) return;
+      if (e.relatedTarget instanceof HTMLElement && e.relatedTarget.closest(".cf-textbox, .cf-prompts")) return;
       if (value.trim()) setTouched((t) => (t[f] ? t : { ...t, [f]: true }));
       if (f === "email") setEmailSuggestion(suggestEmail(value));
       if (value.trim() || errors[f]) setErrors((s) => ({ ...s, [f]: checkField(f, value) }));
@@ -423,7 +423,7 @@ export function ContactForm({ email, projectTypes, budgets, direct = false }: Pr
   const preview = buildBrief(values);
   const detailsLong = values.message.trim().length > 220 || values.message.trim().split("\n").length > 4;
   const remaining = MESSAGE_MIN - ownLength;
-  const starters = STARTERS.filter((p) => !values.message.toLowerCase().includes(p.text.trim().toLowerCase()));
+  const usedStarter = (p: (typeof STARTERS)[number]) => values.message.toLowerCase().includes(p.text.trim().toLowerCase());
   const progress = Math.min(step, REVIEW);
 
   return (
@@ -527,6 +527,25 @@ export function ContactForm({ email, projectTypes, budgets, direct = false }: Pr
             </p>
           )}
           <div className="cf-field">
+            {/* Prompt cards: each adds a labelled line to start from, and shows a tick once used */}
+            <div className="cf-prompts" role="group" aria-label="Starter lines">
+              {STARTERS.map((p) => {
+                const used = usedStarter(p);
+                return (
+                  <button
+                    key={p.label}
+                    type="button"
+                    className={`cf-prompt${used ? " is-used" : ""}`}
+                    onClick={() => addStarter(p.text)}
+                    disabled={used}
+                    aria-label={used ? `${p.label} (added)` : `Add a line for ${p.label.toLowerCase()}`}
+                  >
+                    <span className="cf-prompt-icon" aria-hidden="true">{used ? <Check size={15} /> : <p.Icon size={16} />}</span>
+                    <span className="cf-prompt-label">{p.label}</span>
+                  </button>
+                );
+              })}
+            </div>
             <label htmlFor={`${id}-message`} className="sr-only">About the project</label>
             <div
               className={`cf-textbox${errors.message ? " is-invalid" : ""}${remaining <= 0 ? " is-ready" : ""}`}
@@ -535,27 +554,16 @@ export function ContactForm({ email, projectTypes, budgets, direct = false }: Pr
               <textarea
                 ref={messageRef}
                 rows={5}
-                placeholder="What are you building, who is it for, and is there a date to hit? A few sentences is plenty."
+                placeholder="Tell us in your own words. A few sentences is plenty."
                 {...textProps("message")}
                 aria-describedby={errors.message ? errorId("message") : `${id}-message-hint`}
               />
-              <div className="cf-textbox-bar">
-                {starters.length > 0 && (
-                  <div className="cf-starters" role="group" aria-label="Starter lines">
-                    {starters.map((p) => (
-                      <button key={p.label} type="button" className="cf-starter" onClick={() => addStarter(p.text)}>
-                        <span className="cf-starter-icon" aria-hidden="true"><p.Icon size={13} /></span> {p.label}
-                      </button>
-                    ))}
-                  </div>
-                )}
-                {/* Progress to the minimum as a ring, with the hint beside it; the character count
-                    only appears near the limit */}
+              {/* Fills toward the minimum length; the count only appears near the limit */}
+              <div className="cf-textbox-foot">
+                <span className="cf-fillbar" aria-hidden="true" />
                 <p className={`cf-msg-status${remaining <= 0 ? " is-ok" : ""}`} id={`${id}-message-hint`}>
-                  <span className="cf-ring" aria-hidden="true">
-                    {remaining <= 0 ? <Check size={12} /> : null}
-                  </span>
-                  {remaining > 0 ? `${remaining} more character${remaining === 1 ? "" : "s"}` : "Looks good"}
+                  {remaining <= 0 && <Check size={14} />}
+                  {remaining > 0 ? `${remaining} more character${remaining === 1 ? "" : "s"} to go` : "Looks good"}
                   {values.message.length > LIMITS.message * 0.8 && (
                     <span className="cf-count"> · {values.message.length.toLocaleString()} / {LIMITS.message.toLocaleString()}</span>
                   )}
