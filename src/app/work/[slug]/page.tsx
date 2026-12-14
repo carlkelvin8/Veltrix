@@ -8,7 +8,6 @@ import { ArrowLeft, ArrowRight, ArrowUpRight } from "@/components/Icons";
 import { CaseToc } from "@/components/CaseToc";
 import { getProject, projects } from "@/data/projects";
 import { site } from "@/data/site";
-import { shareImage } from "@/lib/seo";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -22,26 +21,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!project) return {};
   const path = `/work/${project.slug}`;
   const title = `${project.title} case study`;
-  // A real screenshot makes a better share preview than the site-wide image.
-  const ogImage = project.image
-    ? { url: project.image.src, width: project.image.width, height: project.image.height, alt: project.image.alt }
-    : shareImage;
   return {
     title,
     description: project.summary,
     alternates: { canonical: path },
     // Sample entries stay out of search results until they're replaced with real work.
     robots: project.placeholder ? { index: false, follow: true } : undefined,
-    // openGraph and twitter replace the layout's values as a whole, so the image is repeated here.
+    // No images here: opengraph-image.tsx and twitter-image.tsx beside this page draw each project's
+    // share card, and an images entry here would override them.
     openGraph: {
       type: "article",
       siteName: site.name,
       url: path,
       title: `${title} | ${site.name}`,
       description: project.summary,
-      images: [ogImage],
     },
-    twitter: { card: "summary_large_image", title: `${title} | ${site.name}`, description: project.summary, images: [ogImage] },
+    twitter: { card: "summary_large_image", title: `${title} | ${site.name}`, description: project.summary },
   };
 }
 
