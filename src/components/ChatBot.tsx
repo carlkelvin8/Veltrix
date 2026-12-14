@@ -1,10 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Robot, type RobotMood } from "./Robot";
 import { Izi } from "./Izi";
 import { LIMITS, toChatPayload, type HistoryMessage } from "@/lib/chat-guard";
-import { hasProjectIntent, reactionForError, reactionForReply, type IziReaction } from "@/lib/izi-reaction";
+import { REACTIONS, hasProjectIntent, reactionForError, reactionForReply, type IziReaction } from "@/lib/izi-reaction";
+import { CHAT_KEY, restoreChat, saveChat } from "@/lib/chat-store";
 import { BRIEF_EVENT, BRIEF_KEY, briefFromChat } from "@/lib/chat-brief";
 import { track } from "@vercel/analytics";
 
@@ -15,6 +18,23 @@ const MAX_USER_CHARS = LIMITS.userChars;
 
 const GREETING = "Hi, I'm Izi! I can tell you what IzipCore builds, how a project runs, or help you get one started. What are you working on?";
 const SUGGESTIONS = ["What do you build?", "How does a project work?", "How do I get a quote?", "Pwede ba mag-Tagalog?"];
+
+// sessionStorage throws when the browser blocks storage (for example with all cookies blocked).
+// The chat must keep working then, so every read and write goes through these.
+function readSession(key: string): string | null {
+  try {
+    return sessionStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+function writeSession(key: string, value: string) {
+  try {
+    sessionStorage.setItem(key, value);
+  } catch {
+    // Blocked or full: carry on without saving.
+  }
+}
 
 /** Izi's face for one reaction. Keyed by the reaction, so a new face pops in rather than swaps. */
 function Face({ reaction, className = "" }: { reaction: IziReaction; className?: string }) {
@@ -54,6 +74,7 @@ function Reply({ text }: { text: string }) {
 export function ChatBot() {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Msg[]>([]);
+  const router = useRouter();
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [mood, setMood] = useState<RobotMood>("idle");
@@ -93,7 +114,7 @@ export function ChatBot() {
 
   // A one-time "hi" bubble a few seconds after arriving, unless already dismissed this visit.
   useEffect(() => {
-    if (sessionStorage.getItem("izi-hello")) return;
+    if (readSession("izi-hello")) return;
     const show = setTimeout(() => setHello(true), 6000);
     const hide = setTimeout(() => setHello(false), 16000);
     return () => {
@@ -104,7 +125,7 @@ export function ChatBot() {
 
   const dismissHello = () => {
     setHello(false);
-    sessionStorage.setItem("izi-hello", "1");
+    writeSession("izi-hello", "1");
   };
 
   const openChat = () => {
@@ -122,11 +143,32 @@ export function ChatBot() {
     if (open) inputRef.current?.focus();
   }, [open]);
 
+  // Keep the latest message in view, also on opening, so a restored chat opens where it left off.
   useEffect(() => {
-    logRef.current?.scrollTo({ top: logRef.current.scrollHeight });
-  }, [messages, busy]);
+    if (open) logRef.current?.scrollTo({ top: logRef.current.scrollHeight });
+  }, [messages, busy, open]);
 
   useEffect(() => () => abortRef.current?.abort(), []);
+
+  // The chat lives in the layout, so it already survives moving between pages; sessionStorage
+  // carries it across reloads too, until the tab closes. `restored` holds saving back until the
+  // saved chat is loaded, so the empty first render can't overwrite it.
+  const [restored, setRestored] = useState(false);
+  // How many messages came back from storage: an old "offline" reply among them says nothing
+  // about whether the chat works now.
+  const restoredCount = useRef(0);
+  useEffect(() => {
+    // Storage blocked: readSession gives null and the chat starts fresh after a reload.
+    const back = restoreChat(readSession(CHAT_KEY), REACTIONS) as Msg[];
+    restoredCount.current = back.length;
+    if (back.length) setMessages(back);
+    setRestored(true);
+  }, []);
+  useEffect(() => {
+    if (!restored) return;
+    // While a reply streams in, save everything but that reply, so a reload keeps the question.
+    writeSession(CHAT_KEY, saveChat(busy ? messages.slice(0, -1) : messages));
+  }, [messages, busy, restored]);
 
   // Sending removes the button that was pressed (the suggestions go, Send turns into Stop), which
   // would drop focus to the page and leave Escape and the keyboard dead. Move focus first: to the
@@ -228,7 +270,7 @@ export function ChatBot() {
   // waiting, then whatever face Izi pulled with his last message (waving before the first).
   const lastBot = [...messages].reverse().find((m) => m.role === "assistant" && m.content);
   const headFace: IziReaction = busy ? (mood === "talking" ? "working" : "thinking") : (lastBot?.reaction ?? "waving");
-  const offline = !busy && lastBot?.code === "CHAT_UNAVAILABLE";
+  const offline = !busy && lastBot?.code === "CHAT_UNAVAILABLE" && messages.lastIndexOf(lastBot) >= restoredCount.current;
 
   // Once the visitor talks about a project, offer to carry their own words into the contact form.
   const brief = briefFromChat(messages, SUGGESTIONS);
@@ -240,15 +282,13 @@ export function ChatBot() {
   // page, and sessionStorage carries it to the home page when the visitor is on a case study.
   // Nothing leaves the browser here; the visitor still reviews and sends the brief.
   const sendBrief = () => {
-    try {
-      sessionStorage.setItem(BRIEF_KEY, brief);
-    } catch {
-      // Storage blocked: the event below still fills a form on this page.
-    }
+    // If storage is blocked, the event below still fills a form on this page.
+    writeSession(BRIEF_KEY, brief);
     track("Brief from chat");
     setOpen(false);
     if (window.location.pathname !== "/") {
-      window.location.assign("/#contact");
+      // A client-side move keeps the chat (it lives in the layout); the form reads the brief on load.
+      router.push("/#contact");
       return;
     }
     // Jump first, then hand over, so the form's focus move comes after the browser's own.
@@ -302,10 +342,10 @@ export function ChatBot() {
                       <Reply text={m.content} />
                     )}
                     {m.error && m.code !== "STOPPED" && (
-                      <a className="izi-error-cta" href="/#contact" onClick={() => setOpen(false)}>
+                      <Link className="izi-error-cta" href="/#contact" onClick={() => setOpen(false)}>
                         Open the contact form
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                      </a>
+                      </Link>
                     )}
                     {offerBrief && !m.error && i === messages.length - 1 && (
                       <button type="button" className="izi-brief-cta" onClick={sendBrief}>
@@ -350,7 +390,7 @@ export function ChatBot() {
           </form>
           <p className="izi-foot">
             AI answers can be wrong; please don&apos;t share private info.{" "}
-            <a href="/#contact" onClick={() => setOpen(false)}>Talk to the team</a>
+            <Link href="/#contact" onClick={() => setOpen(false)}>Talk to the team</Link>
           </p>
         </div>
       )}
