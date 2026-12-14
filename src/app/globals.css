@@ -1804,26 +1804,52 @@ button.cf-status-mail { border: 0; background: none; padding: 0; font: inherit; 
   box-shadow: 0 30px 70px -24px rgba(11, 16, 41, 0.5), 0 0 0 1px rgba(11, 16, 41, 0.08);
   transform-origin: 100% 100%; animation: izi-pop 380ms cubic-bezier(.2,1.2,.4,1) both;
 }
-/* header: Izi's live face, name and status over a soft glow */
+/* header: Izi's live face, name and status on the brand gradient, the same blue-to-purple as Izi's
+   bubbles. The base runs between the deepened accents (#2A5CE6 to #6D3FE0), so white text stays
+   above 5.5:1 wherever it sits. */
 .izi-head {
-  display: flex; align-items: center; gap: 12px; padding: 14px 10px 14px 14px; position: relative; color: #f0f3ff;
-  background: radial-gradient(120% 140% at 0% 0%, rgba(59, 123, 255, 0.35), transparent 55%), radial-gradient(90% 120% at 100% 0%, rgba(116, 69, 234, 0.3), transparent 60%), var(--brand-navy);
+  display: flex; align-items: center; gap: 12px; padding: 14px 10px 14px 14px; position: relative; isolation: isolate; overflow: hidden; color: #fff;
+  background:
+    radial-gradient(70% 140% at 100% 0%, rgba(139, 92, 246, 0.6), transparent 60%),
+    radial-gradient(55% 120% at 0% 110%, rgba(20, 184, 166, 0.22), transparent 65%),
+    linear-gradient(115deg, #2A5CE6 0%, #4A4CE3 55%, #6D3FE0 100%);
+  box-shadow: 0 8px 18px -12px rgba(42, 92, 230, 0.7);
 }
-.izi-head::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--brand-gradient); }
+/* the chat's dot grid, fading out toward Izi's face */
+.izi-head::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(rgba(255, 255, 255, 0.22) 1px, transparent 1.3px) 0 0 / 14px 14px;
+  -webkit-mask-image: linear-gradient(100deg, transparent 15%, #000 85%);
+  mask-image: linear-gradient(100deg, transparent 15%, #000 85%);
+}
+/* a slow sheen drifting across, and a light edge where the header meets the chat */
+.izi-head::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.35)) bottom / 100% 1px no-repeat,
+    linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.16) 50%, transparent 65%) -160% 0 / 60% 100% no-repeat;
+  animation: izi-sheen 9s ease-in-out 1.2s infinite;
+}
+@keyframes izi-sheen {
+  0% { background-position: bottom, -160% 0; }
+  30%, 100% { background-position: bottom, 260% 0; }
+}
 .izi-head-text { flex: 1; min-width: 0; }
-.izi-name { margin: 0; font: 900 22px/1 var(--chat-font); letter-spacing: 0.01em; }
-.izi-status { margin: 5px 0 0; display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: #c4cbe6; }
-.izi-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--brand-teal); box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.25); animation: izi-live 2.4s ease-in-out infinite; }
+.izi-name { margin: 0; font: 900 22px/1 var(--chat-font); letter-spacing: 0.01em; text-shadow: 0 1px 2px rgba(23, 20, 90, 0.25); }
+.izi-status { margin: 5px 0 0; display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: #EEF1FF; }
+.izi-dot { width: 7px; height: 7px; border-radius: 50%; background: #5EEAD4; box-shadow: 0 0 0 3px rgba(94, 234, 212, 0.3); animation: izi-live 2.4s ease-in-out infinite; }
 .izi-head[data-offline] .izi-dot { background: #F5A524; box-shadow: 0 0 0 3px rgba(245, 165, 36, 0.25); animation: none; }
 .izi-icon-btn { width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 12px; background: transparent; color: #f0f3ff; cursor: pointer; transition: background 200ms; }
 .izi-icon-btn:hover { background: rgba(255, 255, 255, 0.12); }
 .izi-icon-btn svg { width: 20px; height: 20px; }
 .izi-icon-btn:focus-visible, .izi-send:focus-visible, .izi-suggest button:focus-visible, .izi-hello button:focus-visible, .izi-error-cta:focus-visible { outline: 3px solid var(--brand-teal); outline-offset: 2px; }
+/* teal is too close to the header's blue to see, so the close button's ring is white there */
+.izi-head .izi-icon-btn:focus-visible { outline-color: #fff; outline-offset: -3px; }
 
 /* Izi's faces: one avatar per reaction; a new face pops in */
 .izi-face { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; overflow: hidden; background: linear-gradient(160deg, #EAF0FF, #DCE5FF); box-shadow: inset 0 0 0 1px rgba(42, 92, 230, 0.12); }
 .izi-face img { width: 112%; height: 112%; max-width: none; object-fit: contain; margin-top: 10%; animation: izi-react 480ms cubic-bezier(.2,1.5,.4,1) both; pointer-events: none; user-select: none; }
-.izi-face-head { width: 48px; height: 48px; background: linear-gradient(160deg, #F2F5FF, #D9E3FF); box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9), 0 0 0 5px rgba(59, 123, 255, 0.35); }
+.izi-face-head { width: 48px; height: 48px; background: linear-gradient(160deg, #F2F5FF, #D9E3FF); box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.95), 0 0 0 6px rgba(255, 255, 255, 0.18), 0 6px 14px -4px rgba(23, 20, 90, 0.45); }
 
 /* conversation */
 .izi-log {
