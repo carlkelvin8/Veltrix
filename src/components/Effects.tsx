@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
+import { contentHeight, shouldUnpin } from "@/lib/stage-fit";
 
 /**
  * Page-wide progressive enhancements:
@@ -71,14 +72,65 @@ export function Effects() {
     if (!scenes.length) return;
     let frame = 0;
 
+    // A pinned stage is one screen (100svh) tall and clips what doesn't fit. Scenes marked
+    // `data-fit` are unpinned (`data-unpinned`, see the CSS) when their content is taller than that,
+    // so a small phone or a phone held sideways can still read all of it.
+    const fitScenes = scenes.filter((el) => el.hasAttribute("data-fit"));
+    // 100svh measured directly: unlike innerHeight it doesn't grow while phone toolbars slide away
+    const probe = document.createElement("div");
+    probe.setAttribute("aria-hidden", "true");
+    probe.style.cssText = "position:fixed;top:0;left:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none";
+    if (fitScenes.length) document.body.append(probe);
+    const typing = () => (document.activeElement as HTMLElement | null)?.matches?.("input, textarea, select, [contenteditable]") ?? false;
+    let decided = false;
+    let pending = false;
+    const fit = () => {
+      // An on-screen keyboard can shrink the viewport: never re-decide while someone is typing.
+      if (decided && typing()) return;
+      for (const el of fitScenes) {
+        const stage = el.querySelector<HTMLElement>(".stage");
+        if (!stage) continue;
+        // Unpinning or re-pinning changes the scene's height and moves everything below it, so
+        // after the first decision it only changes while the scene is at the top of the screen.
+        if (decided && el.getBoundingClientRect().top < -2) { pending = true; continue; }
+        const cs = getComputedStyle(stage);
+        const kids = Array.from(stage.children).filter((kid): kid is HTMLElement => {
+          const s = getComputedStyle(kid);
+          return kid instanceof HTMLElement && s.display !== "none" && s.position !== "absolute" && s.position !== "fixed";
+        });
+        // offsetHeight, not getBoundingClientRect: the scene scales its content while scrolling
+        const needed = contentHeight(
+          kids.map((kid) => {
+            const m = getComputedStyle(kid);
+            return kid.offsetHeight + (parseFloat(m.marginTop) || 0) + (parseFloat(m.marginBottom) || 0);
+          }),
+          parseFloat(cs.rowGap) || 0,
+          parseFloat(cs.paddingTop) || 0, // clears the fixed nav, so all of it counts
+          // the bottom padding is breathing room: only a strip of it has to stay on screen
+          Math.min(parseFloat(cs.paddingBottom) || 0, 16),
+        );
+        el.toggleAttribute("data-unpinned", shouldUnpin(needed, probe.offsetHeight));
+      }
+      decided = true;
+    };
+    // The CSS can also unpin a stage by itself (a first pass for phones held sideways, before this
+    // script runs), so "pinned" is read from the stage, not only from the attribute.
+    const isPinned = (el: HTMLElement) => {
+      if (el.hasAttribute("data-unpinned")) return false;
+      const stage = el.hasAttribute("data-fit") ? el.querySelector<HTMLElement>(".stage") : null;
+      return !stage || getComputedStyle(stage).position === "sticky";
+    };
+
     const update = () => {
       frame = 0;
       const vh = window.innerHeight;
       for (const el of scenes) {
         const r = el.getBoundingClientRect();
+        if (pending && el.hasAttribute("data-fit") && r.top >= -2) { pending = false; fit(); }
         if (r.bottom < -vh || r.top > vh * 2) continue;
         const travel = r.height - vh;
-        const p = travel > 0 ? Math.min(1, Math.max(0, -r.top / travel)) : 0;
+        // An unpinned scene holds its opening frame: it scrolls past like any other section.
+        const p = travel > 0 && isPinned(el) ? Math.min(1, Math.max(0, -r.top / travel)) : 0;
         el.style.setProperty("--p", p.toFixed(4));
         // 0 while the section's top is below the screen, 1 once it reaches the top (before pinning).
         el.style.setProperty("--enter", Math.min(1, Math.max(0, 1 - r.top / vh)).toFixed(4));
@@ -87,6 +139,7 @@ export function Effects() {
       }
     };
     const measure = () => {
+      fit();
       for (const el of scenes) {
         const track = el.querySelector<HTMLElement>(".hscroll-track");
         if (track) el.style.setProperty("--shift", String(Math.max(0, track.scrollWidth - window.innerWidth)));
@@ -101,6 +154,10 @@ export function Effects() {
     scenes.forEach((el) => {
       const track = el.querySelector<HTMLElement>(".hscroll-track");
       if (track) ro.observe(track);
+      // The content's own size changes too (the display font loading, a wrap at a new width).
+      // Every child is watched, hidden ones included, so one that appears later still counts.
+      const stage = el.hasAttribute("data-fit") ? el.querySelector<HTMLElement>(".stage") : null;
+      if (stage) Array.from(stage.children).forEach((kid) => ro.observe(kid));
     });
     measure();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -108,6 +165,7 @@ export function Effects() {
     return () => {
       cancelAnimationFrame(frame);
       ro.disconnect();
+      probe.remove();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", measure);
     };

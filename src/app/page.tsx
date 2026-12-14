@@ -69,7 +69,7 @@ export default function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(orgSchema)} />
       <main id="main">
         {/* Scene 1, hero. Pinned: the type dims, fills with texture, then we fly through it. */}
-        <section className="scene hero" data-scrub aria-labelledby="hero-title">
+        <section className="scene hero" data-scrub data-fit aria-labelledby="hero-title">
           <div className="stage hero-stage spot" data-cursor="Scroll" data-cursor-icon="down">
             <div className="hero-bg" aria-hidden="true">
               <div className="hero-glow" />

@@ -80,6 +80,8 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 html.menu-open { overflow: hidden; }
+/* The open mobile menu fills the screen; Izi's launcher would sit on top of its last link */
+html.menu-open .izi { visibility: hidden; }
 body {
   margin: 0;
   min-height: 100vh;
@@ -388,9 +390,11 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
 .hero-center { position: relative; z-index: 1; text-align: center; transform-origin: 50% 47%; }
 .hero-title { font-family: var(--display); font-weight: 400; text-transform: uppercase; letter-spacing: 0.003em; font-size: inherit; line-height: 0.86; }
 .ht { display: block; }
-.ht-1 { font-size: min(7.4vw, 12.5vh); }
-.ht-2 { font-size: min(16.6vw, 29vh); letter-spacing: 0.01em; }
-.ht-3 { font-size: min(9.4vw, 16vh); color: var(--gold); }
+.ht-1 { font-size: min(7.4vw, 12.5vh, 150px); }
+.ht-2 { font-size: min(16.6vw, 29vh, 336px); letter-spacing: 0.01em; }
+.ht-3 { font-size: min(9.4vw, 16vh, 190px); color: var(--gold); }
+/* (The px caps stop the title outgrowing the page on ultrawide and 4K screens: past ~2000px wide
+   it would run far beyond the nav and the content column.) */
 .hero-tex {
   position: absolute; inset: 0; opacity: 0; pointer-events: none;
   color: transparent;
@@ -496,6 +500,14 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
 @media (max-height: 860px) and (min-width: 681px) {
   .scroll-cue { display: none; }
   .hero-stage { padding-bottom: 48px; }
+}
+
+/* Windows 761-800px tall (a 1440x900 laptop's browser window, a 1366x768 screen in full screen):
+   a slightly smaller title keeps the whole hero on screen */
+@media (max-height: 800px) and (min-width: 681px) {
+  .ht-1 { font-size: min(7.4vw, 11.5vh); }
+  .ht-2 { font-size: min(16.6vw, 26.5vh); }
+  .ht-3 { font-size: min(9.4vw, 14.5vh); }
 }
 
 /* Short desktop screens: size the title by height and drop the scroll cue */
@@ -653,6 +665,10 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
 .shot-img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
 .tag-link { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; transition: color var(--fast), border-color var(--fast); }
 .tag-link:hover { color: var(--gold); border-color: var(--gold-line); }
+/* Small links that sit in the layout as text or a slim pill (24px tall or more): an invisible
+   10px margin around each makes the tap area at least 44px tall without changing how they look */
+.tag-link, .contact-mail, .footer-email { position: relative; }
+.tag-link::after, .contact-mail::after, .footer-email::after { content: ""; position: absolute; inset: -10px -6px; }
 .work-num {
   position: absolute; top: 14px; left: 22px;
   font-family: var(--display); font-size: clamp(44px, 5vw, 72px); line-height: 1;
@@ -784,7 +800,7 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
     padding: 10px 12px 12px; border-radius: 0; box-shadow: none;
   }
   .team-grid-compact .member-plate h3 { font-size: clamp(14px, 2.4vw, 18px); }
-  .team-grid-compact .member-role { font-size: 10px; }
+  .team-grid-compact .member-role { font-size: 11px; letter-spacing: 0.12em; }
   @media (hover: hover) and (pointer: fine) {
     .team-grid-compact .member:hover .member-plate { transform: none; }
   }
@@ -1062,6 +1078,12 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
 .cf-contact-fields { display: grid; gap: 20px; }
 .cf-input { position: relative; }
 .contact-form .cf-input input { min-height: 58px; padding: 14px 48px; font-size: 16.5px; border-radius: 16px; }
+@media (max-width: 360px) {
+  /* the narrowest phones: a little less room for the icons so the placeholder isn't cut off */
+  .contact-form .cf-input input { padding-left: 44px; padding-right: 40px; }
+  .cf-input-icon { left: 15px; }
+  .cf-input-ok { right: 14px; }
+}
 .cf-input-icon, .cf-input-ok { position: absolute; top: 50%; translate: 0 -50%; pointer-events: none; }
 .cf-input-icon { left: 18px; color: rgba(var(--fg-rgb), 0.45); transition: color var(--fast); }
 .cf-input:focus-within .cf-input-icon { color: var(--gold); }
@@ -1364,7 +1386,7 @@ button.cf-status-mail { border: 0; background: none; padding: 0; font: inherit; 
 .footer-email { color: var(--gold); font-weight: 600; width: fit-content; border-bottom: 1px solid var(--gold-line); transition: border-color var(--fast); }
 .footer-email:hover { border-color: var(--gold); }
 .footer-title { font-size: 12px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--faint); margin-bottom: 16px; }
-.footer-col a { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; color: var(--muted); transition: color var(--fast); }
+.footer-col a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; min-width: 44px; color: var(--muted); transition: color var(--fast); }
 .footer-col a:hover { color: var(--gold); }
 .footer-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 24px 0; border-top: 1px solid var(--line); }
 .to-top { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; font-weight: 600; color: var(--muted); transition: color var(--fast); }
@@ -1535,6 +1557,11 @@ button.cf-status-mail { border: 0; background: none; padding: 0; font: inherit; 
   .next-art { order: -1; }
   .footer-top { grid-template-columns: 1fr 1fr; }
   .footer-brand { grid-column: 1 / -1; }
+  /* Work cards in the grid: the decorative arrow moves up beside the tags, so the summary can
+     use the card's full width instead of a narrow column next to it */
+  .work-info { position: relative; }
+  .work-row { display: block; }
+  .work-row .arrow-circle { position: absolute; top: 20px; right: 22px; width: 44px; height: 44px; }
 }
 @media (max-width: 860px) {
   .nav-desktop, .nav-cta { display: none; }
@@ -1544,8 +1571,10 @@ button.cf-status-mail { border: 0; background: none; padding: 0; font: inherit; 
   .hero-proof { flex-basis: auto; width: 100%; gap: 8px 14px; font-size: 12.5px; padding-top: 16px; }
   .hero-stack li { padding: 3px 9px; font-size: 12px; }
   .hero-points { display: none; }
-  .hero-eyebrow { font-size: 10.5px; letter-spacing: 0.12em; padding: 7px 12px 7px 10px; gap: 8px; margin-bottom: -12px; }
+  .hero-eyebrow { font-size: 11.5px; letter-spacing: 0.1em; padding: 7px 12px 7px 10px; gap: 8px; margin-bottom: -12px; }
   .scroll-cue { display: none; }
+  /* no scroll cue here, so the bottom padding it needed goes */
+  .hero-stage { padding-bottom: 40px; }
   .contact-inner { grid-template-columns: 1fr; }
 }
 @media (max-width: 680px) {
@@ -1555,10 +1584,12 @@ button.cf-status-mail { border: 0; background: none; padding: 0; font: inherit; 
   .ht-3 { font-size: 15.2vw; }
   .hero-actions { width: 100%; }
   .hero-actions .btn { flex: 1 1 100%; }
+  .hero-stage { gap: 28px; padding-top: calc(var(--nav-h) + 20px); padding-bottom: 32px; }
+  .hero-eyebrow { margin-bottom: -8px; }
   .st-a { font-size: 14vw; }
   .st-b { font-size: 11vw; }
   .sticker-1 { left: 4%; top: 15%; }
-  .sticker-2 { right: 4%; bottom: 6%; }
+  .sticker-2 { right: 4%; bottom: 18%; }   /* clear of Izi's launcher in the corner */
   .sticker-3 { display: none; }
   .svc-row { grid-template-columns: minmax(0, 1fr) 56px; gap: 14px 16px; padding: 28px 0; }
   .svc-num { grid-column: 1; grid-row: 1; padding-top: 0; font-size: 18px; }
@@ -1577,7 +1608,7 @@ button.cf-status-mail { border: 0; background: none; padding: 0; font: inherit; 
   .cf-foot .cf-next { flex: 1; justify-content: center; }
   .cf-note { text-align: left; }
   .is-stepped .cf-stage { min-height: 0; }
-  .cf-progress-label { font-size: 10px; letter-spacing: 0.1em; }
+  .cf-progress-label { font-size: 11px; letter-spacing: 0.06em; }
   /* Review: send button on its own row first, Back and Copy beneath */
   .cf-copy + .cf-next { order: -1; flex-basis: 100%; }
   .cf-mail-head, .cf-mail-body { padding-left: 14px; padding-right: 14px; }
@@ -1592,6 +1623,34 @@ button.cf-status-mail { border: 0; background: none; padding: 0; font: inherit; 
   .case-pager .btn { width: 100%; }
   .case-results { grid-template-columns: 1fr 1fr; }
   .case-results div { padding-right: 12px; }
+}
+
+/* Shorter phones (an SE, most phones once the browser's toolbars show): the hero is pinned at one
+   screen, so the tech chips give way and the headline, intro and both buttons keep their room. */
+@media (max-width: 680px) and (max-height: 800px) and (orientation: portrait) {
+  .hero-proof { display: none; }
+}
+
+/* Phones held sideways (touch screens only, so a short desktop window keeps its own rules): wide
+   but very short. The hero goes back to the wide-screen proportions (title sized like desktop,
+   intro beside the buttons), and the bar slims down. */
+@media (orientation: landscape) and (max-height: 560px) and (pointer: coarse) {
+  :root { --nav-h: 60px; }
+  .ht-1 { font-size: 7.4vw; }
+  .ht-2 { font-size: 16.6vw; }
+  .ht-3 { font-size: 9.4vw; }
+  .hero-stage { gap: 24px; padding: calc(var(--nav-h) + 24px) 0 40px; }
+  .hero-eyebrow { margin-bottom: -8px; }
+  .hero-foot { flex-direction: row; align-items: flex-end; gap: 20px 32px; }
+  .hero-actions { width: auto; }
+  .hero-actions .btn { flex: 0 0 auto; }
+  .nav-mobile a:not(.btn) { min-height: 52px; padding: 10px 4px; font-size: 30px; }
+  .sticker-2 { right: 16%; bottom: 6%; }
+}
+
+/* Ultrawide and 4K: a wider content column, so the page doesn't sit as a narrow strip */
+@media (min-width: 1921px) {
+  :root { --max: 1440px; }
 }
 
 /* ==========================================================================
@@ -1716,6 +1775,20 @@ button.cf-status-mail { border: 0; background: none; padding: 0; font: inherit; 
   .js .statement { height: 240vh; }
   /* the words fill more of a phone screen, so Izi climbs at the very edge, half off screen */
   .js .st-stage { --izi-run: 86vw; }
+}
+/* A scene whose content doesn't fit on this screen (Effects.tsx sets data-unpinned) scrolls like a
+   normal section, at least one screen tall, so nothing is cut off. */
+@media (prefers-reduced-motion: no-preference) {
+  .js .scene[data-unpinned] { height: auto; }
+  .js .scene[data-unpinned] .stage { position: relative; height: auto; min-height: 100vh; min-height: 100svh; }
+  .js .hero[data-unpinned] + .statement { margin-top: 0; }
+}
+/* First pass for phones held sideways: their hero never fits one screen, so it starts unpinned
+   instead of painting clipped and then shifting once the script has measured it */
+@media (prefers-reduced-motion: no-preference) and (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  .js .hero { height: auto; }
+  .js .hero .stage { position: relative; height: auto; min-height: 100vh; min-height: 100svh; }
+  .js .hero + .statement { margin-top: 0; }
 }
 
 /* ==========================================================================
@@ -1939,11 +2012,26 @@ button.cf-status-mail { border: 0; background: none; padding: 0; font: inherit; 
 
 @keyframes izi-pop { from { opacity: 0; transform: translateY(12px) scale(0.92); } to { opacity: 1; transform: none; } }
 
+/* Phones held sideways: the chat opens beside the launcher instead of above it, so it can use the
+   full height of the short screen */
+@media (orientation: landscape) and (max-height: 560px) and (pointer: coarse) {
+  .izi { flex-direction: row; align-items: flex-end; }
+  .izi-panel { width: min(380px, calc(100vw - 132px)); height: calc(100dvh - 40px); }
+}
+
 @media (max-width: 520px) {
   .izi { right: 12px; bottom: 12px; }
   .izi-launcher { width: 64px; height: 64px; border-radius: 22px; }
   .izi.is-open { left: 12px; }
   .izi-panel { width: 100%; height: calc(100dvh - 100px); }
+}
+
+/* Touch screens: every control in the chat gets a full 44px target */
+@media (pointer: coarse) {
+  .izi-icon-btn, .izi-send { width: 44px; height: 44px; }
+  .izi-hello-x { width: 44px; height: 44px; }
+  .izi-suggest button, .izi-error-cta { min-height: 44px; }
+  .izi-form textarea { min-height: 44px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
