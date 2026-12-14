@@ -1083,8 +1083,6 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
 .cf-label-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .cf-label-row label { font-size: 13px; font-weight: 700; letter-spacing: 0.04em; color: rgba(var(--fg-rgb), 0.85); }
 .cf-count { font-size: 12.5px; font-variant-numeric: tabular-nums; color: rgba(var(--fg-rgb), 0.5); }
-.cf-hint { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; color: rgba(var(--fg-rgb), 0.62); }
-.cf-hint svg { color: var(--gold); }
 .cf-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .cf-field { display: grid; gap: 8px; min-width: 0; border: 0; padding: 0; margin: 0; }
 .cf-field > label, .cf-field > legend { font-size: 13px; font-weight: 700; letter-spacing: 0.04em; color: rgba(var(--fg-rgb), 0.85); padding: 0; }
@@ -1108,45 +1106,71 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
 .contact-form [aria-invalid="true"] { border-color: #ff9b8a; }
 .contact-form input[aria-invalid="true"]:focus-visible { border-color: #ff9b8a; box-shadow: 0 0 0 3px rgba(255, 155, 138, 0.25); }
 .cf-error { font-size: 13.5px; font-weight: 600; color: #ffb4a6; }
-/* Details box: the textarea, a progress line to the minimum, and starter buttons in one framed field */
+/* Details box: one framed field holding the textarea and a footer with starter chips and a
+   progress ring to the minimum length. Focus lights it with the brand gradient, like the tiles. */
 .cf-textbox {
-  position: relative; display: grid; border-radius: 18px;
-  background: rgba(var(--fg-rgb), 0.05); border: 1px solid rgba(var(--fg-rgb), 0.16);
-  transition: border-color var(--fast), background var(--fast), box-shadow var(--fast);
+  position: relative; display: grid; border-radius: 20px;
+  background: linear-gradient(180deg, rgba(var(--fg-rgb), 0.07), rgba(var(--fg-rgb), 0.035));
+  border: 1px solid rgba(var(--fg-rgb), 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: border-color var(--fast), background var(--fast), box-shadow var(--med) var(--ease);
 }
-.cf-textbox:hover { border-color: rgba(var(--fg-rgb), 0.3); }
-.cf-textbox:focus-within { border-color: var(--gold); background: rgba(var(--fg-rgb), 0.075); box-shadow: 0 0 0 3px rgba(var(--fg-rgb), 0.3); }
+.cf-textbox:hover { border-color: rgba(var(--fg-rgb), 0.28); }
+.cf-textbox:focus-within {
+  border-color: #8fa8ff;
+  background: linear-gradient(180deg, rgba(111, 157, 255, 0.1), rgba(169, 139, 255, 0.06));
+  box-shadow: 0 0 0 4px rgba(143, 168, 255, 0.18), 0 18px 44px -22px rgba(124, 92, 255, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
 .cf-textbox.is-invalid { border-color: #ff9b8a; }
-.cf-textbox.is-invalid:focus-within { box-shadow: 0 0 0 3px rgba(255, 155, 138, 0.25); }
+.cf-textbox.is-invalid:focus-within { box-shadow: 0 0 0 4px rgba(255, 155, 138, 0.22); }
 .contact-form .cf-textbox textarea,
 .contact-form .cf-textbox textarea:hover,
 .contact-form .cf-textbox textarea:focus-visible {
-  border: 0; border-radius: 18px 18px 0 0; background: transparent; box-shadow: none; outline: none;
-  min-height: 150px; max-height: 360px; padding: 18px 20px 12px; font-size: 16.5px; line-height: 1.6;
+  border: 0; border-radius: 20px 20px 0 0; background: transparent; box-shadow: none; outline: none;
+  min-height: 156px; max-height: 360px; padding: 20px 22px 14px; font-size: 16.5px; line-height: 1.65;
 }
+.contact-form .cf-textbox textarea::placeholder { color: rgba(var(--fg-rgb), 0.42); }
 @supports (field-sizing: content) {
   /* Grows with the text instead of showing a resize handle */
   .contact-form .cf-textbox textarea { field-sizing: content; resize: none; }
 }
-.cf-meter { display: block; height: 2px; margin: 0 20px; border-radius: 2px; background: rgba(var(--fg-rgb), 0.1); overflow: hidden; }
-.cf-meter::after {
-  content: ""; display: block; height: 100%; background: var(--gold);
-  transform: scaleX(var(--fill, 0)); transform-origin: left; transition: transform var(--med) var(--ease);
+.cf-textbox-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 12px;
+  margin: 0 10px; padding: 12px 4px 12px; border-top: 1px solid rgba(var(--fg-rgb), 0.1);
 }
-.cf-textbox.is-ready .cf-meter::after { background: var(--gold-light); }
-.cf-textbox-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 10px 12px 12px 14px; }
 .cf-starters { display: flex; flex-wrap: wrap; gap: 6px; }
 .cf-starter {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border-radius: 999px;
-  background: transparent; border: 1px dashed rgba(var(--fg-rgb), 0.26); color: rgba(var(--fg-rgb), 0.8);
+  display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 13px 0 6px; border-radius: 999px;
+  background: rgba(var(--fg-rgb), 0.07); border: 1px solid rgba(var(--fg-rgb), 0.12); color: rgba(var(--fg-rgb), 0.88);
   font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
-  transition: border-color var(--fast), color var(--fast), background var(--fast);
+  transition: border-color var(--fast), color var(--fast), background var(--fast), transform var(--fast);
 }
-.cf-starter span { color: var(--gold); font-size: 15px; line-height: 1; }
-.cf-starter:hover { border-color: var(--gold); border-style: solid; color: var(--gold-light); background: rgba(var(--fg-rgb), 0.08); }
+.cf-starter-icon {
+  display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  background: linear-gradient(135deg, rgba(111, 157, 255, 0.35), rgba(169, 139, 255, 0.35)); color: #fff;
+}
+.cf-starter:hover { border-color: rgba(169, 139, 255, 0.7); background: rgba(var(--fg-rgb), 0.12); color: #fff; }
+.cf-starter:active { transform: scale(0.97); }
+.cf-starter:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 @media (pointer: coarse) { .cf-starter { min-height: 44px; } }
-.cf-textbox-bar .cf-count { margin-left: auto; padding-right: 6px; }
-.cf-hint.is-ok { color: var(--gold-light); }
+/* Ring fills toward the minimum length (--fill 0 to 1, set on the box) */
+.cf-msg-status {
+  display: inline-flex; align-items: center; gap: 8px; margin-left: auto; padding-right: 4px;
+  font-size: 13px; font-weight: 600; color: rgba(var(--fg-rgb), 0.66); font-variant-numeric: tabular-nums;
+}
+.cf-ring {
+  display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; color: #fff;
+  background: conic-gradient(#8fa8ff calc(var(--fill, 0) * 360deg), rgba(var(--fg-rgb), 0.14) 0);
+  -webkit-mask: radial-gradient(circle, transparent 6px, #000 6.5px); mask: radial-gradient(circle, transparent 6px, #000 6.5px);
+  transition: background var(--med) var(--ease);
+}
+.cf-msg-status.is-ok { color: #c9d6ff; }
+.cf-msg-status.is-ok .cf-ring { background: linear-gradient(135deg, #6f9dff, #a98bff); -webkit-mask: none; mask: none; }
+@media (max-width: 480px) {
+  .cf-textbox-bar { flex-direction: column; align-items: stretch; }
+  .cf-msg-status { margin-left: 0; }
+}
+@media (forced-colors: active) { .cf-ring { forced-color-adjust: none; border: 1px solid CanvasText; } }
 /* shown when Izi's chat filled in the details */
 .cf-from-chat {
   display: flex; align-items: center; gap: 10px; margin: 0; padding: 8px 14px 8px 8px; border-radius: 14px;

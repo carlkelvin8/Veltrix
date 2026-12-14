@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, Copy, Mail, Pencil, Plus, Server, ServiceGlyph, Sparkle, User } from "./Icons";
+import { ArrowLeft, ArrowRight, Calendar, Check, Copy, Mail, Pencil, Plus, Server, ServiceGlyph, Sparkle, User } from "./Icons";
 import { copyText } from "@/lib/copyText";
 import { Izi } from "./Izi";
 import { track } from "@vercel/analytics";
@@ -40,9 +40,9 @@ function TypeIcon({ type }: { type: string }) {
 
 // Buttons under the details box that add a labelled line, to help people who don't know where to start.
 const STARTERS = [
-  { label: "The idea", text: "The idea: " },
-  { label: "Who it's for", text: "Who it's for: " },
-  { label: "Deadline", text: "Deadline: " },
+  { label: "The idea", text: "The idea: ", Icon: Sparkle },
+  { label: "Who it's for", text: "Who it's for: ", Icon: User },
+  { label: "Deadline", text: "Deadline: ", Icon: Calendar },
 ];
 
 // Common email providers, used to catch typos such as "gmial.com" before the reply bounces.
@@ -535,33 +535,34 @@ export function ContactForm({ email, projectTypes, budgets, direct = false }: Pr
               <textarea
                 ref={messageRef}
                 rows={5}
-                placeholder="A few sentences is plenty. Not sure where to start? Use a starter below."
+                placeholder="What are you building, who is it for, and is there a date to hit? A few sentences is plenty."
                 {...textProps("message")}
                 aria-describedby={errors.message ? errorId("message") : `${id}-message-hint`}
               />
-              <span className="cf-meter" aria-hidden="true" />
               <div className="cf-textbox-bar">
                 {starters.length > 0 && (
                   <div className="cf-starters" role="group" aria-label="Starter lines">
                     {starters.map((p) => (
                       <button key={p.label} type="button" className="cf-starter" onClick={() => addStarter(p.text)}>
-                        <span aria-hidden="true">+</span> {p.label}
+                        <span className="cf-starter-icon" aria-hidden="true"><p.Icon size={13} /></span> {p.label}
                       </button>
                     ))}
                   </div>
                 )}
-                <span className="cf-count" aria-hidden="true">
-                  {values.message.length.toLocaleString()} / {LIMITS.message.toLocaleString()}
-                </span>
+                {/* Progress to the minimum as a ring, with the hint beside it; the character count
+                    only appears near the limit */}
+                <p className={`cf-msg-status${remaining <= 0 ? " is-ok" : ""}`} id={`${id}-message-hint`}>
+                  <span className="cf-ring" aria-hidden="true">
+                    {remaining <= 0 ? <Check size={12} /> : null}
+                  </span>
+                  {remaining > 0 ? `${remaining} more character${remaining === 1 ? "" : "s"}` : "Looks good"}
+                  {values.message.length > LIMITS.message * 0.8 && (
+                    <span className="cf-count"> · {values.message.length.toLocaleString()} / {LIMITS.message.toLocaleString()}</span>
+                  )}
+                </p>
               </div>
             </div>
-            {error("message") ?? (
-              <p className={`cf-hint${remaining <= 0 ? " is-ok" : ""}`} id={`${id}-message-hint`}>
-                {remaining > 0
-                  ? `${remaining} more character${remaining === 1 ? "" : "s"} needed.`
-                  : <><Check size={14} /> Looks good.</>}
-              </p>
-            )}
+            {error("message")}
           </div>
         </div>
 

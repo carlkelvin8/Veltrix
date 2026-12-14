@@ -73,6 +73,9 @@ export const Server = (p: IconProps) => (
     <path d="M7.5 7h.01M7.5 17h.01M11.5 7h5M11.5 17h5" />
   </Icon>
 );
+export const Calendar = (p: IconProps) => (
+  <Icon {...p}><rect x="4" y="5" width="16" height="15" rx="3" /><path d="M8 3v4M16 3v4M4 10h16" /></Icon>
+);
 export const Plus = (p: IconProps) => (
   <Icon {...p}><path d="M12 5v14M5 12h14" /></Icon>
 );
