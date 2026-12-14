@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, Check, Copy, Mail, Pencil, User } from "./Icons"
 import { copyText } from "@/lib/copyText";
 import { Izi } from "./Izi";
 import { track } from "@vercel/analytics";
+import { BRIEF_EVENT, BRIEF_KEY, mergeBrief } from "@/lib/chat-brief";
 
 // `direct`: the server can send briefs itself (see app/api/contact). Otherwise the email app opens.
 type Props = { email: string; projectTypes: string[]; budgets: string[]; direct?: boolean };
@@ -129,11 +130,80 @@ export function ContactForm({ email, projectTypes, budgets, direct = false }: Pr
   const [sending, setSending] = useState<"idle" | "sending" | "sent" | "failed">("idle");
   const [sendError, setSendError] = useState("");
   const [honeypot, setHoneypot] = useState("");
+  const [fromChat, setFromChat] = useState(false);
+  // The send state, for the chat handoff listener below (registered once, so it can't read state).
+  const sendingRef = useRef(sending);
+  useEffect(() => {
+    sendingRef.current = sending;
+  }, [sending]);
   const formRef = useRef<HTMLFormElement>(null);
   const moved = useRef(false);
   const messageRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => setEnhanced(true), []);
+
+  // Izi's chat can hand over the visitor's own words (see ChatBot): by event when the form is on the
+  // same page, or through sessionStorage when they came from another page. The text is added below
+  // anything already typed, never over it, and removed from storage once read.
+  useEffect(() => {
+    // On phones the form sits below the section's intro, so bring the form itself into view and
+    // start them on the first question. Two frames: after the browser's own jump to #contact.
+    let frame = 0;
+    const showForm = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => {
+          const form = formRef.current;
+          if (!form) return;
+          const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+          form.scrollIntoView({ block: "start", behavior: smooth ? "smooth" : "auto" });
+          form.querySelector<HTMLElement>(`[data-step]:not([hidden]) .cf-step-title`)?.focus({ preventScroll: true });
+        });
+      });
+    };
+    const take = (text: string) => {
+      try {
+        sessionStorage.removeItem(BRIEF_KEY);
+      } catch {
+        // Storage blocked: nothing to clear.
+      }
+      if (!text.trim()) return false;
+      // A brief was already sent this visit: start a fresh one, or the text would land in the old,
+      // sent values behind the confirmation and be wiped by "Send another brief".
+      const fresh = sendingRef.current === "sent";
+      if (fresh) {
+        setValues({ type: "", budget: "", name: "", email: "", message: mergeBrief("", text) });
+        setTouched({});
+        setFromReview(false);
+        moved.current = true;
+        setDir("back");
+        setStep(0);
+      } else {
+        setValues((s) => ({ ...s, message: mergeBrief(s.message, text) }));
+      }
+      setErrors((e) => ({ ...e, message: undefined }));
+      setBrief(null);
+      setSending((st) => (st === "sent" || st === "failed" ? "idle" : st));
+      setSendError("");
+      setFromChat(true);
+      return true;
+    };
+    let stored = "";
+    try {
+      stored = sessionStorage.getItem(BRIEF_KEY) ?? "";
+    } catch {
+      // Storage blocked: only the event can bring a brief.
+    }
+    if (stored && take(stored)) showForm();
+    const onBrief = (e: Event) => {
+      const text = (e as CustomEvent<string>).detail;
+      if (typeof text === "string" && take(text)) showForm();
+    };
+    window.addEventListener(BRIEF_EVENT, onBrief);
+    // The pending frame is left to run: it does nothing once the form is gone, and cancelling it
+    // here would lose the scroll when React re-runs this effect in development.
+    return () => window.removeEventListener(BRIEF_EVENT, onBrief);
+  }, []);
 
   // After a step change, move focus to the new question so keyboard and screen reader users follow along.
   useEffect(() => {
@@ -247,6 +317,7 @@ export function ContactForm({ email, projectTypes, budgets, direct = false }: Pr
     setBrief(null);
     setSending("idle");
     setFromReview(false);
+    setFromChat(false);
     goTo(0, "back");
   };
 
@@ -422,6 +493,12 @@ export function ContactForm({ email, projectTypes, budgets, direct = false }: Pr
 
         <div {...stepProps(2)}>
           {heading(2)}
+          {fromChat && (
+            <p className="cf-from-chat">
+              <Izi pose="cheerful" className="cf-from-chat-izi" eager />
+              Filled in from your chat with Izi. Edit anything you like.
+            </p>
+          )}
           <div className="cf-field">
             <label htmlFor={`${id}-message`} className="sr-only">About the project</label>
             <div

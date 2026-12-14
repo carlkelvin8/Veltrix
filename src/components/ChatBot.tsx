@@ -4,7 +4,9 @@ import { useCallback, useEffect, useRef, useState, type FormEvent, type Keyboard
 import { Robot, type RobotMood } from "./Robot";
 import { Izi } from "./Izi";
 import { LIMITS, toChatPayload, type HistoryMessage } from "@/lib/chat-guard";
-import { reactionForError, reactionForReply, type IziReaction } from "@/lib/izi-reaction";
+import { hasProjectIntent, reactionForError, reactionForReply, type IziReaction } from "@/lib/izi-reaction";
+import { BRIEF_EVENT, BRIEF_KEY, briefFromChat } from "@/lib/chat-brief";
+import { track } from "@vercel/analytics";
 
 /** A chat line, plus the face Izi pulled with it and the error code when a reply failed. */
 type Msg = HistoryMessage & { reaction?: IziReaction; code?: string };
@@ -228,6 +230,32 @@ export function ChatBot() {
   const headFace: IziReaction = busy ? (mood === "talking" ? "working" : "thinking") : (lastBot?.reaction ?? "waving");
   const offline = !busy && lastBot?.code === "CHAT_UNAVAILABLE";
 
+  // Once the visitor talks about a project, offer to carry their own words into the contact form.
+  const brief = briefFromChat(messages, SUGGESTIONS);
+  // Canned suggestions ("How do I get a quote?") don't count: they never reach the brief either.
+  const offerBrief =
+    !busy && !!brief && messages.some((m) => m.role === "user" && !SUGGESTIONS.includes(m.content.trim()) && hasProjectIntent(m.content));
+
+  // Hands the chat to the contact form (ContactForm picks it up): the event reaches a form on this
+  // page, and sessionStorage carries it to the home page when the visitor is on a case study.
+  // Nothing leaves the browser here; the visitor still reviews and sends the brief.
+  const sendBrief = () => {
+    try {
+      sessionStorage.setItem(BRIEF_KEY, brief);
+    } catch {
+      // Storage blocked: the event below still fills a form on this page.
+    }
+    track("Brief from chat");
+    setOpen(false);
+    if (window.location.pathname !== "/") {
+      window.location.assign("/#contact");
+      return;
+    }
+    // Jump first, then hand over, so the form's focus move comes after the browser's own.
+    window.location.hash = "contact";
+    window.dispatchEvent(new CustomEvent(BRIEF_EVENT, { detail: brief }));
+  };
+
   return (
     <div ref={rootRef} className={`izi ${open ? "is-open" : ""}`} data-cursor-plain>
       {open && (
@@ -274,10 +302,16 @@ export function ChatBot() {
                       <Reply text={m.content} />
                     )}
                     {m.error && m.code !== "STOPPED" && (
-                      <a className="izi-error-cta" href="#contact" onClick={() => setOpen(false)}>
+                      <a className="izi-error-cta" href="/#contact" onClick={() => setOpen(false)}>
                         Open the contact form
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
                       </a>
+                    )}
+                    {offerBrief && !m.error && i === messages.length - 1 && (
+                      <button type="button" className="izi-brief-cta" onClick={sendBrief}>
+                        Send this as a brief
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                      </button>
                     )}
                   </div>
                 </div>
@@ -316,7 +350,7 @@ export function ChatBot() {
           </form>
           <p className="izi-foot">
             AI answers can be wrong; please don&apos;t share private info.{" "}
-            <a href="#contact" onClick={() => setOpen(false)}>Talk to the team</a>
+            <a href="/#contact" onClick={() => setOpen(false)}>Talk to the team</a>
           </p>
         </div>
       )}

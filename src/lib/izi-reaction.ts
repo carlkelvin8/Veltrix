@@ -11,10 +11,15 @@ const THANKS = /\b(thanks?|thank you|thx|ty|salamat|appreciate it)\b/i;
 const PROJECT = /\b(quote|quotation|price|pricing|cost|budget|estimate|hire|start(ing)?|kickoff|mvp|magkano|presyo|bayad)\b/i;
 const GREETING = /\b(hi|hello|hey|yo|kumusta|kamusta|musta|good (morning|afternoon|evening))\b/i;
 
+/** Whether the visitor is talking about starting a project; the chat then offers to send a brief. */
+export function hasProjectIntent(userText: string): boolean {
+  return PROJECT.test(userText);
+}
+
 /** How Izi reacts to a reply he has just given, from what the visitor asked. */
 export function reactionForReply(userText: string): IziReaction {
   if (THANKS.test(userText)) return "cheerful";
-  if (PROJECT.test(userText)) return "excited";
+  if (hasProjectIntent(userText)) return "excited";
   if (GREETING.test(userText)) return "waving";
   return "happy";
 }
