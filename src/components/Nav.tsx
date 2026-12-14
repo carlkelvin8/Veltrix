@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Logo } from "./Logo";
 import { ArrowRight } from "./Icons";
+import { inertOutside } from "@/lib/focus";
 
 const links = [
   { id: "services", href: "/#services", label: "Services" },
@@ -30,6 +31,7 @@ export function Nav() {
   const [pill, setPill] = useState<{ x: number; w: number } | null>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
   // After a nav link is clicked the page scrolls down on its own; keep the bar visible meanwhile.
   const holdUntil = useRef(0);
 
@@ -84,9 +86,11 @@ export function Nav() {
     return () => window.removeEventListener("resize", measure);
   }, [measure]);
 
-  // Mobile menu: Escape closes and returns focus; widening to desktop closes it.
+  // Mobile menu: Escape closes and returns focus; widening to desktop closes it. While it is open
+  // the page behind it is inert, so Tab stays on the menu instead of moving to hidden links.
   useEffect(() => {
     if (!open) return;
+    const restore = headerRef.current ? inertOutside(headerRef.current, document.body) : () => {};
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setOpen(false);
@@ -99,6 +103,7 @@ export function Nav() {
     desktop.addEventListener("change", onResize);
     document.documentElement.classList.add("menu-open");
     return () => {
+      restore();
       document.removeEventListener("keydown", onKey);
       desktop.removeEventListener("change", onResize);
       document.documentElement.classList.remove("menu-open");
@@ -116,7 +121,7 @@ export function Nav() {
 
   return (
     // Keyboard users tabbing into a hidden bar bring it back.
-    <header className={cls} onFocusCapture={() => setHidden(false)}>
+    <header ref={headerRef} className={cls} onFocusCapture={() => setHidden(false)}>
       <div className="container nav-inner">
         <Link href="/" aria-label="IzipCore, home" className="nav-logo" onClick={close}>
           <Logo />

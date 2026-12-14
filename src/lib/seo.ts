@@ -24,7 +24,4 @@ export const shareImage = {
   alt: `${site.name}: software and AI, engineered with care.`,
 };
 
-/** Serialises JSON-LD safely for a <script> tag (a "<" in the data cannot close the tag). */
-export function jsonLd(data: unknown) {
-  return { __html: JSON.stringify(data).replace(/</g, "\u003c") };
-}
+export { jsonLd } from "./json-ld";

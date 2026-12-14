@@ -1,8 +1,21 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { ArrowLeft } from "@/components/Icons";
 import { Izi } from "@/components/Izi";
+import { site } from "@/data/site";
+import { shareImage } from "@/lib/seo";
+
+// Next.js adds noindex to 404s itself. The canonical and og:url inherited from the layout point at
+// the home page, which would say this missing page is the home page, so both are replaced.
+export const metadata: Metadata = {
+  title: "Page not found",
+  alternates: { canonical: null },
+  // Matches the noindex Next.js adds, instead of the layout's "index, follow" contradicting it.
+  robots: { index: false, follow: true },
+  openGraph: { type: "website", siteName: site.name, title: `Page not found | ${site.name}`, images: [shareImage] },
+};
 
 export default function NotFound() {
   return (

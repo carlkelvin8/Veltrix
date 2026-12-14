@@ -8,6 +8,8 @@ import { ArrowLeft, ArrowRight, ArrowUpRight } from "@/components/Icons";
 import { CaseToc } from "@/components/CaseToc";
 import { getProject, projects } from "@/data/projects";
 import { site } from "@/data/site";
+import { siteUrl } from "@/lib/seo";
+import { caseStudySchema, jsonLd } from "@/lib/json-ld";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -69,6 +71,10 @@ export default async function ProjectPage({ params }: Props) {
   return (
     <>
       <Nav />
+      {/* Sample entries are hidden from search, so they get no structured data either. */}
+      {!project.placeholder && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(caseStudySchema(project, siteUrl, site.name))} />
+      )}
       <main id="main" className="case">
         <header className="container case-hero">
           <div className="case-topline">

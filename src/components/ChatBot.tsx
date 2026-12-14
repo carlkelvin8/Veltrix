@@ -9,6 +9,7 @@ import { LIMITS, toChatPayload, type HistoryMessage } from "@/lib/chat-guard";
 import { REACTIONS, hasProjectIntent, reactionForError, reactionForReply, type IziReaction } from "@/lib/izi-reaction";
 import { CHAT_KEY, restoreChat, saveChat } from "@/lib/chat-store";
 import { BRIEF_EVENT, BRIEF_KEY, briefFromChat } from "@/lib/chat-brief";
+import { rectsOverlap } from "@/lib/focus";
 import { track } from "@vercel/analytics";
 
 /** A chat line, plus the face Izi pulled with it and the error code when a reply failed. */
@@ -122,6 +123,40 @@ export function ChatBot() {
       clearTimeout(hide);
     };
   }, []);
+
+  // The greeting floats over the page's bottom corner. When keyboard focus lands on something it
+  // covers (a footer link, a button), it steps aside so the focused element stays visible.
+  // focusin fires before the browser scrolls the element into view, so the check runs again once
+  // that scroll ends (scrollend, with a timer for browsers without it).
+  useEffect(() => {
+    if (!hello) return;
+    let timer = 0;
+    let pending: (() => void) | null = null;
+    const watch = (target: Element | null) => {
+      if (!(target instanceof HTMLElement) || rootRef.current?.contains(target) || !target.matches(":focus-visible")) return;
+      const check = () => {
+        const bubble = rootRef.current?.querySelector(".izi-hello");
+        if (!bubble || document.activeElement !== target) return;
+        if (rectsOverlap(target.getBoundingClientRect(), bubble.getBoundingClientRect())) setHello(false);
+      };
+      check();
+      if (pending) window.removeEventListener("scrollend", pending);
+      pending = check;
+      window.addEventListener("scrollend", check, { once: true });
+      clearTimeout(timer);
+      timer = window.setTimeout(check, 800);
+    };
+    const onFocus = (e: FocusEvent) => watch(e.target as Element | null);
+    document.addEventListener("focusin", onFocus);
+    // Focus may already sit where the bubble just appeared: check once it has laid out.
+    const frame = requestAnimationFrame(() => watch(document.activeElement));
+    return () => {
+      document.removeEventListener("focusin", onFocus);
+      if (pending) window.removeEventListener("scrollend", pending);
+      clearTimeout(timer);
+      cancelAnimationFrame(frame);
+    };
+  }, [hello]);
 
   const dismissHello = () => {
     setHello(false);
@@ -399,7 +434,7 @@ export function ChatBot() {
         <div className="izi-hello" role="status">
           <Izi pose="waving" className="izi-hello-izi" eager />
           <button type="button" className="izi-hello-text" onClick={openChat}>Hi! Need help with a project?</button>
-          <button type="button" className="izi-hello-x" onClick={dismissHello} aria-label="Dismiss">×</button>
+          <button type="button" className="izi-hello-x" onClick={dismissHello} aria-label="Dismiss Izi's greeting">×</button>
         </div>
       )}
 
