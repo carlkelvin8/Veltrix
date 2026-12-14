@@ -10,6 +10,7 @@ import { REACTIONS, hasProjectIntent, reactionForError, reactionForReply, type I
 import { CHAT_KEY, restoreChat, saveChat } from "@/lib/chat-store";
 import { BRIEF_EVENT, BRIEF_KEY, briefFromChat } from "@/lib/chat-brief";
 import { rectsOverlap } from "@/lib/focus";
+import { lean, magnet, settle } from "@/lib/izi-motion";
 import { track } from "@vercel/analytics";
 
 /** A chat line, plus the face Izi pulled with it and the error code when a reply failed. */
@@ -87,16 +88,33 @@ export function ChatBot() {
   const logRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
 
-  // The robot's eyes follow the pointer (skipped for reduced motion and touch-only devices).
+  // Read by the pointer effect below, which is set up once. Opening the chat lets go of the pull.
+  const openRef = useRef(open);
+  useEffect(() => {
+    openRef.current = open;
+    const root = rootRef.current;
+    if (open && root) {
+      root.style.setProperty("--pull-x", "0");
+      root.style.setProperty("--pull-y", "0");
+      root.classList.remove("is-near");
+    }
+  }, [open]);
+
+  // The robot's eyes follow the pointer, and as the pointer comes near, the launcher drifts toward
+  // it and Izi perks up (skipped for reduced motion and touch-only devices).
   useEffect(() => {
     const root = rootRef.current;
     if (!root || matchMedia("(prefers-reduced-motion: reduce)").matches || !matchMedia("(pointer: fine)").matches) return;
     let frame = 0;
+    let pull = { x: 0, y: 0 };
     const onMove = (e: PointerEvent) => {
+      // A finger dragging on a touch laptop shouldn't tug at Izi.
+      if (e.pointerType !== "mouse" && e.pointerType !== "pen") return;
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         const bot = root.querySelector<HTMLElement>(".robot");
-        if (!bot) return;
+        const launcher = launcherRef.current;
+        if (!bot || !launcher) return;
         const r = bot.getBoundingClientRect();
         const dx = e.clientX - (r.left + r.width / 2);
         const dy = e.clientY - (r.top + r.height * 0.4);
@@ -104,12 +122,67 @@ export function ChatBot() {
         const k = Math.min(1, d / 260);
         root.style.setProperty("--look-x", ((dx / d) * k).toFixed(3));
         root.style.setProperty("--look-y", ((dy / d) * k).toFixed(3));
+
+        // Measured from where the launcher rests, not where the pull has moved it, so it can't chase itself.
+        const l = launcher.getBoundingClientRect();
+        const m = openRef.current
+          ? { x: 0, y: 0, near: 0 }
+          : magnet(e.clientX - (l.left + l.width / 2 - pull.x), e.clientY - (l.top + l.height / 2 - pull.y), 200, 12);
+        pull = m;
+        root.style.setProperty("--pull-x", m.x.toFixed(2));
+        root.style.setProperty("--pull-y", m.y.toFixed(2));
+        root.classList.toggle("is-near", m.near > 0.3);
       });
     };
+    // Leaving the window lets go.
+    const onLeave = () => {
+      // A frame queued by the last move would otherwise put the pull back after this.
+      cancelAnimationFrame(frame);
+      pull = { x: 0, y: 0 };
+      root.style.setProperty("--pull-x", "0");
+      root.style.setProperty("--pull-y", "0");
+      root.classList.remove("is-near");
+    };
     window.addEventListener("pointermove", onMove, { passive: true });
+    document.documentElement.addEventListener("pointerleave", onLeave);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("pointermove", onMove);
+      document.documentElement.removeEventListener("pointerleave", onLeave);
+    };
+  }, []);
+
+  // Izi leans back when the page scrolls fast and springs upright again (all devices, not with
+  // reduced motion).
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let lastY = window.scrollY;
+    let scrollT = performance.now();
+    let frameT = scrollT;
+    let tilt = 0;
+    let frame = 0;
+    const step = (t: number) => {
+      tilt = settle(tilt, Math.min(64, Math.max(0, t - frameT)));
+      frameT = t;
+      root.style.setProperty("--lean", tilt.toFixed(2));
+      frame = tilt ? requestAnimationFrame(step) : 0;
+    };
+    const onScroll = () => {
+      const now = performance.now();
+      const v = (window.scrollY - lastY) / Math.max(8, now - scrollT);
+      lastY = window.scrollY;
+      scrollT = now;
+      if (!frame) frameT = now;
+      const target = lean(v, 9);
+      // Take the stronger of the current tilt and the new one, so a flick registers.
+      if (Math.abs(target) > Math.abs(tilt)) tilt = target;
+      if (!frame) frame = requestAnimationFrame(step);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
     };
   }, []);
 
@@ -166,6 +239,14 @@ export function ChatBot() {
   const openChat = () => {
     dismissHello();
     setOpen(true);
+    // A pop as the chat opens: restart the burst animation even on a quick second open.
+    const launcher = launcherRef.current;
+    // With reduced motion there is no animation to end it, so the class would linger: skip it.
+    if (launcher && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      launcher.classList.remove("is-burst");
+      void launcher.offsetWidth;
+      launcher.classList.add("is-burst");
+    }
   };
 
   const closeChat = useCallback(() => {
@@ -446,7 +527,12 @@ export function ChatBot() {
         onClick={() => (open ? closeChat() : openChat())}
         aria-expanded={open}
         aria-label={open ? "Close chat with Izi" : "Chat with Izi, IzipCore's AI assistant"}
+        onAnimationEnd={(e) => {
+          if (e.animationName === "izi-burst") e.currentTarget.classList.remove("is-burst");
+        }}
       >
+        {/* Visual only: the button's own label already says this to screen readers. */}
+        <span className="izi-launcher-tip" aria-hidden="true">Ask Izi anything</span>
         <Robot mood={open ? mood : "idle"} />
       </button>
     </div>

@@ -1811,10 +1811,42 @@ button.cf-status-mail { border: 0; background: none; padding: 0; font: inherit; 
 .izi-launcher {
   width: 76px; height: 76px; padding: 6px 8px 4px; border: 0; border-radius: 26px; cursor: pointer;
   background: #fff; box-shadow: 0 14px 34px -12px rgba(11, 16, 41, 0.45), 0 0 0 1px rgba(11, 16, 41, 0.06);
-  transition: transform 300ms cubic-bezier(.2,.8,.2,1), box-shadow 300ms ease;
-  /* pops in once the page has settled; on scale/opacity, so hover and open keep using transform */
-  position: relative; animation: izi-launch-in 640ms cubic-bezier(.2,1.5,.4,1) 700ms both;
+  transition: transform 300ms cubic-bezier(.2,.8,.2,1), box-shadow 300ms ease, translate 420ms cubic-bezier(.2,.9,.25,1.2), scale 300ms cubic-bezier(.2,1.4,.4,1);
+  /* pops in once the page has settled; on scale/opacity, so hover and open keep using transform.
+     Fill "backwards" only: once done, translate goes back to the magnetic pull below. */
+  position: relative; animation: izi-launch-in 640ms cubic-bezier(.2,1.5,.4,1) 700ms backwards;
+  /* drifts toward a nearby pointer (--pull-* set by ChatBot) */
+  translate: calc(var(--pull-x, 0) * 1px) calc(var(--pull-y, 0) * 1px);
 }
+/* Pointer close by: Izi perks up, a touch bigger and smiling, before it's even hovered */
+.izi.is-near:not(.is-open) .izi-launcher { scale: 1.06; box-shadow: 0 20px 40px -14px rgba(59, 123, 255, 0.5), 0 0 0 1px rgba(59, 123, 255, 0.2); }
+.izi.is-near .izi-launcher .robot[data-mood="idle"] .robot-img-idle { opacity: 0; }
+.izi.is-near .izi-launcher .robot[data-mood="idle"] .robot-img-happy { opacity: 1; }
+/* Fast scrolling tips Izi back; ChatBot eases --lean to 0 */
+.izi-launcher .robot { rotate: calc(var(--lean, 0) * 1deg); transform-origin: 50% 85%; }
+
+/* "Ask Izi anything" slides out beside the launcher on approach, hover or keyboard focus */
+.izi-launcher-tip {
+  position: absolute; right: calc(100% + 12px); top: 50%; translate: 10px -50%; scale: 0.92; transform-origin: right center;
+  padding: 9px 15px; border-radius: 999px; white-space: nowrap; pointer-events: none;
+  background: var(--brand-navy); color: #f0f3ff; font: 700 14px/1.2 var(--chat-font);
+  box-shadow: 0 12px 28px -12px rgba(11, 16, 41, 0.55);
+  opacity: 0; transition: opacity 200ms ease, translate 320ms cubic-bezier(.2,1.3,.4,1), scale 320ms cubic-bezier(.2,1.3,.4,1);
+}
+.izi-launcher-tip::after { content: ""; position: absolute; right: -5px; top: 50%; width: 10px; height: 10px; translate: 0 -50%; rotate: 45deg; border-radius: 2px; background: inherit; }
+.izi.is-near .izi-launcher-tip, .izi-launcher:hover .izi-launcher-tip, .izi-launcher:focus-visible .izi-launcher-tip { opacity: 1; translate: 0 -50%; scale: 1; }
+/* not while the chat is open, and not on top of the greeting bubble */
+.izi.is-open .izi-launcher-tip, .izi:has(.izi-hello) .izi-launcher-tip { display: none; }
+@media (hover: none) { .izi-launcher-tip { display: none; } }
+
+/* Opening the chat: Izi squishes and pops, and a ring bursts outward */
+.izi-launcher.is-burst .robot { animation: izi-squish 520ms cubic-bezier(.2,1.4,.4,1); }
+.izi-launcher.is-burst::after {
+  content: ""; position: absolute; inset: -3px; border-radius: calc(var(--launcher-r, 26px) + 3px); pointer-events: none;
+  border: 3px solid var(--brand-blue); animation: izi-burst 600ms cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes izi-squish { 0% { scale: 1; } 30% { scale: 1.14 0.86; } 60% { scale: 0.94 1.08; } 100% { scale: 1; } }
+@keyframes izi-burst { from { opacity: 0.9; scale: 1; } to { opacity: 0; scale: 1.55; } }
 .izi-launcher:active { transform: scale(0.94); transition-duration: 120ms; }
 /* While the chat is closed a soft ring ripples out now and then, to say "I'm here" */
 .izi:not(.is-open) .izi-launcher::before {
@@ -1822,10 +1854,12 @@ button.cf-status-mail { border: 0; background: none; padding: 0; font: inherit; 
   border: 2px solid rgba(59, 123, 255, 0.55);
   animation: izi-ring 7s ease-out 2.2s infinite both;
 }
-/* ...and Izi peeks: a hop and a quick smile every few seconds (not while hovered, which already smiles) */
-.izi-launcher:not(:hover) .robot[data-mood="idle"] { animation: robot-peek 9s ease-in-out 3s infinite; }
-.izi-launcher:not(:hover) .robot[data-mood="idle"] .robot-img-idle { animation: robot-peek-idle 9s linear 3s infinite; }
-.izi-launcher:not(:hover) .robot[data-mood="idle"] .robot-img-happy { animation: robot-peek-happy 9s linear 3s infinite; }
+/* ...and Izi peeks: a hop and a quick smile every few seconds. Not while hovered or approached
+   (which already smile: the peek's animated opacity would override that) nor while the open
+   burst's squish plays. */
+.izi:not(.is-near) .izi-launcher:not(:hover):not(.is-burst) .robot[data-mood="idle"] { animation: robot-peek 9s ease-in-out 3s infinite; }
+.izi:not(.is-near) .izi-launcher:not(:hover):not(.is-burst) .robot[data-mood="idle"] .robot-img-idle { animation: robot-peek-idle 9s linear 3s infinite; }
+.izi:not(.is-near) .izi-launcher:not(:hover):not(.is-burst) .robot[data-mood="idle"] .robot-img-happy { animation: robot-peek-happy 9s linear 3s infinite; }
 .izi-launcher:hover { transform: translateY(-3px) rotate(-3deg); box-shadow: 0 20px 40px -14px rgba(59, 123, 255, 0.55), 0 0 0 1px rgba(59, 123, 255, 0.25); }
 .izi-launcher:focus-visible { outline: 3px solid var(--brand-blue); outline-offset: 3px; }
 .izi-launcher .robot { width: 100%; height: 100%; overflow: visible; }
@@ -2021,7 +2055,7 @@ button.cf-status-mail { border: 0; background: none; padding: 0; font: inherit; 
 
 @media (max-width: 520px) {
   .izi { right: 12px; bottom: 12px; }
-  .izi-launcher { width: 64px; height: 64px; border-radius: 22px; }
+  .izi-launcher { width: 64px; height: 64px; border-radius: 22px; --launcher-r: 22px; }
   .izi.is-open { left: 12px; }
   .izi-panel { width: 100%; height: calc(100dvh - 100px); }
 }
@@ -2036,4 +2070,6 @@ button.cf-status-mail { border: 0; background: none; padding: 0; font: inherit; 
 
 @media (prefers-reduced-motion: reduce) {
   .izi *, .izi *::before, .izi *::after { animation: none !important; transition: none !important; }
+  /* without its animation the burst ring would just sit there */
+  .izi-launcher.is-burst::after { display: none; }
 }
