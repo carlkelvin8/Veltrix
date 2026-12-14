@@ -243,7 +243,7 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
   .nav.is-scrolled .nav-inner {
     height: 62px; margin-top: 12px; max-width: min(1120px, calc(100% - 32px)); padding: 0 8px 0 22px;
     background: rgba(var(--bg-rgb), 0.92);
-    backdrop-filter: saturate(160%) blur(18px); -webkit-backdrop-filter: saturate(160%) blur(18px);
+    -webkit-backdrop-filter: saturate(160%) blur(18px); backdrop-filter: saturate(160%) blur(18px);
     border-color: rgba(var(--fg-rgb), 0.2); border-radius: 999px;
     box-shadow: 0 20px 50px -24px rgba(11, 16, 41, 0.25);
   }
@@ -252,7 +252,7 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
 @media (max-width: 860px) {
   .nav.is-scrolled {
     background: rgba(var(--bg-rgb), 0.92);
-    backdrop-filter: saturate(160%) blur(16px); -webkit-backdrop-filter: saturate(160%) blur(16px);
+    -webkit-backdrop-filter: saturate(160%) blur(16px); backdrop-filter: saturate(160%) blur(16px);
     border-bottom-color: var(--line);
   }
 }
@@ -463,9 +463,10 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
   .js .hero-title:not(.hero-tex) .ht-2 { animation-delay: 0.22s; }
   .js .hero-title:not(.hero-tex) .ht-3 { animation-delay: 0.36s; }
   .js .hero-foot > *, .js .scroll-cue { animation: fade-up 1s var(--ease) backwards; }
-  .js .hero-lead { animation-delay: 0.7s; }
-  .js .hero-actions { animation-delay: 0.82s; }
-  .js .hero-proof { animation-delay: 0.95s; }
+  /* The lead is often the LCP element on phones, so it starts early */
+  .js .hero-lead { animation-delay: 0.3s; }
+  .js .hero-actions { animation-delay: 0.45s; }
+  .js .hero-proof { animation-delay: 0.6s; }
   .js .hero-eyebrow { animation: fade-up 1s var(--ease) backwards; }
   .js .scroll-cue { animation-delay: 1.1s; }
   .js .hero-glow { animation: glow-in 1.8s var(--ease) backwards; }
@@ -682,7 +683,7 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
 .work-art:has(.project-shot) .work-num {
   top: auto; bottom: 16px; left: 16px; padding: 7px 13px 6px; border-radius: 999px;
   font-size: 18px; letter-spacing: 0.06em; color: #ffffff; -webkit-text-stroke: 0;
-  background: rgba(11, 16, 41, 0.82); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  background: rgba(11, 16, 41, 0.82); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
 }
 .work-info { flex: 1; display: flex; flex-direction: column; padding: 26px 28px 30px; }
 .project-meta { display: flex; gap: 8px; margin-bottom: 14px; }
@@ -838,7 +839,7 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
   position: absolute; left: 16px; right: 16px; bottom: 16px; z-index: 1;
   padding: 18px 22px; border-radius: 18px;
   background: linear-gradient(120deg, rgba(42, 92, 230, 0.95), rgba(109, 63, 224, 0.95)); color: #fff;
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
   box-shadow: 0 18px 40px -20px rgba(58, 60, 200, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.22);
   transition: transform 600ms var(--ease), background 600ms var(--ease);
 }
@@ -1591,6 +1592,11 @@ button.cf-status-mail { border: 0; background: none; padding: 0; font: inherit; 
   transition-delay: var(--d, 0ms);
 }
 .js [data-reveal].in { opacity: 1; transform: none; }
+/* Above-the-fold content plays its intro from CSS on first paint. Gating it on the reveal script
+   kept it invisible until hydration (about 2.5s on a mid-range phone), which delayed LCP. */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-intro] { animation: fade-up 0.8s var(--ease) backwards; animation-delay: var(--d, 0ms); }
+}
 
 /* Big headings wipe in top to bottom and rise line by line, like the hero title.
    A mask, not clip-path: a fully clipped element never counts as visible to IntersectionObserver.

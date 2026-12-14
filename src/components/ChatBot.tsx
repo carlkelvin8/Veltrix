@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Robot, type RobotMood } from "./Robot";
 import { Izi } from "./Izi";
 import { LIMITS, toChatPayload, type HistoryMessage } from "@/lib/chat-guard";
@@ -12,14 +12,13 @@ import { BRIEF_EVENT, BRIEF_KEY, briefFromChat } from "@/lib/chat-brief";
 import { rectsOverlap } from "@/lib/focus";
 import { lean, magnet, settle } from "@/lib/izi-motion";
 import { track } from "@vercel/analytics";
+import { HOME_GREETING, cannedQuestions, iziContext, type IziProject } from "@/lib/izi-context";
 
 /** A chat line, plus the face Izi pulled with it and the error code when a reply failed. */
 type Msg = HistoryMessage & { reaction?: IziReaction; code?: string };
 
 const MAX_USER_CHARS = LIMITS.userChars;
 
-const GREETING = "Hi, I'm Izi! I can tell you what IzipCore builds, how a project runs, or help you get one started. What are you working on?";
-const SUGGESTIONS = ["What do you build?", "How does a project work?", "How do I get a quote?", "Pwede ba mag-Tagalog?"];
 
 // sessionStorage throws when the browser blocks storage (for example with all cookies blocked).
 // The chat must keep working then, so every read and write goes through these.
@@ -73,10 +72,16 @@ function Reply({ text }: { text: string }) {
   );
 }
 
-export function ChatBot() {
+/** `projects`: slug and title of each case study (from the layout), for page-aware greetings. */
+export function ChatBot({ projects }: { projects: readonly IziProject[] }) {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Msg[]>([]);
   const router = useRouter();
+  // Greeting and suggested questions for the page the visitor is on (a case study gets its own).
+  const pathname = usePathname();
+  const page = iziContext(pathname, projects);
+  // Tapping a suggested question (on any page) isn't the visitor describing their project.
+  const canned = cannedQuestions(projects);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [mood, setMood] = useState<RobotMood>("idle");
@@ -318,7 +323,8 @@ export function ChatBot() {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: toChatPayload(history) }),
+        // The page's project slug: the server checks it against its own list before using it.
+        body: JSON.stringify({ messages: toChatPayload(history), page: page.slug ?? undefined }),
         signal: controller.signal,
       });
       if (!res.ok || !res.body) {
@@ -389,10 +395,10 @@ export function ChatBot() {
   const offline = !busy && lastBot?.code === "CHAT_UNAVAILABLE" && messages.lastIndexOf(lastBot) >= restoredCount.current;
 
   // Once the visitor talks about a project, offer to carry their own words into the contact form.
-  const brief = briefFromChat(messages, SUGGESTIONS);
+  const brief = briefFromChat(messages, canned);
   // Canned suggestions ("How do I get a quote?") don't count: they never reach the brief either.
   const offerBrief =
-    !busy && !!brief && messages.some((m) => m.role === "user" && !SUGGESTIONS.includes(m.content.trim()) && hasProjectIntent(m.content));
+    !busy && !!brief && messages.some((m) => m.role === "user" && !canned.includes(m.content.trim()) && hasProjectIntent(m.content));
 
   // Hands the chat to the contact form (ContactForm picks it up): the event reaches a form on this
   // page, and sessionStorage carries it to the home page when the visitor is on a case study.
@@ -440,7 +446,8 @@ export function ChatBot() {
             <div className="izi-row">
               <Face reaction="waving" />
               <div className="izi-msg izi-bot">
-                <p>{GREETING}</p>
+                {/* A chat carried over from another page keeps the general greeting above it */}
+                <p>{messages.length ? HOME_GREETING : page.greeting}</p>
               </div>
             </div>
             {messages.map((m, i) =>
@@ -475,7 +482,7 @@ export function ChatBot() {
             )}
             {messages.length === 0 && (
               <div className="izi-suggest" aria-label="Suggested questions">
-                {SUGGESTIONS.map((s) => (
+                {page.suggestions.map((s) => (
                   <button key={s} type="button" onClick={() => void send(s)}>{s}</button>
                 ))}
               </div>

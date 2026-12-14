@@ -2,10 +2,14 @@ import Anthropic from "@anthropic-ai/sdk";
 import type { NextRequest } from "next/server";
 import { createRateLimiter, readLimitedBody, validateChatRequest } from "@/lib/chat-guard";
 import { chatSystemPrompt } from "@/lib/chat-prompt";
+import { pageNote, trustedSlug } from "@/lib/izi-context";
+import { projects } from "@/data/projects";
 import { errorResponse, sameOrigin, tooMany, visitorKey } from "@/lib/request-guard";
 
 // POST /api/chat
-// Request:  { messages: [{ role: "user" | "assistant", content: string }, ...] }  (alternating, last from the user)
+// Request:  { messages: [{ role: "user" | "assistant", content: string }, ...], page?: string }
+//           messages alternate and end with the user; page is the slug of the case study the
+//           visitor is on, used only if it names a real project (anything else is ignored)
 // Success:  200, text/plain, the reply streamed as it is written
 // Errors:   JSON { error: { code, message } } with 400, 403, 413, 415, 422, 429, 502 or 503
 
@@ -60,7 +64,8 @@ export async function POST(req: NextRequest) {
     // If the model declines a request for safety reasons, the API retries it on a suitable fallback model.
     betas: ["server-side-fallback-2026-07-01"],
     fallbacks: "default",
-    system: chatSystemPrompt,
+    // On a case study the prompt also gets that project's details, built from the site's own data.
+    system: [chatSystemPrompt, pageNote(trustedSlug((body as { page?: unknown }).page, projects), projects)].filter(Boolean).join("\n\n"),
     messages: parsed.messages,
   });
 

@@ -85,7 +85,7 @@ export default async function ProjectPage({ params }: Props) {
               <b>{pad(i + 1)}</b> / {pad(projects.length)}
             </span>
           </div>
-          <div className="project-meta" data-reveal>
+          <div className="project-meta" data-intro>
             <span className="tag tag-gold">{project.category}</span>
             {project.placeholder && <span className="tag">Sample</span>}
             {project.url && (
@@ -94,10 +94,10 @@ export default async function ProjectPage({ params }: Props) {
               </a>
             )}
           </div>
-          <h1 data-reveal style={{ ["--d" as string]: "80ms" }}>{project.title}</h1>
+          <h1 data-intro style={{ ["--d" as string]: "80ms" }}>{project.title}</h1>
           <div className="case-intro">
-            <p className="lead" data-reveal style={{ ["--d" as string]: "160ms" }}>{project.summary}</p>
-            <dl className="case-meta" data-reveal style={{ ["--d" as string]: "220ms" }}>
+            <p className="lead" data-intro style={{ ["--d" as string]: "160ms" }}>{project.summary}</p>
+            <dl className="case-meta" data-intro style={{ ["--d" as string]: "220ms" }}>
               {meta.map((m) => (
                 <div key={m.label}><dt>{m.label}</dt><dd>{m.value}</dd></div>
               ))}
@@ -106,7 +106,7 @@ export default async function ProjectPage({ params }: Props) {
         </header>
 
         <div className="container">
-          <div className="case-art" data-reveal style={{ ["--d" as string]: "260ms" }}>
+          <div className="case-art" data-intro style={{ ["--d" as string]: "260ms" }}>
             <div className="case-art-inner">
               <ProjectVisual project={project} id={`case-${project.slug}`} sizes="(max-width: 1280px) 94vw, 1200px" eager />
             </div>
