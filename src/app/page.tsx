@@ -9,6 +9,7 @@ import { ContactForm } from "@/components/ContactForm";
 import { contactConfigured } from "@/lib/contact-config";
 import { OrbitBadge, StarBadge } from "@/components/Badge";
 import { Izi } from "@/components/Izi";
+import { BlueprintIzi, BlueprintLeaders } from "@/components/BlueprintLeaders";
 import { ArrowRight, ArrowUpRight, Mail, ServiceGlyph } from "@/components/Icons";
 import { site, services, principles, team, teamPoints, teamPhoto, process, stack, projectTypes, budgets, contactSteps } from "@/data/site";
 import { projects } from "@/data/projects";
@@ -42,6 +43,14 @@ const orgSchema = {
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
+// The hero's callouts, one per headline line; the details are each service's own points.
+const BLUEPRINT_NOTES = [
+  { title: "Web apps and dashboards", text: "Accounts, billing, live metrics, exports" },
+  { title: "AI features", text: "Assistants on your data, automation, search" },
+  { title: "Mobile app backends", text: "REST APIs, auth and push" },
+];
+const BLUEPRINT_STACK = ["Next.js", "Laravel", "Flutter", "Supabase"].filter((t) => stack.includes(t));
+
 const HERO_WORD = "Engineered";
 
 function HeroLines() {
@@ -65,60 +74,48 @@ function HeroLines() {
 export default function Home() {
   return (
     <>
-      <Nav />
+      <Nav onBlue />
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(orgSchema)} />
       <main id="main">
-        {/* Scene 1, hero. Pinned: the type dims, fills with texture, then we fly through it. */}
-        <section className="scene hero" data-scrub data-fit aria-labelledby="hero-title">
-          <div className="stage hero-stage spot" data-cursor="Scroll" data-cursor-icon="down">
-            <div className="hero-bg" aria-hidden="true">
-              <div className="hero-glow" />
-              {/* Slow drifting light; leans a little toward the pointer */}
-              <div className="hero-aurora">
-                <span className="au au-1" />
-                <span className="au au-2" />
-                <span className="au au-3" />
-              </div>
-              <div className="hero-grain" />
-            </div>
-
-            <p className="hero-eyebrow">
-              <span className="hero-dot" aria-hidden="true" />
-              {site.hero.eyebrow}
-            </p>
-
-            <div className="hero-center">
-              <h1 id="hero-title" className="hero-title" data-cursor-plain>
-                <HeroLines />
-              </h1>
-              <div className="hero-title hero-tex" aria-hidden="true">
-                <HeroLines />
-              </div>
-            </div>
-
-            <div className="hero-foot container">
-              <p className="hero-lead">{site.hero.text}</p>
-              <div className="hero-actions">
-                <Link href="/#work" className="btn">
-                  View selected work <ArrowRight size={18} />
-                </Link>
-                <Link href="/#contact" className="btn btn-ghost">Start a project</Link>
-              </div>
-              <div className="hero-proof">
-                <p className="hero-proof-label">Built with</p>
-                <ul className="hero-stack" aria-label="Technologies we build with">
-                  {stack.map((t) => <li key={t}>{t}</li>)}
+        {/* Scene 1, hero: the promise drawn as a technical drawing on blueprint blue. The callouts
+            name what we build; the title block says who it is for. */}
+        <section className="hero" aria-labelledby="hero-title">
+          <div className="hero-stage">
+            <div className="bp-sheet container" data-pointer>
+              <div className="bp-drawing">
+                <div className="bp-type">
+                  <h1 id="hero-title" className="hero-title" data-cursor-plain>
+                    <HeroLines />
+                  </h1>
+                  <p className="bp-dim" aria-hidden="true"><span>One team, start to finish</span></p>
+                </div>
+                <ul className="bp-notes" aria-label="What we build">
+                  {BLUEPRINT_NOTES.map((n) => (
+                    <li key={n.title} className="bp-note"><b>{n.title}</b> {n.text}</li>
+                  ))}
                 </ul>
-                <ul className="hero-points">
-                  {teamPoints.slice(1).map((t) => <li key={t}>{t}</li>)}
-                </ul>
+                <BlueprintLeaders />
+              </div>
+
+              <div className="bp-foot">
+                <div className="bp-intro">
+                  <p className="hero-lead">{site.hero.text}</p>
+                  <div className="hero-actions">
+                    <Link href="/#work" className="btn bp-btn">See the work</Link>
+                    <Link href="/#contact" className="bp-link">Start a project</Link>
+                  </div>
+                </div>
+                <div className="bp-corner">
+                  <BlueprintIzi />
+                  <dl className="bp-block">
+                    <div><dt>{site.name}</dt><dd>Studio</dd></div>
+                    <div><dt>For</dt><dd>Startup founders</dd></div>
+                    <div><dt>Built with</dt><dd>{BLUEPRINT_STACK.join(", ")}</dd></div>
+                    <div><dt>Drawn by</dt><dd>Izi, our assistant</dd></div>
+                  </dl>
+                </div>
               </div>
             </div>
-
-            <p className="scroll-cue" aria-hidden="true">
-              <span>Scroll to explore</span>
-              <i />
-            </p>
           </div>
         </section>
 

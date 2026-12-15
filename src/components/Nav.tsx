@@ -20,8 +20,10 @@ const links = [
  * - It slides away while scrolling down and returns on scroll up (or when focused).
  * - On the homepage the link for the section in view is highlighted, and a pill slides
  *   to whichever link is hovered or active.
+ * - `onBlue`: the page opens on a blue hero, so while the bar sits over it (not scrolled, menu
+ *   closed) it is drawn in white.
  */
-export function Nav() {
+export function Nav({ onBlue = false }: { onBlue?: boolean }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -115,7 +117,7 @@ export function Nav() {
     holdUntil.current = Date.now() + 1500;
     setHidden(false);
   };
-  const cls = ["nav", scrolled && "is-scrolled", open && "is-open", hidden && !open && "is-hidden"]
+  const cls = ["nav", scrolled && "is-scrolled", open && "is-open", hidden && !open && "is-hidden", onBlue && !scrolled && !open && "is-on-blue"]
     .filter(Boolean)
     .join(" ");
 

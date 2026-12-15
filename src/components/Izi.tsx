@@ -7,6 +7,7 @@ const POSES = {
   cheerful: { src: "/izi/izi-cheerful.webp", width: 379, height: 400 },
   developer: { src: "/izi/izi-developer.webp", width: 448, height: 480 },
   superhero: { src: "/izi/izi-superhero.webp", width: 440, height: 409 },
+  working: { src: "/izi/izi-working.webp", width: 256, height: 256 },
 } as const;
 
 export type IziPose = keyof typeof POSES;
