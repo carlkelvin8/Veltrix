@@ -671,8 +671,8 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
 .tag-link:hover { color: var(--gold); border-color: var(--gold-line); }
 /* Small links that sit in the layout as text or a slim pill (24px tall or more): an invisible
    10px margin around each makes the tap area at least 44px tall without changing how they look */
-.tag-link, .contact-mail, .footer-email { position: relative; }
-.tag-link::after, .contact-mail::after, .footer-email::after { content: ""; position: absolute; inset: -10px -6px; }
+.tag-link, .contact-mail { position: relative; }
+.tag-link::after, .contact-mail::after { content: ""; position: absolute; inset: -10px -6px; }
 .work-num {
   position: absolute; top: 14px; left: 22px;
   font-family: var(--display); font-size: clamp(44px, 5vw, 72px); line-height: 1;
@@ -1404,22 +1404,53 @@ button.cf-status-mail { border: 0; background: none; padding: 0; font: inherit; 
 /* ==========================================================================
    Footer
    ========================================================================== */
-.footer { position: relative; z-index: 1; overflow: hidden; border-top: 1px solid var(--line); padding-top: 72px; background: var(--bg); }
-.footer-top { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 48px; padding-bottom: 56px; }
-.footer-brand { display: flex; flex-direction: column; gap: 18px; max-width: 360px; }
-.footer-email { color: var(--gold); font-weight: 600; width: fit-content; border-bottom: 1px solid var(--gold-line); transition: border-color var(--fast); }
-.footer-email:hover { border-color: var(--gold); }
-.footer-title { font-size: 12px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--faint); margin-bottom: 16px; }
-.footer-col a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; min-width: 44px; color: var(--muted); transition: color var(--fast); }
-.footer-col a:hover { color: var(--gold); }
-.footer-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 24px 0; border-top: 1px solid var(--line); }
-.to-top { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; font-weight: 600; color: var(--muted); transition: color var(--fast); }
+/* Colophon: a heavy navy rule, a statement row, then a ruled index of three numbered columns
+   whose links are full-width rows (the same rows as the contact brief's options). */
+.footer { position: relative; z-index: 1; overflow: hidden; padding-top: clamp(64px, 8vw, 104px); background: var(--bg); color: var(--ink); }
+.footer-head { border-top: 4px solid var(--ink); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: end; gap: 24px 48px; padding: 28px 0 40px; }
+.footer-brand { display: grid; gap: 14px; justify-items: start; }
+.footer-lede { justify-self: end; max-width: 560px; font-family: var(--display); font-size: clamp(28px, 3.2vw, 48px); line-height: 1; text-transform: uppercase; text-align: right; text-wrap: balance; }
+.footer-index { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line-strong); }
+.footer-col { display: grid; align-content: start; gap: 18px; min-width: 0; padding: 26px 28px 40px; }
+.footer-col + .footer-col { border-left: 1px solid var(--line-strong); }
+.footer-col:first-child { padding-left: 0; }
+.footer-col:last-child { padding-right: 0; }
+.footer-title { display: flex; align-items: baseline; gap: 10px; font-family: var(--sans); line-height: 1.2; font-size: 12px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink); }
+.footer-title span { font-family: var(--display); font-size: 16px; font-weight: 400; letter-spacing: 0.04em; color: var(--gold); }
+.footer-rows { border-top: 1px solid var(--line-strong); }
+.footer-rows li { border-bottom: 1px solid var(--line-strong); }
+.footer-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 8px 4px 8px 0;
+  font-size: 17px; font-weight: 600; color: var(--ink);
+  transition: padding var(--med) var(--ease), color var(--fast), background var(--fast);
+}
+.footer-row svg { flex: none; color: var(--faint); transition: color var(--fast), transform var(--med) var(--ease); }
+.footer-row:hover { padding-left: 12px; padding-right: 12px; background: var(--surface); color: var(--gold); }
+.footer-row:hover svg { color: var(--gold); transform: translateX(2px); }
+.footer-row:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+/* the address can be long: let it wrap at any point rather than overflow on phones */
+.footer-row-mail { overflow-wrap: anywhere; }
+.footer-start p { max-width: 320px; font-size: 16px; line-height: 1.55; color: var(--muted); }
+.footer-cta { justify-self: start; margin-top: 4px; background: var(--ink); color: #fff; }
+.footer-cta:hover { background: var(--gold); }
+.footer-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 0; border-top: 1px solid var(--line-strong); }
+.footer-legal { font-size: 13.5px; color: var(--faint); }
+.to-top { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 12px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink); transition: color var(--fast); }
+.to-top svg { transition: transform var(--med) var(--ease); }
 .to-top:hover { color: var(--gold); }
+.to-top:hover svg { transform: translateY(-3px); }
+@media (prefers-reduced-motion: reduce) { .footer-row, .footer-row svg, .to-top svg { transition: none; } }
+@media (max-width: 860px) {
+  .footer-head { grid-template-columns: 1fr; align-items: start; }
+  .footer-lede { justify-self: start; text-align: left; }
+  .footer-index { grid-template-columns: 1fr; }
+  .footer-col { padding: 24px 0 32px; }
+  .footer-col + .footer-col { border-left: 0; border-top: 1px solid var(--line-strong); }
+}
 .footer-word {
   font-family: var(--display); font-size: clamp(80px, 21vw, 360px); letter-spacing: 0.02em; line-height: 0.78;
   text-align: center; margin-bottom: -0.08em; user-select: none;
-  background: linear-gradient(180deg, rgba(var(--fg-rgb), 0.22), transparent 85%);
-  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  color: var(--ink);
   position: relative;
 }
 /* Hover glow: a bright gold copy of the word, lit around the pointer (--mx/--my from Effects.tsx) */
@@ -1587,8 +1618,6 @@ button.cf-status-mail { border: 0; background: none; padding: 0; font: inherit; 
   .case-features { grid-template-columns: 1fr 1fr; }
   .next-project { grid-template-columns: 1fr; }
   .next-art { order: -1; }
-  .footer-top { grid-template-columns: 1fr 1fr; }
-  .footer-brand { grid-column: 1 / -1; }
   /* Work cards in the grid: the decorative arrow moves up beside the tags, so the summary can
      use the card's full width instead of a narrow column next to it */
   .work-info { position: relative; }
