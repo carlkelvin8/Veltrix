@@ -1946,8 +1946,6 @@ button.cf-status-mail { border: 0; background: none; padding: 0; font: inherit; 
 }
 /* Pointer close by: Izi perks up, a touch bigger and smiling, before it's even hovered */
 .izi.is-near:not(.is-open) .izi-launcher { scale: 1.06; box-shadow: 0 20px 40px -14px rgba(59, 123, 255, 0.5), 0 0 0 1px rgba(59, 123, 255, 0.2); }
-.izi.is-near .izi-launcher .robot[data-mood="idle"] .robot-img-idle { opacity: 0; }
-.izi.is-near .izi-launcher .robot[data-mood="idle"] .robot-img-happy { opacity: 1; }
 /* Fast scrolling tips Izi back; ChatBot eases --lean to 0 */
 .izi-launcher .robot { rotate: calc(var(--lean, 0) * 1deg); transform-origin: 50% 85%; }
 
@@ -1980,54 +1978,91 @@ button.cf-status-mail { border: 0; background: none; padding: 0; font: inherit; 
   border: 2px solid rgba(59, 123, 255, 0.55);
   animation: izi-ring 7s ease-out 2.2s infinite both;
 }
-/* ...and Izi peeks: a hop and a quick smile every few seconds. Not while hovered or approached
-   (which already smile: the peek's animated opacity would override that) nor while the open
-   burst's squish plays. */
-.izi:not(.is-near) .izi-launcher:not(:hover):not(.is-burst) .robot[data-mood="idle"] { animation: robot-peek 9s ease-in-out 3s infinite; }
-.izi:not(.is-near) .izi-launcher:not(:hover):not(.is-burst) .robot[data-mood="idle"] .robot-img-idle { animation: robot-peek-idle 9s linear 3s infinite; }
-.izi:not(.is-near) .izi-launcher:not(:hover):not(.is-burst) .robot[data-mood="idle"] .robot-img-happy { animation: robot-peek-happy 9s linear 3s infinite; }
+/* ...but not while Izi sleeps: he isn't calling anyone then */
+.izi:has(.izi-living[data-phase="asleep"]) .izi-launcher::before { animation: none; opacity: 0; }
 .izi-launcher:hover { transform: translateY(-3px) rotate(-3deg); box-shadow: 0 20px 40px -14px rgba(59, 123, 255, 0.55), 0 0 0 1px rgba(59, 123, 255, 0.25); }
 .izi-launcher:focus-visible { outline: 3px solid var(--brand-blue); outline-offset: 3px; }
 .izi-launcher .robot { width: 100%; height: 100%; overflow: visible; }
 .is-open .izi-launcher { transform: scale(0.92); }
 
-/* Izi: one image per mood, stacked; data-mood picks the visible one */
+/* Izi, alive (LivingIzi + Robot). Three layers, each moving on its own so nothing overwrites:
+   .robot leans with fast scrolling, .robot-float floats and breathes and follows the pointer,
+   .robot-act plays the one gesture the behaviour engine picked (data-gesture). One image per
+   expression is stacked inside; data-mood fades in the visible one. */
+.izi-living { display: block; width: 100%; height: 100%; }
 .robot { display: block; }
 .robot-float {
   position: relative; display: block; width: 100%; height: 100%;
   transform: translate(calc(var(--look-x) * 2px), calc(var(--look-y) * 1.5px)); transition: transform 180ms ease-out;
-  transform-origin: 50% 90%; animation: robot-float 3.2s ease-in-out infinite, robot-tilt 7s ease-in-out infinite;
+  transform-origin: 50% 90%; animation: robot-float 3.2s ease-in-out infinite, robot-breathe 4.4s ease-in-out infinite;
 }
-.robot-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity 180ms ease; user-select: none; }
-.robot[data-mood="idle"] .robot-img-idle,
+.robot-act { position: absolute; inset: 0; display: block; transform-origin: 50% 88%; container-type: size; }
+.robot-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity 220ms ease; user-select: none; }
+.robot[data-mood="neutral"] .robot-img-neutral,
+.robot[data-mood="happy"] .robot-img-happy,
 .robot[data-mood="thinking"] .robot-img-thinking,
-.robot[data-mood="talking"] .robot-img-talking,
-.robot[data-mood="happy"] .robot-img-happy { opacity: 1; }
+.robot[data-mood="working"] .robot-img-working,
+.robot[data-mood="waving"] .robot-img-waving,
+.robot[data-mood="sleepy"] .robot-img-sleepy,
+.robot[data-mood="excited"] .robot-img-excited,
+.robot[data-mood="cheerful"] .robot-img-cheerful { opacity: 1; }
 
-/* hovering the launcher while Izi is idle shows the happy face */
-.izi-launcher:hover .robot[data-mood="idle"] .robot-img-idle { opacity: 0; }
-.izi-launcher:hover .robot[data-mood="idle"] .robot-img-happy { opacity: 1; }
+/* Blinking: two lids in the visor's own glow close over the neutral render's eyes for 150ms.
+   The square box matches the image's object-fit: contain area at any launcher shape. */
+.robot-lids { position: absolute; left: 50%; top: 50%; width: min(100cqw, 100cqh); aspect-ratio: 1; translate: -50% -50%; pointer-events: none; }
+.robot-lids i {
+  position: absolute; top: 37.5%; width: 11.4%; height: 16%; border-radius: 45%;
+  background: #c8f4fa; box-shadow: inset 0 -2px 0 rgba(22, 70, 150, 0.55);
+  transform: scaleY(0); transform-origin: 50% 0; transition: transform 70ms ease-in;
+}
+.robot-lids i:first-child { left: 33.1%; }
+.robot-lids i:last-child { left: 57.6%; }
+.robot-lids.is-blink i { transform: scaleY(1); }
+.robot:not([data-mood="neutral"]) .robot-lids { display: none; }
 
-/* a little hop when a reply lands, a slow sway while thinking, a bob while talking */
-.robot[data-mood="happy"] .robot-float { animation: robot-hop 0.5s ease-out 2; }
-.robot[data-mood="thinking"] .robot-float { animation: robot-sway 1.6s ease-in-out infinite; }
-.robot[data-mood="talking"] .robot-float { animation: robot-bob 0.5s ease-in-out infinite alternate; }
+/* Gestures: one-shot, short and small, so they read as life rather than a show */
+.robot-act[data-gesture="hop"] { animation: izi-g-hop 700ms cubic-bezier(.3,1.4,.5,1); }
+.robot-act[data-gesture="nod"] { animation: izi-g-nod 900ms ease-in-out; }
+.robot-act[data-gesture="tilt"] { animation: izi-g-tilt 1800ms ease-in-out; }
+.robot-act[data-gesture="wiggle"] { animation: izi-g-wiggle 900ms ease-in-out; }
+.robot-act[data-gesture="bounce"] { animation: izi-g-bounce 900ms ease-out; }
+.robot-act[data-gesture="wave"] { animation: izi-g-wave 1500ms ease-in-out; }
+.robot-act[data-gesture="stretch"] { animation: izi-g-stretch 1200ms cubic-bezier(.3,1.3,.5,1); }
+.robot-act[data-gesture="look"] { animation: izi-g-look 1700ms ease-in-out; }
+.robot-act[data-gesture="drowsy"] { animation: izi-g-drowsy 5.5s ease-in-out infinite; }
+.robot-act[data-gesture="doze"] { animation: izi-g-doze 4.8s ease-in-out infinite; }
+/* Asleep, the float and breathing slow right down */
+.izi-living[data-phase="asleep"] .robot-float { animation-duration: 6s, 7s; }
+
+@keyframes izi-g-hop { 0%, 100% { transform: none; } 25% { transform: scale(1.05, 0.94); } 50% { transform: translateY(-7px) scale(0.97, 1.04); } 75% { transform: scale(1.03, 0.97); } }
+@keyframes izi-g-nod { 0%, 100% { transform: none; } 25%, 65% { transform: rotate(-3deg) translateY(1px); } 45% { transform: rotate(1deg); } }
+@keyframes izi-g-tilt { 0%, 100% { transform: none; } 20%, 75% { transform: rotate(-8deg); } }
+@keyframes izi-g-wiggle { 0%, 100% { transform: none; } 20% { transform: rotate(-6deg); } 40% { transform: rotate(5deg); } 60% { transform: rotate(-4deg); } 80% { transform: rotate(2deg); } }
+@keyframes izi-g-bounce { 0%, 50%, 100% { transform: none; } 20% { transform: translateY(-5px); } 70% { transform: translateY(-3px); } }
+@keyframes izi-g-wave { 0%, 100% { transform: none; } 15%, 45%, 75% { transform: rotate(-5deg); } 30%, 60%, 90% { transform: rotate(4deg); } }
+@keyframes izi-g-stretch { 0% { transform: scale(1, 0.92); } 35% { transform: scale(0.95, 1.1) translateY(-3px); } 65% { transform: scale(1.03, 0.97); } 100% { transform: none; } }
+@keyframes izi-g-look { 0%, 100% { transform: none; } 20%, 40% { transform: translateX(-3px) rotate(-3deg); } 60%, 80% { transform: translateX(3px) rotate(3deg); } }
+@keyframes izi-g-drowsy { 0%, 100% { transform: translateY(1px) rotate(-2deg); } 50% { transform: translateY(2px) rotate(2deg); } }
+@keyframes izi-g-doze { 0%, 100% { transform: translateY(2px) rotate(5deg) scale(1, 0.98); } 50% { transform: translateY(2px) rotate(5deg) scale(1.02, 1.01); } }
+
+/* In the open chat: a little hop when a reply lands, a slow sway while thinking, a bob while talking */
+.izi.is-open .robot[data-mood="happy"] .robot-float { animation: robot-hop 0.5s ease-out 2; }
+.izi.is-open .robot[data-mood="thinking"] .robot-float { animation: robot-sway 1.6s ease-in-out infinite; }
+.izi.is-open .robot[data-mood="working"] .robot-float { animation: robot-bob 0.5s ease-in-out infinite alternate; }
+
+/* Reduced motion: Izi still changes expression (a soft fade), but holds still */
+@media (prefers-reduced-motion: reduce) {
+  .robot-float, .robot-act, .izi.is-open .robot .robot-float { animation: none !important; transform: none; }
+  .robot-lids { display: none; }
+}
 
 @keyframes robot-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -3px; } }
-@keyframes robot-tilt { 0%, 80%, 100% { rotate: 0deg; } 85% { rotate: -7deg; } 92% { rotate: 4deg; } }
+@keyframes robot-breathe { 0%, 100% { scale: 1 1; } 50% { scale: 1.012 1.022; } }
 @keyframes robot-hop { 0%, 100% { translate: 0 0; } 40% { translate: 0 -6px; } }
 @keyframes robot-sway { 0%, 100% { rotate: -4deg; } 50% { rotate: 4deg; } }
 @keyframes robot-bob { from { translate: 0 0; } to { translate: 0 -2px; } }
 @keyframes izi-launch-in { from { opacity: 0; scale: 0.4; translate: 0 24px; } to { opacity: 1; scale: 1; translate: 0 0; } }
 @keyframes izi-ring { 0% { opacity: 0; scale: 1; } 4% { opacity: 1; } 22%, 100% { opacity: 0; scale: 1.32; } }
-@keyframes robot-peek {
-  0%, 84%, 100% { translate: 0 0; scale: 1; }
-  87% { translate: 0 0; scale: 1.06 0.92; }
-  91% { translate: 0 -9px; scale: 0.96 1.05; }
-  95% { translate: 0 0; scale: 1.04 0.96; }
-}
-@keyframes robot-peek-idle { 0%, 86%, 98%, 100% { opacity: 1; } 88%, 96% { opacity: 0; } }
-@keyframes robot-peek-happy { 0%, 86%, 98%, 100% { opacity: 0; } 88%, 96% { opacity: 1; } }
 @keyframes robot-dot { 0%, 100% { transform: translateY(0); opacity: 0.5; } 50% { transform: translateY(-4px); opacity: 1; } }
 
 /* hello bubble */

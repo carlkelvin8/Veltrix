@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Robot, type RobotMood } from "./Robot";
+import { type RobotMood } from "./Robot";
+import { LivingIzi, type IziControl } from "./LivingIzi";
 import { Izi } from "./Izi";
 import { LIMITS, toChatPayload, type HistoryMessage } from "@/lib/chat-guard";
 import { REACTIONS, hasProjectIntent, reactionForError, reactionForReply, type IziReaction } from "@/lib/izi-reaction";
@@ -92,6 +93,8 @@ export function ChatBot({ projects }: { projects: readonly IziProject[] }) {
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const logRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
+  // Izi's behaviour engine (LivingIzi) hears from the pointer code below when it comes near.
+  const iziRef = useRef<IziControl | null>(null);
 
   // Read by the pointer effect below, which is set up once. Opening the chat lets go of the pull.
   const openRef = useRef(open);
@@ -102,6 +105,7 @@ export function ChatBot({ projects }: { projects: readonly IziProject[] }) {
       root.style.setProperty("--pull-x", "0");
       root.style.setProperty("--pull-y", "0");
       root.classList.remove("is-near");
+      iziRef.current?.near(false);
     }
   }, [open]);
 
@@ -112,6 +116,12 @@ export function ChatBot({ projects }: { projects: readonly IziProject[] }) {
     if (!root || matchMedia("(prefers-reduced-motion: reduce)").matches || !matchMedia("(pointer: fine)").matches) return;
     let frame = 0;
     let pull = { x: 0, y: 0 };
+    let near = false;
+    const setNear = (v: boolean) => {
+      root.classList.toggle("is-near", v);
+      if (v !== near) iziRef.current?.near(v);
+      near = v;
+    };
     const onMove = (e: PointerEvent) => {
       // A finger dragging on a touch laptop shouldn't tug at Izi.
       if (e.pointerType !== "mouse" && e.pointerType !== "pen") return;
@@ -136,7 +146,7 @@ export function ChatBot({ projects }: { projects: readonly IziProject[] }) {
         pull = m;
         root.style.setProperty("--pull-x", m.x.toFixed(2));
         root.style.setProperty("--pull-y", m.y.toFixed(2));
-        root.classList.toggle("is-near", m.near > 0.3);
+        setNear(m.near > 0.3);
       });
     };
     // Leaving the window lets go.
@@ -146,7 +156,7 @@ export function ChatBot({ projects }: { projects: readonly IziProject[] }) {
       pull = { x: 0, y: 0 };
       root.style.setProperty("--pull-x", "0");
       root.style.setProperty("--pull-y", "0");
-      root.classList.remove("is-near");
+      setNear(false);
     };
     window.addEventListener("pointermove", onMove, { passive: true });
     document.documentElement.addEventListener("pointerleave", onLeave);
@@ -540,7 +550,7 @@ export function ChatBot({ projects }: { projects: readonly IziProject[] }) {
       >
         {/* Visual only: the button's own label already says this to screen readers. */}
         <span className="izi-launcher-tip" aria-hidden="true">Ask Izi anything</span>
-        <Robot mood={open ? mood : "idle"} />
+        <LivingIzi open={open} chatMood={mood} greeting={hello && !open} pathname={pathname} control={iziRef} />
       </button>
     </div>
   );
