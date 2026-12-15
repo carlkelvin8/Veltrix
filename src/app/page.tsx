@@ -81,7 +81,7 @@ export default function Home() {
             name what we build; the title block says who it is for. */}
         <section className="hero" aria-labelledby="hero-title">
           <div className="hero-stage">
-            <div className="bp-sheet container" data-pointer>
+            <div className="bp-sheet" data-pointer>
               <div className="bp-drawing">
                 <div className="bp-type">
                   <h1 id="hero-title" className="hero-title" data-cursor-plain>

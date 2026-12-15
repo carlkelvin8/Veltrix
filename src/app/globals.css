@@ -343,12 +343,15 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
 .hero-stage {
   --bp: #1F4FD6; --bp-ink: #fff; --bp-soft: #dbe6ff; --bp-line: rgba(255, 255, 255, 0.72);
   position: relative; background: var(--bp); color: var(--bp-ink);
-  min-height: 100vh; min-height: 100svh; display: grid; align-items: center;
-  padding: calc(var(--nav-h) + clamp(12px, 3vh, 36px)) 0 clamp(24px, 4vh, 48px);
+  /* the drawing fills the screen: edge to edge with a slim margin, from under the nav to the bottom */
+  --bp-edge: clamp(12px, 1.6vw, 28px);
+  min-height: 100vh; min-height: 100svh; display: grid;
+  padding: calc(var(--nav-h) + 4px) var(--bp-edge) var(--bp-edge);
 }
 .bp-sheet {
   position: relative; border: 1.5px solid var(--bp-line);
-  padding: clamp(28px, 4.2vw, 60px) clamp(22px, 4.2vw, 60px) clamp(24px, 3.4vw, 44px);
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: clamp(28px, 4.5vh, 64px) clamp(22px, 4.6vw, 88px) clamp(24px, 4vh, 52px);
   /* drawing grid: major squares every 80px, minor every 16px */
   background-image:
     linear-gradient(rgba(255, 255, 255, 0.085) 1px, transparent 1px),
@@ -364,7 +367,7 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
 .bp-type { display: grid; width: fit-content; }
 .hero-title {
   font-family: var(--display); font-weight: 400; text-transform: uppercase; letter-spacing: 0.005em; line-height: 0.88;
-  font-size: min(8.4vw, 15vh, 132px); color: var(--bp-ink);
+  font-size: min(8.6vw, 15.5vh, 168px); color: var(--bp-ink);
 }
 .ht { display: block; width: fit-content; white-space: nowrap; }
 /* "Engineered": letters lift as the pointer sweeps across, then settle slowly */
@@ -491,7 +494,7 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
 
 /* Short laptop screens: a slightly smaller headline keeps the drawing on one screen */
 @media (max-height: 820px) and (min-width: 861px) {
-  .hero-title { font-size: min(8.4vw, 14vh, 132px); }
+  .hero-title { font-size: min(8.6vw, 14vh, 168px); }
   .bp-foot { margin-top: 28px; }
 }
 /* Tablets and phones: one column; the callouts become a list under the headline, no leaders */
@@ -518,6 +521,10 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
 .nav.is-on-blue .logo-izip, .nav.is-on-blue .logo-core { color: #fff; }
 .nav.is-on-blue .nav-cta { background: #fff; color: #0B1029; }
 .nav.is-on-blue .mk-ring { stroke: #fff; }
+/* line the bar up with the full-screen drawing: its edges match the sheet's inner padding */
+@media (min-width: 861px) {
+  .nav.is-on-blue .nav-inner { max-width: 100%; padding-inline: calc(clamp(12px, 1.6vw, 28px) + clamp(22px, 4.6vw, 88px)); }
+}
 .nav.is-on-blue .nav-toggle { background: transparent; border-color: rgba(255, 255, 255, 0.6); color: #fff; }
 
 /* ---------- Scene 2: statement ---------- */
