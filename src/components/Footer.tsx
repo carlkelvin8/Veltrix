@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "./Logo";
 import { Izi } from "./Izi";
+import { CopyEmail } from "./CopyEmail";
 import { ArrowRight, ArrowUp, ArrowUpRight } from "./Icons";
 import { site } from "@/data/site";
 
@@ -14,8 +15,8 @@ const EXPLORE = [
 
 /**
  * The page's dark finale: a navy block that closes the site like the dark scenes above it. A big
- * sign-off with Izi ready in his cape, the email as a huge link and a way to send a brief, then the links in
- * one compact row, and the IZIPCORE wordmark glowing faintly at the bottom.
+ * sign-off with the email as a huge link, ways to send a brief or copy the address, and Izi in his cape
+ * standing on the rule; then the links in one compact row, and the IZIPCORE wordmark glowing faintly at the bottom.
  */
 export function Footer() {
   return (
@@ -30,12 +31,15 @@ export function Footer() {
               {site.email}
               <ArrowUpRight size={28} />
             </a>
+            <div className="footer-actions">
+              <Link href="/#contact" className="btn footer-cta">
+                Send a brief <ArrowRight size={18} />
+              </Link>
+              <CopyEmail email={site.email} className="btn footer-copy" />
+            </div>
           </div>
-          <div className="footer-side">
+          <div className="footer-side" aria-hidden="true">
             <Izi pose="superhero" className="footer-izi" />
-            <Link href="/#contact" className="btn footer-cta">
-              Send a brief <ArrowRight size={18} />
-            </Link>
           </div>
         </div>
 
@@ -63,7 +67,7 @@ export function Footer() {
         <div className="footer-bottom">
           <p>© {new Date().getFullYear()} {site.name}. <span className="footer-tagline">Intelligence at the core</span></p>
           <a href="#top" className="to-top">
-            Back to top <ArrowUp size={16} />
+            Back to top <span className="to-top-ring"><ArrowUp size={16} /></span>
           </a>
         </div>
       </div>

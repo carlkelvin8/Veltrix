@@ -1421,7 +1421,7 @@ button.cf-status-mail { border: 0; background: none; padding: 0; font: inherit; 
   background: radial-gradient(60% 50% at 90% 0%, rgba(59, 123, 255, 0.16), transparent 70%);
 }
 .footer-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 24px 40px; padding-bottom: clamp(32px, 4vw, 52px); }
-.footer-say { display: grid; gap: 22px; min-width: 0; }
+.footer-say { display: grid; gap: 20px; min-width: 0; }
 .footer-big { font-family: var(--display); font-weight: 400; font-size: clamp(52px, 9vw, 140px); line-height: 0.9; text-transform: uppercase; letter-spacing: 0.01em; color: var(--text); }
 .footer-big-line { display: block; background: var(--brand-gradient); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
 /* raw brand colours on navy: #3B7BFF is 4.8:1 and #8B5CF6 4.4:1, both fine at this size */
@@ -1434,32 +1434,47 @@ button.cf-status-mail { border: 0; background: none; padding: 0; font: inherit; 
 .footer-mail svg { flex: none; color: var(--brand-teal); transition: transform var(--med) var(--ease); }
 .footer-mail:hover { background-size: 100% 2px; }
 .footer-mail:hover svg { transform: translate(3px, -3px); }
-.footer-side { display: grid; justify-items: center; gap: 14px; }
-/* the superhero render is 440px wide, sharp up to ~220px on a 2x screen */
-.footer-izi { width: clamp(150px, 15vw, 210px); animation: izi-hover 4s ease-in-out infinite; }
+.footer-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
 .footer-cta:hover { background: var(--brand-blue); color: #fff; }
+.footer-copy { background: transparent; color: var(--text); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.footer-copy:hover { background: rgba(var(--fg-rgb), 0.08); box-shadow: inset 0 0 0 1px rgba(var(--fg-rgb), 0.5); }
+/* Izi stands on the rule below him, with a soft brand light at his feet */
+.footer-side { position: relative; align-self: end; margin-bottom: calc(-1 * clamp(32px, 4vw, 52px)); padding-right: clamp(0px, 2vw, 32px); }
+.footer-side::before {
+  content: ""; position: absolute; left: 50%; bottom: -30px; translate: -50% 0; width: 140%; height: 90px; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(59, 123, 255, 0.32), rgba(139, 92, 246, 0.12) 60%, transparent);
+}
+/* the superhero render is 440px wide, sharp up to ~220px on a 2x screen */
+.footer-izi { display: block; width: clamp(150px, 15vw, 220px); margin-bottom: -2px; transform-origin: 50% 100%; animation: izi-hover 4s ease-in-out infinite; }
 .footer-links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 40px; padding: 18px 0; border-top: 1px solid var(--line-strong); }
 .footer-links .logo-word { color: var(--text); }
 .footer-nav, .footer-social { display: flex; flex-wrap: wrap; gap: 4px 26px; }
 .footer-social { margin-left: auto; }
 .footer-nav a, .footer-social a {
   display: inline-flex; align-items: center; gap: 6px; min-height: 44px;
-  font-size: 15px; font-weight: 600; color: var(--muted); transition: color var(--fast);
+  font-size: 15px; font-weight: 600; color: var(--muted);
+  background: linear-gradient(var(--brand-teal), var(--brand-teal)) 0 calc(100% - 10px) / 0 1px no-repeat;
+  transition: color var(--fast), background-size var(--med) var(--ease);
 }
-.footer-nav a:hover, .footer-social a:hover { color: var(--text); }
+.footer-nav a:hover, .footer-social a:hover { color: var(--text); background-size: 100% 1px; }
 .footer-social svg { color: var(--brand-teal); }
 .footer-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 12px 0; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--faint); }
 .footer .footer-tagline { margin-left: 8px; font-size: 11px; color: var(--brand-teal); }
 .to-top { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 12px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text); transition: color var(--fast); }
+.to-top-ring { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--line-strong); transition: background var(--fast), box-shadow var(--fast); }
 .to-top svg { transition: transform var(--med) var(--ease); }
 .to-top:hover { color: var(--brand-teal); }
-.to-top:hover svg { transform: translateY(-3px); }
+.to-top:hover .to-top-ring { background: var(--brand-teal); box-shadow: none; color: var(--bg); }
+.to-top:hover svg { transform: translateY(-2px); }
 :is(.footer-mail, .footer-nav a, .footer-social a, .to-top):focus-visible { outline: 2px solid var(--text); outline-offset: 4px; border-radius: 4px; }
-@media (prefers-reduced-motion: reduce) { .footer-izi { animation: none; } .footer-mail, .footer-mail svg, .to-top svg { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .footer-izi { animation: none; } .footer-mail, .footer-mail svg, .to-top svg, .footer-nav a, .footer-social a { transition: none; } }
 @media (max-width: 760px) {
   .footer-hero { grid-template-columns: 1fr; align-items: start; }
-  .footer-side { grid-auto-flow: column; justify-content: start; align-items: center; }
-  .footer-izi { width: 112px; order: 2; }
+  .footer-side { position: absolute; right: 0; top: 0; margin: 0; padding: 0; }
+  .footer-side::before { display: none; }
+  .footer-izi { width: 96px; }
+  .footer-hero { position: relative; }
+  .footer-big { padding-right: 88px; }
   .footer-social { margin-left: 0; }
   .footer-links { gap: 8px 32px; }
   .footer .footer-tagline { display: block; margin: 6px 0 0; }
@@ -1467,7 +1482,9 @@ button.cf-status-mail { border: 0; background: none; padding: 0; font: inherit; 
 .footer-word {
   font-family: var(--display); font-size: clamp(72px, 17vw, 290px); letter-spacing: 0.02em; line-height: 0.78;
   text-align: center; margin-bottom: -0.08em; user-select: none;
-  color: rgba(var(--fg-rgb), 0.07);
+  /* resting state: a faint fill that fades into the page edge */
+  background: linear-gradient(180deg, rgba(var(--fg-rgb), 0.13), rgba(var(--fg-rgb), 0.02) 85%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
   position: relative;
 }
 /* Hover glow: a bright gold copy of the word, lit around the pointer (--mx/--my from Effects.tsx) */
