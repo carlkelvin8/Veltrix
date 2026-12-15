@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Calendar, Check, Copy, Mail, Pencil, Plus, Server, ServiceGlyph, Sparkle, User } from "./Icons";
+import { ArrowLeft, ArrowRight, Check, Copy, Mail, Pencil, Plus } from "./Icons";
 import { copyText } from "@/lib/copyText";
 import { Izi } from "./Izi";
 import { track } from "@vercel/analytics";
@@ -27,22 +27,14 @@ const STEPS: { label: string; title: string; text: string; fields: Field[] }[] =
 ];
 const REVIEW = STEPS.length;
 
-// The icon on each project-type tile, matched on the option's wording so the list in data/site can
-// change freely: anything unrecognised gets the plus.
-function TypeIcon({ type }: { type: string }) {
-  const t = type.toLowerCase();
-  if (t.includes("dashboard")) return <ServiceGlyph name="dashboard" size={20} />;
-  if (/\b(backend|api)\b/.test(t)) return <Server size={20} />;
-  if (/\bai\b/.test(t)) return <Sparkle size={20} />;
-  if (/\b(web|app|saas)\b/.test(t)) return <ServiceGlyph name="app" size={20} />;
-  return <Plus size={20} />;
-}
+// Options are lettered like a printed questionnaire: A, B, C...
+const letter = (i: number) => String.fromCharCode(65 + i);
 
 // Buttons under the details box that add a labelled line, to help people who don't know where to start.
 const STARTERS = [
-  { label: "The idea", text: "The idea: ", Icon: Sparkle },
-  { label: "Who it's for", text: "Who it's for: ", Icon: User },
-  { label: "Deadline", text: "Deadline: ", Icon: Calendar },
+  { label: "The idea", text: "The idea: " },
+  { label: "Who it's for", text: "Who it's for: " },
+  { label: "Deadline", text: "Deadline: " },
 ];
 
 // Common email providers, used to catch typos such as "gmial.com" before the reply bounces.
@@ -465,6 +457,7 @@ export function ContactForm({ email, projectTypes, budgets, direct = false }: Pr
               aria-current={i === step ? "step" : undefined}
             >
               <span className="cf-progress-bar" aria-hidden="true" />
+              <span className="cf-progress-num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
               <span className="cf-progress-label">
                 {s.label}
                 <span className="sr-only">{i < progress ? " (done)" : ""}</span>
@@ -482,7 +475,7 @@ export function ContactForm({ email, projectTypes, budgets, direct = false }: Pr
         >
           {heading(0)}
           <div className="cf-tiles">
-            {projectTypes.map((t) => (
+            {projectTypes.map((t, i) => (
               <label key={t} className="cf-tile">
                 <input
                   type="radio"
@@ -493,7 +486,7 @@ export function ContactForm({ email, projectTypes, budgets, direct = false }: Pr
                   aria-invalid={errors.type ? true : undefined}
                 />
                 <span className="cf-tile-box">
-                  <span className="cf-tile-icon" aria-hidden="true"><TypeIcon type={t} /></span>
+                  <span className="cf-tile-key" aria-hidden="true">{letter(i)}</span>
                   <span className="cf-tile-label">{t}</span>
                   <span className="cf-tile-check" aria-hidden="true"><Check size={14} /></span>
                 </span>
@@ -506,10 +499,11 @@ export function ContactForm({ email, projectTypes, budgets, direct = false }: Pr
         <fieldset {...stepProps(1)} aria-labelledby={`${id}-step-1`} aria-describedby={`${id}-step-1-text`}>
           {heading(1)}
           <div className="cf-tiles cf-tiles-compact">
-            {budgets.map((b) => (
+            {budgets.map((b, i) => (
               <label key={b} className="cf-tile">
                 <input type="radio" name="budget" value={b} checked={values.budget === b} onChange={() => set("budget", b)} />
                 <span className="cf-tile-box">
+                  <span className="cf-tile-key" aria-hidden="true">{letter(i)}</span>
                   <span className="cf-tile-label">{b}</span>
                   <span className="cf-tile-check" aria-hidden="true"><Check size={14} /></span>
                 </span>
@@ -527,7 +521,7 @@ export function ContactForm({ email, projectTypes, budgets, direct = false }: Pr
             </p>
           )}
           <div className="cf-field">
-            {/* Prompt cards: each adds a labelled line to start from, and shows a tick once used */}
+            {/* Starter lines: each adds a labelled line to start from, and shows a tick once used */}
             <div className="cf-prompts" role="group" aria-label="Starter lines">
               {STARTERS.map((p) => {
                 const used = usedStarter(p);
@@ -540,7 +534,7 @@ export function ContactForm({ email, projectTypes, budgets, direct = false }: Pr
                     disabled={used}
                     aria-label={used ? `${p.label} (added)` : `Add a line for ${p.label.toLowerCase()}`}
                   >
-                    <span className="cf-prompt-icon" aria-hidden="true">{used ? <Check size={15} /> : <p.Icon size={16} />}</span>
+                    <span className="cf-prompt-icon" aria-hidden="true">{used ? <Check size={14} /> : <Plus size={14} />}</span>
                     <span className="cf-prompt-label">{p.label}</span>
                   </button>
                 );
@@ -580,7 +574,6 @@ export function ContactForm({ email, projectTypes, budgets, direct = false }: Pr
             <div className="cf-field">
               <label htmlFor={`${id}-name`}>Your name</label>
               <div className={`cf-input${isValid("name") ? " is-valid" : ""}`}>
-                <User size={18} className="cf-input-icon" />
                 <input
                   type="text"
                   autoComplete="name"
@@ -596,7 +589,6 @@ export function ContactForm({ email, projectTypes, budgets, direct = false }: Pr
             <div className="cf-field">
               <label htmlFor={`${id}-email`}>Email</label>
               <div className={`cf-input${isValid("email") && !emailSuggestion ? " is-valid" : ""}`}>
-                <Mail size={18} className="cf-input-icon" />
                 <input
                   type="email"
                   autoComplete="email"

@@ -60,8 +60,8 @@
   --shadow: 0 1px 2px rgba(11, 16, 41, 0.04), 0 30px 60px -34px rgba(11, 16, 41, 0.28);
 }
 
-/* Navy blocks on the white page: project art panels and the contact form */
-.contact-card, .work-art, .case-art, .next-art, .member-plate {
+/* Navy blocks on the white page: project art panels and the team plates */
+.work-art, .case-art, .next-art, .member-plate {
   --bg: #0B1029; --bg-rgb: 11, 16, 41; --fg-rgb: 240, 243, 255; --surface: #141B3A;
   --line: rgba(var(--fg-rgb), 0.09); --line-strong: rgba(var(--fg-rgb), 0.18);
   --text: #f0f3ff; --muted: #a9b1cc; --faint: #8b93b0;
@@ -932,310 +932,217 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01e
 }
 .contact-mail:hover { background-size: 100% 2px; }
 
-/* Form card: navy panel lit by the brand gradient, with a thin gradient edge */
-.contact-card {
-  position: relative; isolation: isolate;
-  padding: clamp(24px, 3vw, 40px); border-radius: 32px;
-  background:
-    radial-gradient(110% 70% at 100% 0%, rgba(59, 123, 255, 0.24), transparent 60%),
-    radial-gradient(90% 60% at 0% 100%, rgba(139, 92, 246, 0.2), transparent 65%),
-    var(--ink);
-  color: var(--ivory);
-  box-shadow: 0 50px 90px -44px rgba(42, 52, 140, 0.7), 0 24px 40px -30px rgba(11, 16, 41, 0.6);
-}
-.contact-card::before {
-  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; padding: 1px; pointer-events: none;
-  background: linear-gradient(150deg, rgba(120, 160, 255, 0.85), rgba(139, 92, 246, 0.45) 35%, rgba(240, 243, 255, 0.06) 65%, rgba(139, 92, 246, 0.35));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-}
-.contact-form { display: grid; gap: 22px; }
-/* Step-by-step brief */
+/* Form: an editorial project brief set on the page itself, like a printed sheet. A heavy navy
+   rule on top (Izi stands on it), thin rules between parts, numbered questions in display type,
+   lettered options as ruled rows, a lined writing area. No panel, glow or gradient. Every field
+   edge is drawn in --faint or darker, so it keeps 3:1 against the white page. */
+.contact-card { --error: #B42318; position: relative; padding-top: 22px; border-top: 4px solid var(--ink); color: var(--ink); }
+.contact-form { display: grid; gap: 26px; }
 .cf-top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
-.cf-title { font-family: var(--display); font-size: clamp(22px, 2vw, 26px); line-height: 1; letter-spacing: 0.02em; text-transform: uppercase; color: var(--gold); font-weight: 400; }
-.cf-count-steps { font-size: 12px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(var(--fg-rgb), 0.6); font-variant-numeric: tabular-nums; }
-/* "01 / 04": the current step in display type */
-.cf-count-steps b { font-family: var(--display); font-weight: 400; font-size: 26px; letter-spacing: 0.02em; color: var(--ivory); }
-.cf-progress { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: -6px; }
-.cf-progress li { display: grid; gap: 8px; }
-.cf-progress-bar { display: block; height: 4px; border-radius: 4px; background: rgba(var(--fg-rgb), 0.12); position: relative; overflow: hidden; }
-.cf-progress-bar::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #6f9dff, #a98bff); transform: scaleX(0); transform-origin: left; transition: transform var(--med) var(--ease); }
-.cf-progress .is-done .cf-progress-bar::after, .cf-progress .is-current .cf-progress-bar::after { transform: scaleX(1); }
-.cf-progress .is-current .cf-progress-bar { box-shadow: 0 0 12px rgba(120, 150, 255, 0.55); }
-.cf-progress-label { font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(var(--fg-rgb), 0.58); transition: color var(--med); }
-.cf-progress .is-done .cf-progress-label { color: rgba(var(--fg-rgb), 0.7); }
-.cf-progress .is-current .cf-progress-label { color: var(--gold-light); }
-.is-stepped .cf-stage { min-height: 290px; }
-.cf-step { display: grid; align-content: start; gap: 20px; min-width: 0; border: 0; padding: 0; margin: 0; }
-.cf-step + .cf-step { margin-top: 28px; }
+.cf-title { font-size: 12px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink); }
+.cf-count-steps { font-size: 12px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--faint); font-variant-numeric: tabular-nums; }
+/* "03 / 04": the current step in display type */
+.cf-count-steps b { font-family: var(--display); font-weight: 400; font-size: 30px; letter-spacing: 0.02em; color: var(--ink); }
+/* Progress: the four parts as a ruled index. Done parts get a navy rule, the current one blue. */
+.cf-progress { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: -10px; border-bottom: 1px solid var(--line-strong); }
+.cf-progress li { position: relative; display: flex; align-items: baseline; gap: 8px; min-width: 0; padding: 10px 8px 12px 0; }
+.cf-progress-bar { position: absolute; left: 0; right: 8px; bottom: -1px; height: 3px; background: var(--ink); transform: scaleX(0); transform-origin: left; transition: transform var(--med) var(--ease), background var(--fast); }
+.cf-progress .is-done .cf-progress-bar { transform: scaleX(1); }
+.cf-progress .is-current .cf-progress-bar { transform: scaleX(1); background: var(--gold); }
+.cf-progress-num { font-family: var(--display); font-size: 14px; letter-spacing: 0.04em; color: var(--faint); }
+.cf-progress-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint); transition: color var(--med); }
+.cf-progress .is-done :is(.cf-progress-num, .cf-progress-label) { color: var(--ink); }
+.cf-progress .is-current :is(.cf-progress-num, .cf-progress-label) { color: var(--gold); }
+.is-stepped .cf-stage { min-height: 330px; }
+.cf-step { display: grid; align-content: start; gap: 22px; min-width: 0; border: 0; padding: 0; margin: 0; }
+.cf-step + .cf-step { margin-top: 36px; }
 .is-stepped .cf-step + .cf-step { margin-top: 0; }
 .cf-step[hidden] { display: none; }
 .cf-step-head { display: grid; gap: 10px; }
-.cf-step-title { display: flex; align-items: baseline; gap: 12px; font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: clamp(28px, 2.7vw, 38px); line-height: 1; color: var(--ivory); text-wrap: balance; }
+.cf-step-title { display: flex; align-items: baseline; gap: 14px; font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: clamp(30px, 3vw, 44px); line-height: 0.98; color: var(--ink); text-wrap: balance; }
 .cf-step-title:focus { outline: none; }
-.cf-step-num { flex: none; font-size: 0.5em; color: var(--gold); letter-spacing: 0.06em; transform: translateY(-0.35em); }
-.cf-step-text { font-size: 15px; line-height: 1.55; color: rgba(var(--fg-rgb), 0.68); max-width: 440px; }
-/* Option tiles (project type, budget): radio inputs dressed as cards with an icon and a tick */
-.cf-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.cf-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
-.cf-tile { position: relative; display: grid; cursor: pointer; }
+.cf-step-num { flex: none; font-size: 0.46em; color: var(--gold); letter-spacing: 0.06em; transform: translateY(-0.45em); }
+.cf-step-text { font-size: 16px; line-height: 1.55; color: var(--muted); max-width: 460px; }
+
+/* Options (project type, budget): lettered rows between rules, a ring that fills when chosen */
+.cf-tiles { display: grid; border-top: 1px solid var(--line-strong); }
+.cf-tiles-compact { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
+.cf-tiles-compact .cf-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.cf-tile { position: relative; display: grid; cursor: pointer; border-bottom: 1px solid var(--line-strong); }
 .cf-tile input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
 .cf-tile-box {
-  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px;
-  min-height: 72px; padding: 12px 14px; border-radius: 18px;
-  background: rgba(var(--fg-rgb), 0.04); box-shadow: inset 0 0 0 1px rgba(var(--fg-rgb), 0.13);
-  font-size: 15px; font-weight: 700; line-height: 1.25; color: var(--ivory);
-  transition: background var(--fast), box-shadow var(--fast), translate var(--med) var(--ease);
+  display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  min-height: 58px; padding: 10px 8px 10px 10px;
+  font-size: 17px; font-weight: 600; line-height: 1.25; color: var(--ink);
+  transition: background var(--fast), padding var(--med) var(--ease), box-shadow var(--fast);
 }
-.cf-tiles-compact .cf-tile-box { grid-template-columns: minmax(0, 1fr) auto; min-height: 60px; padding-left: 18px; }
-.cf-tile-icon {
-  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px;
-  background: rgba(var(--fg-rgb), 0.08); color: #b9c8ff;
-  transition: background var(--fast), color var(--fast);
-}
+.cf-tile-key { font-family: var(--display); font-size: 16px; letter-spacing: 0.04em; color: var(--faint); transition: color var(--fast); }
 .cf-tile-check {
   display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
-  box-shadow: inset 0 0 0 1.5px rgba(var(--fg-rgb), 0.28); color: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--faint); color: transparent;
   transition: background var(--fast), color var(--fast), box-shadow var(--fast), scale var(--med) var(--ease);
 }
-.cf-tile:hover .cf-tile-box { background: rgba(var(--fg-rgb), 0.07); box-shadow: inset 0 0 0 1px rgba(var(--fg-rgb), 0.3); }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) { .cf-tile:hover .cf-tile-box { translate: 0 -2px; } }
-.cf-tile input:checked + .cf-tile-box {
-  background: linear-gradient(135deg, rgba(59, 123, 255, 0.3), rgba(139, 92, 246, 0.26));
-  box-shadow: inset 0 0 0 1.5px rgba(160, 185, 255, 0.95), 0 14px 30px -18px rgba(90, 110, 255, 0.9);
-}
-.cf-tile input:checked + .cf-tile-box .cf-tile-icon { background: var(--brand-gradient); color: #fff; }
-.cf-tile input:checked + .cf-tile-box .cf-tile-check { background: #fff; color: var(--ink); box-shadow: none; scale: 1.08; }
-.cf-tile input:focus-visible + .cf-tile-box { outline: 2px solid #fff; outline-offset: 3px; }
-.cf-tile input[aria-invalid="true"] + .cf-tile-box { box-shadow: inset 0 0 0 1px rgba(255, 155, 138, 0.6); }
-.cf-tile:hover input[aria-invalid="true"] + .cf-tile-box { box-shadow: inset 0 0 0 1px rgba(255, 155, 138, 0.95); }
-/* High contrast mode drops shadows and gradients and forces text colours: give tiles a real border,
-   a thick one on the chosen tile, and show the tick only there */
+.cf-tile:hover .cf-tile-box { background: var(--surface); padding-left: 16px; }
+.cf-tile:hover .cf-tile-check { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.cf-tile input:checked + .cf-tile-box { background: var(--gold-soft); box-shadow: inset 3px 0 0 var(--gold); padding-left: 18px; font-weight: 800; }
+.cf-tile input:checked + .cf-tile-box .cf-tile-key { color: var(--gold); }
+.cf-tile input:checked + .cf-tile-box .cf-tile-check { background: var(--gold); color: #fff; box-shadow: none; scale: 1.06; }
+.cf-tile input:focus-visible + .cf-tile-box { outline: 2px solid var(--gold); outline-offset: -2px; }
+.cf-tile input[aria-invalid="true"] + .cf-tile-box { box-shadow: inset 3px 0 0 var(--error); padding-left: 18px; }
 @media (forced-colors: active) {
-  .cf-tile-box { border: 1px solid CanvasText; }
-  .cf-tile input:checked + .cf-tile-box { border: 3px solid Highlight; }
-  .cf-tile-check { visibility: hidden; }
-  .cf-tile input:checked + .cf-tile-box .cf-tile-check { visibility: visible; color: Highlight; }
+  .cf-tile input:checked + .cf-tile-box { outline: 3px solid Highlight; outline-offset: -3px; }
+  .cf-tile-check { border: 1px solid CanvasText; }
+  .cf-tile input:checked + .cf-tile-box .cf-tile-check { forced-color-adjust: none; background: Highlight; color: HighlightText; }
 }
-/* Phones: two columns would break "Web app or SaaS" a word per line, so one column of lower tiles */
 @media (max-width: 560px) {
-  .cf-tiles { grid-template-columns: 1fr; gap: 8px; }
-  .cf-tile:last-child:nth-child(odd) { grid-column: auto; }
-  .cf-tile-box { min-height: 60px; padding-block: 9px; }
-  .cf-tiles-compact .cf-tile-box { min-height: 52px; }
-  .cf-tile-icon { width: 36px; height: 36px; border-radius: 10px; }
+  .cf-tiles-compact { grid-template-columns: 1fr; }
+  .cf-tiles-compact .cf-tile:last-child:nth-child(odd) { grid-column: auto; }
+  .cf-tile-box { min-height: 54px; font-size: 16px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .is-stepped .cf-step-next { animation: cf-step-next 420ms var(--ease); }
   .is-stepped .cf-step-back { animation: cf-step-back 420ms var(--ease); }
 }
-@keyframes cf-step-next { from { opacity: 0; transform: translateX(28px); } }
-@keyframes cf-step-back { from { opacity: 0; transform: translateX(-28px); } }
-.cf-back, .cf-edit { background: transparent; border: 0; font: inherit; cursor: pointer; }
-.cf-back {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 18px 0 12px; border-radius: 999px;
-  color: rgba(var(--fg-rgb), 0.78); font-weight: 700; font-size: 15px;
-  transition: color var(--fast), background var(--fast);
-}
-.cf-back:hover { color: var(--ivory); background: rgba(var(--fg-rgb), 0.06); }
-/* Review: the brief shown as the email it will become */
-.cf-mail { border-radius: 18px; overflow: hidden; background: rgba(var(--fg-rgb), 0.035); border: 1px solid rgba(var(--fg-rgb), 0.12); }
-.cf-mail-head { display: grid; gap: 6px; margin: 0; padding: 14px 18px; background: rgba(var(--fg-rgb), 0.045); border-bottom: 1px solid rgba(var(--fg-rgb), 0.1); font-size: 13.5px; }
-.cf-mail-head div { display: grid; grid-template-columns: 62px minmax(0, 1fr); align-items: baseline; gap: 12px; }
-.cf-mail-head dt, .cf-mail-label { font-size: 11px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(var(--fg-rgb), 0.5); }
-.cf-mail-head dd { margin: 0; color: rgba(var(--fg-rgb), 0.88); overflow-wrap: anywhere; }
-.cf-mail-body { display: grid; padding: 2px 18px; }
-.cf-mail-part { display: grid; gap: 10px; padding: 16px 0; border-bottom: 1px dashed rgba(var(--fg-rgb), 0.12); }
-.cf-mail-part:last-child { border-bottom: 0; }
-.cf-mail-label-row { display: flex; justify-content: space-between; align-items: center; margin: -12px 0 -6px; }
-.cf-mail-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.cf-mail-chip {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px 0 16px; border-radius: 999px;
-  background: var(--gold-soft); border: 1px solid var(--gold-line); color: var(--gold-light);
-  font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
-  transition: background var(--fast), color var(--fast), border-color var(--fast);
-}
-.cf-mail-chip svg { opacity: 0.7; }
-.cf-mail-chip:hover { background: var(--gold); border-color: var(--gold); color: var(--on-gold); }
-.cf-mail-chip.is-empty { background: transparent; border-style: dashed; border-color: rgba(var(--fg-rgb), 0.26); color: rgba(var(--fg-rgb), 0.7); }
-.cf-mail-chip.is-empty:hover { border-color: var(--gold); border-style: solid; color: var(--gold-light); background: rgba(var(--fg-rgb), 0.08); }
-@media (pointer: coarse) { .cf-mail-chip { min-height: 44px; } }
-.cf-mail-text { white-space: pre-line; line-height: 1.6; color: rgba(var(--fg-rgb), 0.9); overflow-wrap: anywhere; }
-.cf-mail-text.is-clamped { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
-.cf-more {
-  justify-self: start; min-height: 32px; padding: 0; background: none; border: 0; font: inherit; font-size: 13.5px; font-weight: 700;
-  color: var(--gold); text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
-}
-.cf-more:hover { color: var(--gold-light); }
-.cf-mail-from { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
-.cf-mail-from strong { color: var(--ivory); font-weight: 700; }
-.cf-mail-from span { color: rgba(var(--fg-rgb), 0.65); overflow-wrap: anywhere; }
-.cf-copy {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 20px; margin-left: auto; border-radius: 999px;
-  background: transparent; border: 1px solid rgba(var(--fg-rgb), 0.22); color: var(--ivory);
-  font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
-  transition: border-color var(--fast), color var(--fast), background var(--fast);
-}
-.cf-copy:hover { border-color: var(--gold); color: var(--gold-light); background: rgba(var(--fg-rgb), 0.08); }
-.cf-copy + .cf-next { margin-left: 0; }
-.cf-edit { min-height: 44px; padding: 0 4px; color: var(--gold); font-weight: 700; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; align-self: center; }
-.cf-edit:hover { color: var(--gold-light); }
-.cf-label-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.cf-label-row label { font-size: 13px; font-weight: 700; letter-spacing: 0.04em; color: rgba(var(--fg-rgb), 0.85); }
-.cf-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.cf-field { display: grid; gap: 8px; min-width: 0; border: 0; padding: 0; margin: 0; }
-.cf-field > label, .cf-field > legend { font-size: 13px; font-weight: 700; letter-spacing: 0.04em; color: rgba(var(--fg-rgb), 0.85); padding: 0; }
-.cf-field > legend { margin-bottom: 8px; }
-.cf-optional { font-weight: 500; color: rgba(var(--fg-rgb), 0.55); }
-.contact-form input[type="text"],
-.contact-form input[type="email"],
-.contact-form textarea {
-  width: 100%; min-height: 50px; padding: 12px 16px; border-radius: 14px;
-  background: rgba(var(--fg-rgb), 0.05); color: var(--ivory);
-  border: 1px solid rgba(var(--fg-rgb), 0.16);
-  font: inherit; font-size: 16px;
-  transition: border-color var(--fast), background var(--fast), box-shadow var(--fast);
-}
-.contact-form textarea { resize: vertical; min-height: 128px; line-height: 1.55; }
-.contact-form ::placeholder { color: rgba(var(--fg-rgb), 0.4); }
-.contact-form input:hover, .contact-form textarea:hover { border-color: rgba(var(--fg-rgb), 0.3); }
-.contact-form input:focus-visible, .contact-form textarea:focus-visible {
-  outline: none; border-color: var(--gold); background: rgba(var(--fg-rgb), 0.08); box-shadow: 0 0 0 3px rgba(var(--fg-rgb), 0.3);
-}
-.contact-form [aria-invalid="true"] { border-color: #ff9b8a; }
-.contact-form input[aria-invalid="true"]:focus-visible { border-color: #ff9b8a; box-shadow: 0 0 0 3px rgba(255, 155, 138, 0.25); }
-.cf-error { font-size: 13.5px; font-weight: 600; color: #ffb4a6; }
-/* Details step: three prompt cards that start the text, then one bold framed field with a
-   gradient edge and a fill bar toward the minimum length */
-.cf-prompts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 4px; }
-.cf-prompt {
-  position: relative; display: grid; justify-items: center; align-content: center; gap: 10px; text-align: center;
-  min-height: 100px; padding: 16px 8px; border-radius: 18px;
-  background: rgba(var(--fg-rgb), 0.05); border: 1px solid rgba(var(--fg-rgb), 0.12); color: var(--ivory);
-  font: inherit; cursor: pointer;
-  transition: border-color var(--fast), background var(--fast), transform var(--fast), box-shadow var(--med) var(--ease);
-}
-.cf-prompt-icon {
-  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px;
-  background: linear-gradient(135deg, #5b8cff, #9a7bff); color: #fff;
-  box-shadow: 0 8px 20px -10px rgba(124, 92, 255, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.3);
-}
-.cf-prompt-label { font-size: 14.5px; font-weight: 800; line-height: 1.2; }
-@media (hover: hover) {
-  .cf-prompt:not(:disabled):hover { transform: translateY(-2px); border-color: rgba(169, 139, 255, 0.6); background: rgba(var(--fg-rgb), 0.09); box-shadow: 0 14px 30px -18px rgba(124, 92, 255, 0.9); }
-}
-.cf-prompt:not(:disabled):active { transform: scale(0.98); }
-.cf-prompt:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-.cf-prompt.is-used { cursor: default; background: rgba(111, 157, 255, 0.1); border-color: rgba(143, 168, 255, 0.4); }
-.cf-prompt.is-used .cf-prompt-icon { background: rgba(255, 255, 255, 0.95); color: #4f46e5; box-shadow: none; }
-.cf-prompt.is-used .cf-prompt-label { color: #c9d6ff; }
+@media (prefers-reduced-motion: reduce) { .cf-tile-box, .cf-progress-bar { transition: none; } }
+@keyframes cf-step-next { from { opacity: 0; transform: translateX(24px); } }
+@keyframes cf-step-back { from { opacity: 0; transform: translateX(-24px); } }
 
-.cf-textbox {
-  position: relative; display: grid; overflow: hidden; border-radius: 22px;
-  border: 1.5px solid transparent;
-  background:
-    linear-gradient(180deg, #161c44, #11163a) padding-box,
-    linear-gradient(135deg, rgba(111, 157, 255, 0.45), rgba(169, 139, 255, 0.3) 50%, rgba(111, 157, 255, 0.2)) border-box;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  transition: box-shadow var(--med) var(--ease), background var(--med) var(--ease);
+/* Text fields: no boxes, an underline that turns blue in focus */
+.cf-field { display: grid; gap: 8px; min-width: 0; border: 0; padding: 0; margin: 0; }
+.cf-field > label { font-size: 12px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink); padding: 0; }
+.contact-form input[type="text"],
+.contact-form input[type="email"] {
+  width: 100%; min-height: 54px; padding: 10px 34px 10px 0; border: 0; border-bottom: 2px solid var(--faint); border-radius: 0;
+  background: transparent; color: var(--ink); font: inherit; font-size: 20px; font-weight: 600;
+  transition: border-color var(--fast), box-shadow var(--fast);
 }
-.cf-textbox:focus-within {
-  background:
-    linear-gradient(180deg, #1a2150, #141a42) padding-box,
-    linear-gradient(135deg, #7aa2ff, #b08cff) border-box;
-  box-shadow: 0 0 0 5px rgba(143, 168, 255, 0.16), 0 24px 50px -24px rgba(124, 92, 255, 0.9);
+.contact-form ::placeholder { color: rgba(var(--fg-rgb), 0.42); font-weight: 500; }
+.contact-form input:hover { border-bottom-color: var(--ink); }
+.contact-form input:focus-visible { outline: none; border-bottom-color: var(--gold); box-shadow: 0 2px 0 var(--gold); }
+.contact-form input[aria-invalid="true"] { border-bottom-color: var(--error); }
+.contact-form input[aria-invalid="true"]:focus-visible { box-shadow: 0 2px 0 var(--error); }
+.cf-error { display: flex; gap: 8px; font-size: 14px; font-weight: 600; line-height: 1.45; color: var(--error); }
+.cf-error::before { content: "!"; flex: none; display: grid; place-items: center; width: 18px; height: 18px; margin-top: 1px; border-radius: 50%; background: var(--error); color: #fff; font-size: 12px; font-weight: 800; }
+.cf-contact-fields { display: grid; gap: 30px; }
+.cf-input { position: relative; }
+.cf-input-ok { position: absolute; right: 4px; top: 50%; translate: 0 -50%; pointer-events: none; color: var(--teal-text); opacity: 0; scale: 0.6; transition: opacity var(--fast), scale var(--med) var(--ease); }
+.cf-input.is-valid .cf-input-ok { opacity: 1; scale: 1; }
+.cf-suggest-region:empty { margin-top: -8px; }
+.cf-suggest { padding: 10px 14px; border-left: 3px solid var(--gold); background: var(--surface); font-size: 14.5px; line-height: 1.5; color: var(--ink); }
+.cf-suggest button {
+  padding: 0; background: none; border: 0; font: inherit; font-weight: 800; color: var(--gold);
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer; overflow-wrap: anywhere;
 }
-.cf-textbox.is-invalid { background: linear-gradient(180deg, #161c44, #11163a) padding-box, linear-gradient(#ff9b8a, #ff9b8a) border-box; }
-.cf-textbox.is-invalid:focus-within { box-shadow: 0 0 0 5px rgba(255, 155, 138, 0.2); }
-.contact-form .cf-textbox textarea,
-.contact-form .cf-textbox textarea:hover,
-.contact-form .cf-textbox textarea:focus-visible {
-  border: 0; border-radius: 0; background: transparent; box-shadow: none; outline: none;
-  min-height: 170px; max-height: 380px; padding: 22px 24px 16px; font-size: 18px; line-height: 1.6; color: #fff;
+.cf-suggest button:hover { color: var(--gold-deep); }
+
+/* Details: starter lines, then a lined writing area between rules with a fill bar toward the minimum */
+.cf-prompts { display: flex; flex-wrap: wrap; gap: 8px; }
+.cf-prompt {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px 0 12px; border-radius: 999px;
+  background: transparent; border: 1px solid var(--faint); color: var(--ink);
+  font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+  transition: border-color var(--fast), background var(--fast), color var(--fast);
 }
-.contact-form .cf-textbox textarea::placeholder { color: rgba(var(--fg-rgb), 0.42); }
+.cf-prompt-icon { display: grid; place-items: center; color: var(--gold); }
+.cf-prompt:not(:disabled):hover { border-color: var(--ink); background: var(--surface); }
+.cf-prompt:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.cf-prompt.is-used { cursor: default; border-color: var(--line-strong); color: var(--muted); }
+.cf-prompt.is-used .cf-prompt-icon { color: var(--teal-text); }
+@media (pointer: coarse) { .cf-prompt { min-height: 44px; } }
+.cf-textbox { position: relative; display: grid; border-top: 1px solid var(--line-strong); border-bottom: 2px solid var(--ink); transition: border-color var(--fast), box-shadow var(--fast); }
+.cf-textbox:focus-within { border-bottom-color: var(--gold); box-shadow: 0 2px 0 var(--gold); }
+.cf-textbox.is-invalid { border-bottom-color: var(--error); }
+.cf-textbox.is-invalid:focus-within { box-shadow: 0 2px 0 var(--error); }
+.contact-form .cf-textbox textarea {
+  width: 100%; min-height: 196px; max-height: 420px; padding: 6px 0 0; border: 0; border-radius: 0; outline: none; resize: vertical;
+  /* ruled like notepaper, the lines scrolling with the text */
+  background: repeating-linear-gradient(transparent 0 31px, var(--line) 31px 32px) local 0 6px;
+  color: var(--ink); font: inherit; font-size: 18px; line-height: 32px;
+}
 @supports (field-sizing: content) {
   /* Grows with the text instead of showing a resize handle */
   .contact-form .cf-textbox textarea { field-sizing: content; resize: none; }
 }
-.cf-textbox-foot { display: grid; gap: 10px; padding: 0 24px 16px; }
-.cf-fillbar { display: block; height: 4px; border-radius: 4px; background: rgba(var(--fg-rgb), 0.1); overflow: hidden; }
-.cf-fillbar::after {
-  content: ""; display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #6f9dff, #a98bff);
-  transform: scaleX(var(--fill, 0)); transform-origin: left; transition: transform var(--med) var(--ease);
-}
-.cf-textbox.is-ready .cf-fillbar::after { box-shadow: 0 0 12px rgba(150, 140, 255, 0.8); }
-.cf-msg-status {
-  display: inline-flex; align-items: center; gap: 6px;
-  font-size: 13px; font-weight: 600; color: rgba(var(--fg-rgb), 0.66); font-variant-numeric: tabular-nums;
-}
-.cf-msg-status.is-ok { color: #c9d6ff; }
-.cf-msg-status svg { color: #a9b8ff; }
-.cf-count { font-size: 12.5px; font-variant-numeric: tabular-nums; color: rgba(var(--fg-rgb), 0.5); }
-/* Phones: smaller prompt cards and field padding */
-@media (max-width: 560px) {
-  .cf-prompts { gap: 8px; }
-  .cf-prompt { min-height: 92px; padding: 12px 6px; gap: 8px; }
-  .cf-prompt-icon { width: 36px; height: 36px; }
-  .cf-prompt-label { font-size: 13px; }
-  .contact-form .cf-textbox textarea { padding: 18px 18px 14px; font-size: 17px; min-height: 150px; }
-  .cf-textbox-foot { padding: 0 18px 14px; }
-}
+.cf-textbox-foot { display: flex; align-items: center; gap: 14px; padding: 10px 0 12px; }
+.cf-fillbar { flex: none; display: block; width: 88px; height: 3px; background: var(--line-strong); overflow: hidden; }
+.cf-fillbar::after { content: ""; display: block; height: 100%; background: var(--gold); transform: scaleX(var(--fill, 0)); transform-origin: left; transition: transform var(--med) var(--ease); }
+.cf-textbox.is-ready .cf-fillbar::after { background: var(--teal-text); }
+.cf-msg-status { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cf-msg-status.is-ok { color: var(--teal-text); }
+.cf-count { font-size: 13px; font-variant-numeric: tabular-nums; color: var(--faint); }
 @media (forced-colors: active) {
-  .cf-textbox { border: 2px solid CanvasText; }
+  .cf-fillbar { border: 1px solid CanvasText; }
   .cf-fillbar::after { forced-color-adjust: none; background: Highlight; }
 }
 /* shown when Izi's chat filled in the details */
-.cf-from-chat {
-  display: flex; align-items: center; gap: 10px; margin: 0; padding: 8px 14px 8px 8px; border-radius: 14px;
-  background: var(--gold-soft); box-shadow: inset 0 0 0 1px var(--gold-line);
-  font-size: 14px; font-weight: 600; line-height: 1.4; color: rgba(var(--fg-rgb), 0.88);
-}
+.cf-from-chat { display: flex; align-items: center; gap: 10px; margin: 0; padding: 4px 0 10px; border-bottom: 1px dashed var(--line-strong); font-size: 14.5px; font-weight: 600; line-height: 1.4; color: var(--muted); }
 .cf-from-chat-izi { flex: none; width: 34px; height: auto; }
-/* Name and email: full-width fields with a leading icon and a tick once the value checks out */
-.cf-contact-fields { display: grid; gap: 20px; }
-.cf-input { position: relative; }
-.contact-form .cf-input input { min-height: 58px; padding: 14px 48px; font-size: 16.5px; border-radius: 16px; }
-@media (max-width: 360px) {
-  /* the narrowest phones: a little less room for the icons so the placeholder isn't cut off */
-  .contact-form .cf-input input { padding-left: 44px; padding-right: 40px; }
-  .cf-input-icon { left: 15px; }
-  .cf-input-ok { right: 14px; }
+
+/* Review: the brief as a memo, set between rules */
+.cf-mail { border-top: 1px solid var(--line-strong); }
+.cf-mail-head { display: grid; margin: 0; font-size: 14.5px; }
+.cf-mail-head div { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: baseline; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.cf-mail-head dt, .cf-mail-label { font-size: 11.5px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--faint); }
+.cf-mail-head dd { margin: 0; color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
+.cf-mail-body { display: grid; }
+.cf-mail-part { display: grid; gap: 10px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.cf-mail-part:last-child { border-bottom: 1px solid var(--line-strong); }
+.cf-mail-label-row { display: flex; justify-content: space-between; align-items: center; margin: -12px 0 -6px; }
+.cf-mail-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.cf-mail-chip {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px 0 16px; border-radius: 999px;
+  background: transparent; border: 1px solid var(--faint); color: var(--ink);
+  font: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer;
+  transition: background var(--fast), border-color var(--fast), color var(--fast);
 }
-.cf-input-icon, .cf-input-ok { position: absolute; top: 50%; translate: 0 -50%; pointer-events: none; }
-.cf-input-icon { left: 18px; color: rgba(var(--fg-rgb), 0.45); transition: color var(--fast); }
-.cf-input:focus-within .cf-input-icon { color: var(--gold); }
-.cf-input-ok { right: 18px; color: var(--gold); opacity: 0; scale: 0.6; transition: opacity var(--fast), scale var(--med) var(--ease); }
-.cf-input.is-valid .cf-input-ok { opacity: 1; scale: 1; }
-.cf-input.is-valid input:not(:focus) { border-color: rgba(var(--fg-rgb), 0.45); }
-.cf-suggest-region:empty { margin-top: -8px; }
-.cf-suggest {
-  padding: 10px 14px; border-radius: 12px; font-size: 14px; line-height: 1.5;
-  background: rgba(var(--fg-rgb), 0.1); border: 1px solid var(--gold-line); color: rgba(var(--fg-rgb), 0.85);
+.cf-mail-chip svg { color: var(--gold); }
+.cf-mail-chip:hover { background: var(--ink); border-color: var(--ink); color: #fff; }
+.cf-mail-chip:hover svg { color: inherit; }
+.cf-mail-chip.is-empty { border-style: dashed; color: var(--muted); }
+@media (pointer: coarse) { .cf-mail-chip { min-height: 44px; } }
+.cf-mail-text { white-space: pre-line; font-size: 16px; line-height: 1.6; color: var(--ink); overflow-wrap: anywhere; }
+.cf-mail-text.is-clamped { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.cf-more, .cf-edit { padding: 0; background: none; border: 0; font: inherit; font-weight: 700; color: var(--gold); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.cf-more { justify-self: start; min-height: 32px; font-size: 14px; }
+.cf-edit { min-height: 44px; padding: 0 4px; font-size: 14px; align-self: center; }
+.cf-more:hover, .cf-edit:hover { color: var(--gold-deep); }
+.cf-mail-from { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.cf-mail-from strong { color: var(--ink); font-weight: 800; }
+.cf-mail-from span { color: var(--muted); overflow-wrap: anywhere; }
+
+/* Footer: Back as a text link, the main action in solid navy */
+.cf-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding-top: 22px; border-top: 1px solid var(--line-strong); }
+.cf-back {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 16px 0 10px; border: 0; border-radius: 999px;
+  background: transparent; color: var(--ink); font: inherit; font-weight: 700; font-size: 15px; cursor: pointer;
+  transition: background var(--fast);
 }
-.cf-suggest button {
-  padding: 0; background: none; border: 0; font: inherit; font-weight: 800; color: var(--gold-light);
-  text-decoration: underline; text-underline-offset: 3px; cursor: pointer; overflow-wrap: anywhere;
+.cf-back:hover { background: var(--surface); }
+.cf-copy {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 20px; margin-left: auto; border-radius: 999px;
+  background: transparent; border: 1.5px solid var(--ink); color: var(--ink);
+  font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+  transition: background var(--fast), color var(--fast);
 }
-.cf-suggest button:hover { color: var(--ivory); }
-.cf-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 4px; padding-top: 20px; border-top: 1px solid rgba(var(--fg-rgb), 0.1); }
-.cf-next { margin-left: auto; }
-.cf-note { font-size: 13.5px; color: rgba(var(--fg-rgb), 0.6); margin-top: -10px; text-align: right; }
+.cf-copy:hover { background: var(--ink); color: #fff; }
+.cf-next { margin-left: auto; background: var(--ink); color: #fff; }
+.cf-next:hover { background: var(--gold); }
+.cf-copy + .cf-next { margin-left: 0; }
+.cf-next:disabled { opacity: 0.7; cursor: progress; }
+.cf-note { font-size: 13.5px; color: var(--faint); margin-top: -12px; text-align: right; }
 .cf-status:empty { display: none; }
 .cf-status {
-  display: grid; gap: 10px; padding: 18px 20px; border-radius: 18px;
-  background: rgba(var(--fg-rgb), 0.12); border: 1px solid var(--gold-line);
-  color: rgba(var(--fg-rgb), 0.86); font-size: 14.5px; line-height: 1.55;
+  display: grid; gap: 10px; padding: 16px 18px; border-left: 3px solid var(--gold); background: var(--surface);
+  color: var(--ink); font-size: 14.5px; line-height: 1.55;
   animation: cf-in var(--med) var(--ease);
 }
-.cf-status:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
-.cf-status-title { display: flex; align-items: center; gap: 8px; color: var(--ivory); font-weight: 800; font-size: 15.5px; }
-.cf-status-title svg { flex: none; color: var(--gold); }
+.cf-status:has(.cf-status-error) { border-left-color: var(--error); }
+.cf-status-title { display: flex; align-items: center; gap: 8px; color: var(--ink); font-weight: 800; font-size: 15.5px; }
+.cf-status-title svg { flex: none; color: var(--teal-text); }
 .cf-status-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 4px; }
 .cf-status-mail { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--gold); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
 button.cf-status-mail { border: 0; background: none; padding: 0; font: inherit; font-weight: 700; cursor: pointer; }
 .cf-status-error { display: grid; gap: 6px; }
-.cf-next:disabled { opacity: 0.7; cursor: progress; }
 /* Honeypot: off-screen rather than display:none, which some bots skip */
 .cf-hp { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
 @keyframes cf-in { from { opacity: 0; transform: translateY(6px); } }
@@ -1439,9 +1346,8 @@ button.cf-status-mail { border: 0; background: none; padding: 0; font: inherit; 
 /* Services: Izi at the laptop above the intro */
 .svc-izi { width: clamp(132px, 12vw, 176px); margin-bottom: 18px; transform-origin: 50% 90%; animation: izi-type 4s ease-in-out infinite; }
 
-/* Contact: Izi stands on top of the form card */
-.contact-card { position: relative; }
-.contact-izi { position: absolute; right: 28px; top: 0; width: clamp(96px, 9vw, 128px); translate: 0 -84%; transform-origin: 50% 100%; animation: izi-hop 3s ease-in-out infinite; }
+/* Contact: Izi stands on the brief's top rule (his render has ~5% clear space under the feet) */
+.contact-izi { position: absolute; right: 12px; top: -4px; width: clamp(96px, 9vw, 128px); translate: 0 calc(-100% + 5%); transform-origin: 50% 100%; animation: izi-hop 3s ease-in-out infinite; }
 
 /* Brief sent: an excited Izi next to the thank-you */
 .cf-status-sent { display: flex; align-items: center; gap: 14px; }
@@ -1730,15 +1636,14 @@ button.cf-status-mail { border: 0; background: none; padding: 0; font: inherit; 
   .team-aside { grid-template-columns: 1fr; }
   .timeline { padding-left: 44px; --rail: 10px; }
   .tl-dot { left: calc(var(--rail) - 44px - 9px); width: 18px; height: 18px; }
-  .cf-row { grid-template-columns: 1fr; }
   .cf-foot .cf-next { flex: 1; justify-content: center; }
   .cf-note { text-align: left; }
   .is-stepped .cf-stage { min-height: 0; }
   .cf-progress-label { font-size: 11px; letter-spacing: 0.06em; }
+  .cf-progress-num { display: none; }
   /* Review: send button on its own row first, Back and Copy beneath */
   .cf-copy + .cf-next { order: -1; flex-basis: 100%; }
-  .cf-mail-head, .cf-mail-body { padding-left: 14px; padding-right: 14px; }
-  .cf-mail-head div { grid-template-columns: 56px minmax(0, 1fr); gap: 8px; }
+  .cf-mail-head div { grid-template-columns: 78px minmax(0, 1fr); gap: 8px; }
   .contact-mail { font-size: 17px; word-break: break-all; }
   .case-art { aspect-ratio: 4 / 3; border-radius: 24px; }
   .case-art .project-art { padding: 6% 0 0; }
