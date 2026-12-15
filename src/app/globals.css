@@ -1479,25 +1479,17 @@ button.cf-status-mail { border: 0; background: none; padding: 0; font: inherit; 
   .footer-links { gap: 8px 32px; }
   .footer .footer-tagline { display: block; margin: 6px 0 0; }
 }
-.footer-word {
-  font-family: var(--display); font-size: clamp(72px, 17vw, 290px); letter-spacing: 0.02em; line-height: 0.78;
-  text-align: center; margin-bottom: -0.08em; user-select: none;
-  /* resting state: a faint fill that fades into the page edge */
-  background: linear-gradient(180deg, rgba(var(--fg-rgb), 0.13), rgba(var(--fg-rgb), 0.02) 85%);
-  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-  position: relative;
-}
-/* Hover glow: a bright gold copy of the word, lit around the pointer (--mx/--my from Effects.tsx) */
-.footer-word::after {
-  content: attr(data-text); position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(circle min(34vw, 560px) at var(--mx, 50%) var(--my, 40%), var(--brand-teal), var(--brand-blue) 22%, var(--brand-purple) 42%, rgba(139, 92, 246, 0.25) 64%, transparent 80%);
-  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 0 18px rgba(59, 123, 255, 0.45)) drop-shadow(0 0 60px rgba(139, 92, 246, 0.3));
-  opacity: 0; transition: opacity 600ms var(--ease);
-}
+/* Wordmark (FooterWord.tsx): thin outlines at rest; near the mouse a masked copy lights up in the
+   brand gradient with a soft fill. The SVG bleeds off the bottom edge on purpose. */
+.footer-word { display: block; width: min(70vw, 1180px); height: auto; margin: 8px auto 0; overflow: hidden; user-select: none; }
+.fw-text { font-family: var(--display); }
+.fw-rest { stroke: rgba(var(--fg-rgb), 0.2); stroke-width: 1.2; }
+.fw-lit { stroke-width: 1.8; fill-opacity: 0.16; filter: drop-shadow(0 0 6px rgba(59, 123, 255, 0.55)); opacity: 0; transition: opacity 500ms var(--ease); }
 @media (hover: hover) and (pointer: fine) {
-  .footer-word:hover::after { opacity: 1; }
+  .footer-word:hover .fw-lit { opacity: 1; }
 }
+@media (prefers-reduced-motion: reduce) { .fw-lit { transition: none; } }
+@media (max-width: 760px) { .footer-word { width: 86vw; } }
 
 /* ==========================================================================
    Scroll progress (ScrollProgress.tsx): gold bar above the nav

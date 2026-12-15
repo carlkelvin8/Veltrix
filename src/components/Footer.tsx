@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Logo } from "./Logo";
 import { Izi } from "./Izi";
 import { CopyEmail } from "./CopyEmail";
+import { FooterWord } from "./FooterWord";
 import { ArrowRight, ArrowUp, ArrowUpRight } from "./Icons";
 import { site } from "@/data/site";
 
@@ -16,7 +17,7 @@ const EXPLORE = [
 /**
  * The page's dark finale: a navy block that closes the site like the dark scenes above it. A big
  * sign-off with the email as a huge link, ways to send a brief or copy the address, and Izi in his cape
- * standing on the rule; then the links in one compact row, and the IZIPCORE wordmark glowing faintly at the bottom.
+ * standing on the rule; then the links in one compact row, and the IZIPCORE wordmark in outline at the bottom (see FooterWord).
  */
 export function Footer() {
   return (
@@ -71,7 +72,7 @@ export function Footer() {
           </a>
         </div>
       </div>
-      <p className="footer-word" data-pointer data-text="IZIPCORE" aria-hidden="true">IZIPCORE</p>
+      <FooterWord />
     </footer>
   );
 }
