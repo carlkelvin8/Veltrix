@@ -12,10 +12,13 @@ import { ArrowDown, ArrowUpRight } from "./Icons";
  *   [data-cursor-hide]   ring hides; the element is pulled toward the pointer (round CTA)
  *   [data-cursor-plain]  small default ring, so the element's own hover effect stays visible
  *   STICK                ring morphs around the element; focal buttons are also magnetic
- *   [data-cursor]        gold disc with a label, plus an icon from data-cursor-icon
- *   BIG                  large inverting spotlight over giant headlines
- *   LINK                 filled, inverting disc
+ *   [data-cursor]        brand disc with a label, plus an icon from data-cursor-icon
+ *   BIG                  large lens that washes giant headlines in the brand gradient
+ *   LINK                 larger, softly tinted disc
  *   otherwise            small ring that stretches with pointer speed
+ *
+ * Its colour follows the surface underneath: brand blue and purple on light sections, white and
+ * teal on the blue and navy ones (DARK).
  *
  * Runs only for a mouse or trackpad with motion allowed; touch and reduced-motion users
  * keep the system cursor.
@@ -28,13 +31,26 @@ const MAGNET = ".btn, [data-cursor-hide]";
 const BIG = ".mega, .st-line, .band, .tl-body h3, .next-title, .case h1, .not-found h1";
 const LINK = "a, button, [role='button'], label, summary";
 
+// Blue, navy and gradient surfaces, where the cursor switches to its light colours. Service rows
+// count because they fill with navy on hover.
+const DARK =
+  ".hero-stage, .nav.is-on-blue, .footer, .work-art, .case-art, .next-art, .case-quote, .member-plate, .work-outro, .svc-row, .cf-next, .izi-head, .izi-hello";
+
 const SIZE: Record<Exclude<Mode, "stick">, number> = { default: 34, link: 58, big: 150, label: 96, hidden: 10 };
 const MAGNET_PULL = 0.3;
 const MAGNET_MAX = 10;
 
-type Hit = { mode: Mode; el: HTMLElement | null; text: string; icon: string };
+type Target = { mode: Mode; el: HTMLElement | null; text: string; icon: string };
+type Hit = Target & { dark: boolean };
 
 function resolve(start: Element | null): Hit {
+  const target = findTarget(start);
+  // A ring around a button sits on what is behind it; a labelled disc goes by its whole card.
+  const surface = target.mode === "stick" ? target.el?.parentElement : target.mode === "label" ? target.el : start;
+  return { ...target, dark: Boolean(surface?.closest(DARK)) };
+}
+
+function findTarget(start: Element | null): Target {
   for (let el = start as HTMLElement | null; el && el !== document.body; el = el.parentElement) {
     if (el.hasAttribute("data-cursor-hide")) return { mode: "hidden", el, text: "", icon: "" };
     if (el.hasAttribute("data-cursor-plain")) return { mode: "default", el: null, text: "", icon: "" };
@@ -71,6 +87,7 @@ export function Cursor() {
     let hit: Hit = resolve(null);
     let needsResolve = false;
     let mode: Mode | "" = "";
+    let dark = false;
     let radiusEl: HTMLElement | null = null;
     let radius = 10;
     let lastRing = "";
@@ -80,12 +97,15 @@ export function Cursor() {
     const magnets = new Map<HTMLElement, { mx: number; my: number }>();
 
     const applyMode = () => {
-      if (hit.mode === mode && text.textContent === hit.text) return;
+      if (hit.mode === mode && hit.dark === dark && text.textContent === hit.text) return;
       mode = hit.mode;
-      ring.className = `cursor-ring mode-${mode}`;
+      dark = hit.dark;
+      const down = ring.classList.contains("is-down");
+      ring.className = `cursor-ring mode-${mode}${dark ? " on-dark" : ""}${down ? " is-down" : ""}`;
+      dot.classList.toggle("on-dark", dark);
       ring.dataset.icon = hit.icon;
       text.textContent = hit.text;
-      dot.classList.toggle("is-hidden", mode === "label" || mode === "big" || mode === "stick");
+      dot.classList.toggle("is-hidden", mode === "label" || mode === "stick");
     };
 
     const tick = () => {
@@ -175,7 +195,7 @@ export function Cursor() {
 
     const ripple = () => {
       const el = document.createElement("div");
-      el.className = `cursor-ripple${hit.mode === "label" || hit.mode === "big" ? " is-light" : ""}`;
+      el.className = `cursor-ripple${hit.dark ? " on-dark" : ""}`;
       el.style.left = `${x}px`;
       el.style.top = `${y}px`;
       el.setAttribute("aria-hidden", "true");

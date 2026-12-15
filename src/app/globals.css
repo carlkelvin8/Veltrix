@@ -1530,6 +1530,16 @@ button.cf-status-mail { border: 0; background: none; padding: 0; font: inherit; 
    Custom cursor (Cursor.tsx). Hidden unless a mouse is in use and motion is allowed.
    Size, position and shape are driven from JS; colour and fill per mode live here.
    ========================================================================== */
+/* Brand colours on light surfaces; white and teal on the blue and navy ones (.on-dark, set in JS).
+   --c-halo is a hairline in the opposite tone, so the cursor also holds up over photos. */
+.cursor-ring, .cursor-dot, .cursor-ripple {
+  --c-ring: var(--brand-blue); --c-dot: #7445EA; --c-press: #7445EA;
+  --c-tint: rgba(59, 123, 255, 0.14); --c-halo: rgba(255, 255, 255, 0.55);
+}
+.cursor-ring.on-dark, .cursor-dot.on-dark, .cursor-ripple.on-dark {
+  --c-ring: #fff; --c-dot: #5EEAD4; --c-press: #5EEAD4;
+  --c-tint: rgba(255, 255, 255, 0.18); --c-halo: rgba(11, 16, 41, 0.28);
+}
 .cursor-ring, .cursor-dot {
   position: fixed; top: 0; left: 0; z-index: 9999; pointer-events: none;
   opacity: 0; transition: opacity 250ms;
@@ -1538,34 +1548,40 @@ button.cf-status-mail { border: 0; background: none; padding: 0; font: inherit; 
 .cursor-ring {
   width: 34px; height: 34px; border-radius: 999px;
   display: grid; place-items: center; overflow: hidden;
-  border: 1.5px solid #fff;
-  mix-blend-mode: difference;
+  border: 1.5px solid var(--c-ring);
+  box-shadow: 0 0 0 1px var(--c-halo);
   contain: layout style;
   will-change: transform, width, height;
   transition: opacity 250ms, background-color 300ms var(--ease), border-color 300ms var(--ease), box-shadow 300ms;
 }
-/* The dot marks the real hotspot; difference keeps it visible on navy, gold and ivory. */
+/* The dot marks the real hotspot */
 .cursor-dot {
   width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%;
-  background: #fff; mix-blend-mode: difference;
-  transition: opacity 200ms, width 250ms var(--ease), height 250ms var(--ease), margin 250ms var(--ease);
+  background: var(--c-dot); box-shadow: 0 0 0 1px var(--c-halo);
+  transition: opacity 200ms, background-color 300ms var(--ease), width 250ms var(--ease), height 250ms var(--ease), margin 250ms var(--ease);
 }
 .cursor-dot.is-hidden { opacity: 0 !important; }
 
-/* Links: filled disc that inverts whatever is underneath */
-.cursor-ring.mode-link { background: #fff; }
-/* Giant type: large inverting spotlight */
-.cursor-ring.mode-big { background: #fff; border-color: transparent; }
+/* Links: a soft tint, so the text under it stays readable */
+.cursor-ring.mode-link { background-color: var(--c-tint); }
+/* Giant type: a lens that only colours the letters. Lighten leaves a white page alone and turns dark
+   type into the gradient; darken does the same for white type on blue and navy. */
+.cursor-ring.mode-big {
+  border-color: transparent; box-shadow: none; mix-blend-mode: lighten;
+  background-image: linear-gradient(120deg, var(--brand-teal), var(--brand-blue) 45%, var(--brand-purple));
+}
+.cursor-ring.mode-big.on-dark { mix-blend-mode: darken; background-image: linear-gradient(120deg, #5EEAD4, #A5C0FF 45%, #C4B5FD); }
 /* Buttons and nav links: ring wraps the element */
 .cursor-ring.mode-stick { border-width: 1.5px; }
-/* Labelled targets: gold disc with text; no blending so the label stays readable */
+/* Labelled targets: brand disc with text (white on blue cards) */
 .cursor-ring.mode-label {
-  mix-blend-mode: normal; background: var(--gold); border-color: var(--gold);
-  box-shadow: 0 14px 40px -10px rgba(255, 255, 255, 0.65);
+  background: linear-gradient(120deg, var(--gold), var(--gold-deep)); border-color: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 14px 36px -10px rgba(58, 60, 200, 0.7);
 }
+.cursor-ring.mode-label.on-dark { background: #fff; border-color: #fff; box-shadow: 0 14px 36px -10px rgba(11, 16, 41, 0.6); }
+.cursor-ring.on-dark .cursor-content { color: var(--ink); }
 .cursor-ring.mode-hidden { opacity: 0 !important; }
-.cursor-ring.is-down { border-color: var(--gold); }
-.cursor-ring.mode-label.is-down { background: var(--gold-light); }
+.cursor-ring.is-down:not(.mode-big) { border-color: var(--c-press); }
 
 .cursor-content {
   display: inline-flex; align-items: center; gap: 4px;
@@ -1583,10 +1599,9 @@ button.cf-status-mail { border: 0; background: none; padding: 0; font: inherit; 
 .cursor-ripple {
   position: fixed; z-index: 9998; pointer-events: none;
   width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%;
-  border: 1.5px solid var(--gold);
+  border: 1.5px solid var(--c-press);
   animation: cursor-ripple 650ms var(--ease) forwards;
 }
-.cursor-ripple.is-light { border-color: var(--gold-light); }
 @keyframes cursor-ripple {
   from { transform: scale(0.35); opacity: 1; }
   to { transform: scale(2.6); opacity: 0; }
