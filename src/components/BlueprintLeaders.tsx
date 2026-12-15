@@ -30,14 +30,24 @@ export function BlueprintLeaders() {
         setPaths([]);
         return;
       }
-      const o = box.getBoundingClientRect();
+      // Layout offsets, not getBoundingClientRect: the hero comes apart while scrolling (scroll.css),
+      // and a page reloaded halfway down must still measure the drawing at rest.
+      const at = (el: HTMLElement) => {
+        let x = 0;
+        let y = 0;
+        for (let n: HTMLElement | null = el; n && n !== box; n = n.offsetParent as HTMLElement | null) {
+          x += n.offsetLeft;
+          y += n.offsetTop;
+        }
+        return { x, y, w: el.offsetWidth, h: el.offsetHeight };
+      };
       const ends = lines.map((l) => {
-        const r = l.getBoundingClientRect();
-        return { x: r.right - o.left + 14, y: r.top - o.top + r.height * 0.42 };
+        const r = at(l);
+        return { x: r.x + r.w + 14, y: r.y + r.h * 0.42 };
       });
       const targets = notes.map((n) => {
-        const r = n.getBoundingClientRect();
-        return { x: r.left - o.left - 10, y: r.top - o.top + r.height / 2 };
+        const r = at(n);
+        return { x: r.x - 10, y: r.y + r.h / 2 };
       });
       // Each line turns at its own x, staggered so the vertical runs don't sit on top of each other
       const right = Math.max(...ends.map((e) => e.x));

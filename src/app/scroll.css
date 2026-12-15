@@ -1,0 +1,204 @@
+/* ==========================================================================
+   Scroll choreography: every section moves with the scrollbar, in both directions.
+
+   Native CSS scroll timelines (no library). Rules of the house:
+   - Only where they are supported and motion is allowed; other browsers keep the timed
+     [data-reveal] fades in globals.css, and reduced motion gets a still page.
+   - Only translate / rotate / scale / opacity, as separate properties, so the hover and idle
+     animations that own `transform` keep working underneath.
+   - Arrivals fill backwards and exits fill forwards, so at rest an element has no effect on it.
+   - "cover 0px" is the moment an element's top edge enters at the bottom of the screen;
+     "cover 45vh" is 45% of a screen of scrolling later.
+   ========================================================================== */
+
+/* Work gallery: cards swing through 3D as they cross the screen. Effects.tsx writes --x on each:
+   -1 at the left edge, 0 in the centre, 1 at the right edge. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 1081px) {
+  .js .hscroll-track {
+    perspective: 1600px;
+    /* the track is several screens wide: keep the vanishing point in the middle of the visible part */
+    perspective-origin: calc(var(--p, 0) * var(--shift, 0) * 1px + 50vw) 50%;
+  }
+  .js :is(.work-card, .work-outro) {
+    --far: max(var(--x, 0), calc(var(--x, 0) * -1));
+    rotate: y calc(var(--x, 0) * -26deg);
+    scale: calc(1 - var(--far) * 0.14);
+  }
+  /* the screenshot slides inside its frame, against the direction of travel */
+  .js .work-card .shot-img { scale: 1.14; translate: calc(var(--x, 0) * -6%) 0; }
+}
+
+/* The marquee leans with the scroll speed (--vel, written by Effects.tsx) */
+@media (prefers-reduced-motion: no-preference) {
+  .js .band { transform: skewX(calc(var(--vel, 0) * 1deg)); }
+}
+
+@supports (animation-timeline: view()) and (animation-range: cover 0px cover 45vh) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    /* Sideways distances shrink on small screens */
+    :root { --sx: 1; }
+    @media (max-width: 860px) { :root { --sx: 0.5; } }
+
+    /* Things fly in from beyond the edges: trim them here so the page never gets wider */
+    .js #main { overflow-x: clip; }
+
+    /* ---------- Default for everything that reveals (case studies included) ---------- */
+    .js [data-reveal] {
+      opacity: 1; transform: none;
+      animation: sx-rise linear backwards, sx-leave linear forwards;
+      animation-timeline: view(), view();
+      animation-range: cover 0px cover 45vh, cover calc(100% - 26vh) cover 100%;
+    }
+
+    /* Big headings: the two lines rush in from opposite sides and lock together */
+    .js .mega[data-reveal] {
+      -webkit-mask-image: none; mask-image: none; view-timeline: --mega block;
+      animation-name: sx-from-left, sx-leave;
+      animation-range: cover 0px cover 45vh, cover calc(100% - 26vh) cover 100%;
+    }
+    .js .mega[data-reveal] .mega-line {
+      transform: none;
+      /* on the heading's own timeline, so both lines land at the same moment */
+      animation: sx-line-right linear backwards; animation-timeline: --mega; animation-range: cover 0px cover 45vh;
+    }
+
+    /* ---------- Hero: the drawing comes apart as the next scene slides over it ---------- */
+    .hero { view-timeline: --hero block; overflow: clip; }
+    .js .hero-stage { animation: sx-hero-sink linear both; animation-timeline: --hero; animation-range: exit 0% exit 100%; }
+    .js .bp-sheet { animation: sx-hero-tilt linear both; animation-timeline: --hero; animation-range: exit 0% exit 100%; }
+    .js :is(.bp-dim, .bp-leaders) { animation: sx-vanish linear both; animation-timeline: --hero; animation-range: exit 0% exit 22%; }
+    .js .bp-notes { animation: sx-hero-right linear both; animation-timeline: --hero; animation-range: exit 5% exit 75%; }
+    .js .bp-intro { animation: sx-hero-left linear both; animation-timeline: --hero; animation-range: exit 25% exit 100%; }
+    .js .bp-corner { animation: sx-hero-right linear both; animation-timeline: --hero; animation-range: exit 25% exit 100%; }
+    /* the headline keeps its entrance (ht-in, on the clock) and gains an exit (on the scroll) */
+    .js .hero-title .ht:nth-child(n) {
+      animation: ht-in 1.1s var(--ease) backwards, sx-hero-line linear both;
+      animation-timeline: auto, --hero; animation-range: normal, exit 4% exit 85%;
+    }
+    .js .hero-title .ht-1 { --to: -46vw; }
+    .js .hero-title .ht-2:nth-child(n) { --to: 0vw; animation-delay: 0.12s, 0s; }
+    .js .hero-title .ht-3:nth-child(n) { --to: 52vw; animation-delay: 0.24s, 0s; }
+    /* "Engineered" breaks into its letters */
+    .js .hero-title .hl { animation: sx-letter linear both; animation-timeline: --hero; animation-range: exit 6% exit 80%; }
+    .hl:nth-child(1) { --lx: -30vw; --ly: -24vh; --lr: -70deg; }
+    .hl:nth-child(2) { --lx: -18vw; --ly: 30vh; --lr: 50deg; }
+    .hl:nth-child(3) { --lx: -12vw; --ly: -34vh; --lr: -35deg; }
+    .hl:nth-child(4) { --lx: -5vw; --ly: 40vh; --lr: 80deg; }
+    .hl:nth-child(5) { --lx: 3vw; --ly: -28vh; --lr: 25deg; }
+    .hl:nth-child(6) { --lx: 8vw; --ly: 34vh; --lr: -60deg; }
+    .hl:nth-child(7) { --lx: 16vw; --ly: -38vh; --lr: 45deg; }
+    .hl:nth-child(8) { --lx: 22vw; --ly: 26vh; --lr: -40deg; }
+    .hl:nth-child(9) { --lx: 30vw; --ly: -20vh; --lr: 65deg; }
+    .hl:nth-child(10) { --lx: 40vw; --ly: 22vh; --lr: -85deg; }
+
+    /* ---------- Services: rows swing up from alternate sides, parts follow ---------- */
+    .svc-list { perspective: 1400px; }
+    .js .svc-row[data-reveal] { --from: calc(-22vw * var(--sx)); animation-name: sx-swing, sx-leave; transform-origin: 50% 100%; }
+    .js .svc-row[data-reveal]:nth-child(even) { --from: calc(22vw * var(--sx)); }
+    .js .svc-icon { animation: sx-spin-in linear backwards; animation-timeline: view(); animation-range: cover 4vh cover 48vh; }
+    .js .svc-points li { animation: sx-pop linear backwards; animation-timeline: view(); animation-range: cover 4vh cover 26vh; }
+    .js .svc-points li:nth-child(2) { animation-range: cover 8vh cover 30vh; }
+    .js .svc-points li:nth-child(n + 3) { animation-range: cover 12vh cover 34vh; }
+
+    /* ---------- Work: a list on small screens, so cards are dealt in one by one ---------- */
+    @media (max-width: 1080px) {
+      .js :is(.work-card, .work-outro) {
+        --tilt: -7deg; --from: -14vw;
+        animation: sx-deal linear backwards; animation-timeline: view(); animation-range: cover 0px cover 45vh;
+      }
+      .js .work-card:nth-child(even) { --tilt: 7deg; --from: 14vw; }
+    }
+
+    /* ---------- Principles: the band seesaws and races, the cards flip up ---------- */
+    .principles { view-timeline: --band block; }
+    .js .band { animation: sx-seesaw linear both; animation-timeline: --band; animation-range: cover 0% cover 100%; }
+    /* on top of the endless marquee, scrolling pushes the words along */
+    .js .band-track {
+      animation: marquee 46s linear infinite, sx-push linear both;
+      animation-timeline: auto, --band; animation-range: normal, cover 0% cover 100%;
+    }
+    .principle-list { perspective: 1200px; }
+    .js .principle[data-reveal] { animation-name: sx-flip, sx-leave; transform-origin: 50% 0; }
+    @media (min-width: 1081px) {
+      .js .principle:nth-child(2) { animation-range: cover 8vh cover 53vh, cover calc(100% - 26vh) cover 100%; }
+      .js .principle:nth-child(3) { animation-range: cover 16vh cover 61vh, cover calc(100% - 26vh) cover 100%; }
+    }
+
+    /* ---------- Team: the panel opens, the photo zooms up, portraits fan out ---------- */
+    .js .team { animation: sx-open linear backwards; animation-timeline: view(); animation-range: cover 0px cover 70vh; }
+    .js .team-group[data-reveal] { animation-name: sx-zoom, sx-leave; transform-origin: 50% 100%; animation-range: cover 0px cover 60vh, cover calc(100% - 20vh) cover 100%; }
+    .js .member[data-reveal] { view-timeline: --member block; animation-name: sx-fan, sx-leave; }
+    .member:nth-child(1) { --from: 26vw; --tilt: -16deg; }
+    .member:nth-child(2) { --from: 9vw; --tilt: -6deg; }
+    .member:nth-child(3) { --from: -9vw; --tilt: 6deg; }
+    .member:nth-child(4) { --from: -26vw; --tilt: 16deg; }
+    @media (max-width: 680px) {
+      .member:nth-child(odd) { --from: -12vw; --tilt: -8deg; }
+      .member:nth-child(even) { --from: 12vw; --tilt: 8deg; }
+    }
+    .js .member-photo img { animation: sx-unzoom linear both; animation-timeline: --member; animation-range: cover 0% cover 75%; }
+
+    /* ---------- Process: steps slide in from the right, numbers land from close up ---------- */
+    .js .tl-step :is(.tl-meta, .tl-body) { animation: sx-step linear backwards; animation-timeline: view(); animation-range: cover 0px cover 34vh; }
+    .js .tl-num { display: inline-block; transform-origin: 0 100%; animation: sx-stamp linear backwards; animation-timeline: view(); animation-range: cover 4vh cover 38vh; }
+    .js .tl-chips li { animation: sx-pop linear backwards; animation-timeline: view(); animation-range: cover 2vh cover 20vh; }
+    .js .tl-chips li:nth-child(2) { animation-range: cover 5vh cover 24vh; }
+    .js .tl-chips li:nth-child(n + 3) { animation-range: cover 8vh cover 28vh; }
+
+    /* ---------- Contact: the form stands up like a page being turned ---------- */
+    .contact-inner { perspective: 1600px; }
+    /* arrival only: a form never fades while someone may be filling it in */
+    .js .contact-card[data-reveal] {
+      transform-origin: 50% 100%;
+      animation: sx-stand linear backwards; animation-timeline: view(); animation-range: cover 0px cover 55vh;
+    }
+    .js .contact-next li { --from: calc(-8vw * var(--sx)); animation: sx-slide linear backwards; animation-timeline: view(); animation-range: cover 0px cover 26vh; }
+
+    /* ---------- Footer: one timeline for the whole block (it clips, so view() can't see out).
+       Everything lands just before the very end of the page. ---------- */
+    .footer { view-timeline: --footer block; }
+    .js .footer-big { animation: sx-from-left linear backwards; animation-timeline: --footer; animation-range: entry 5% entry 70%; }
+    .js .footer-big-line { animation: sx-line-right linear backwards; animation-timeline: --footer; animation-range: entry 5% entry 66%; }
+    .js .footer-side { animation: sx-fly-in linear backwards; animation-timeline: --footer; animation-range: entry 15% entry 85%; }
+    .js .footer-word { transform-origin: 50% 100%; animation: sx-word linear backwards; animation-timeline: --footer; animation-range: entry 45% entry 97%; }
+  }
+}
+
+@keyframes sx-rise { from { opacity: 0; translate: 0 120px; scale: 0.88; } 70% { opacity: 1; } }
+@keyframes sx-leave { to { opacity: 0.15; translate: 0 -50px; scale: 0.9; } }
+@keyframes sx-vanish { to { opacity: 0; } }
+@keyframes sx-from-left { from { opacity: 0; translate: calc(-38vw * var(--sx, 1)) 0; } 60% { opacity: 1; } }
+/* measured from the heading, which is itself coming from the left: hence nearly twice as far */
+@keyframes sx-line-right { from { translate: calc(76vw * var(--sx, 1)) 0; } }
+
+@keyframes sx-hero-sink { to { translate: 0 34%; } }
+@keyframes sx-hero-tilt {
+  from { transform: perspective(1400px) rotateX(0deg); scale: 1; }
+  to { transform: perspective(1400px) rotateX(24deg); scale: 0.82; }
+}
+@keyframes sx-hero-left { to { opacity: 0; translate: -40vw 0; } }
+@keyframes sx-hero-right { to { opacity: 0; translate: 40vw 0; } }
+@keyframes sx-hero-line { to { translate: var(--to, 0) 0; } }
+@keyframes sx-letter { to { translate: var(--lx, 0) var(--ly, 0); rotate: var(--lr, 0deg); } }
+
+@keyframes sx-swing { from { opacity: 0; translate: var(--from, 0) 90px; rotate: x -55deg; scale: 0.9; } 60% { opacity: 1; } }
+@keyframes sx-slide { from { opacity: 0; translate: var(--from, 0) 0; } }
+@keyframes sx-spin-in { from { scale: 0.2; rotate: -300deg; } }
+@keyframes sx-pop { from { opacity: 0; scale: 0.3; translate: 0 24px; } 75% { scale: 1.1; } }
+@keyframes sx-deal { from { opacity: 0; translate: var(--from, 0) 140px; rotate: var(--tilt, 0deg); scale: 0.82; } 60% { opacity: 1; } }
+
+@keyframes sx-seesaw { from { rotate: -2.2deg; scale: 1.06; } to { rotate: 2.2deg; scale: 1.06; } }
+@keyframes sx-push { to { translate: -22% 0; } }
+@keyframes sx-flip { from { opacity: 0; translate: 0 130px; rotate: x 80deg; } 60% { opacity: 1; } }
+
+@keyframes sx-open { from { clip-path: inset(0 9% round 72px); } to { clip-path: inset(0 0% round 0px); } }
+@keyframes sx-zoom { from { opacity: 0; translate: 0 100px; scale: 0.55; } 50% { opacity: 1; } }
+@keyframes sx-fan { from { opacity: 0; translate: var(--from, 0) 180px; rotate: var(--tilt, 0deg); scale: 0.75; } 55% { opacity: 1; } }
+@keyframes sx-unzoom { from { scale: 1.4; } to { scale: 1; } }
+
+@keyframes sx-step { from { translate: calc(18vw * var(--sx, 1)) 60px; } }
+@keyframes sx-stamp { from { scale: 5; opacity: 0; } }
+@keyframes sx-stand { from { opacity: 0; translate: 0 160px; rotate: x 42deg; scale: 0.84; } 50% { opacity: 1; } }
+
+@keyframes sx-fly-in { from { translate: 30vw 60vh; rotate: 40deg; scale: 0.5; } }
+@keyframes sx-word { from { translate: 0 85%; scale: 1.35 0.4; opacity: 0; } }

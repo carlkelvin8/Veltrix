@@ -10,6 +10,8 @@ import { contentHeight, shouldUnpin } from "@/lib/stage-fit";
  * - `data-scrub`: writes the scroll progress through a tall section to `--p` (0 to 1),
  *   which the CSS uses to drive pinned, scroll-linked scenes, and `--enter` (0 to 1) as it slides in
  * - `data-hscroll`: also writes `--shift`, the horizontal distance its `.hscroll-track` must travel
+ *   and `--x` on each gallery card: -1 at the left edge of the screen, 0 centred, 1 at the right
+ * - `.band`: gets `--vel`, the scroll speed, so the marquee leans into a fast scroll
  * - `.spot` / `[data-pointer]`: feeds the pointer position (--mx, --my) for hover lighting
  * Without JavaScript, or with reduced motion, the CSS falls back to a static, fully readable layout.
  */
@@ -121,8 +123,13 @@ export function Effects() {
       return !stage || getComputedStyle(stage).position === "sticky";
     };
 
+    // Gallery cards and where their centres sit along the track. Layout offsets, not
+    // getBoundingClientRect: the CSS turns the cards in 3D, which would feed back into the numbers.
+    let cards: { el: HTMLElement; scene: HTMLElement; centre: number; shift: number }[] = [];
+
     const update = () => {
       frame = 0;
+      const half = window.innerWidth / 2;
       const vh = window.innerHeight;
       for (const el of scenes) {
         const r = el.getBoundingClientRect();
@@ -136,13 +143,25 @@ export function Effects() {
         el.style.setProperty("--enter", Math.min(1, Math.max(0, 1 - r.top / vh)).toFixed(4));
         // Lets CSS hide controls that have faded out, so invisible buttons can't be clicked.
         el.toggleAttribute("data-past", p > 0.3);
+        for (const c of cards) {
+          if (c.scene !== el) continue;
+          const x = (c.centre - p * c.shift - half) / half;
+          c.el.style.setProperty("--x", Math.min(1.4, Math.max(-1.4, x)).toFixed(4));
+        }
       }
     };
     const measure = () => {
       fit();
+      cards = [];
       for (const el of scenes) {
         const track = el.querySelector<HTMLElement>(".hscroll-track");
-        if (track) el.style.setProperty("--shift", String(Math.max(0, track.scrollWidth - window.innerWidth)));
+        if (!track) continue;
+        const shift = Math.max(0, track.scrollWidth - window.innerWidth);
+        el.style.setProperty("--shift", String(shift));
+        for (const card of track.querySelectorAll<HTMLElement>(".work-card, .work-outro")) {
+          const left = card.offsetLeft + (card.offsetParent === track ? 0 : track.offsetLeft);
+          cards.push({ el: card, scene: el, centre: left + card.offsetWidth / 2, shift });
+        }
       }
       update();
     };
@@ -168,6 +187,36 @@ export function Effects() {
       probe.remove();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", measure);
+    };
+  }, [pathname]);
+
+  // Marquee lean: follows the scroll speed, then eases back upright. Runs only while it moves.
+  useEffect(() => {
+    const band = document.querySelector<HTMLElement>(".band");
+    if (!band || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let frame = 0;
+    let last = window.scrollY;
+    let vel = 0;
+    const tick = () => {
+      const y = window.scrollY;
+      const target = Math.min(16, Math.max(-16, (y - last) * 0.25));
+      last = y;
+      vel += (target - vel) * 0.14;
+      const still = Math.abs(vel) < 0.02 && target === 0;
+      if (still) vel = 0;
+      band.style.setProperty("--vel", vel.toFixed(2));
+      frame = still ? 0 : requestAnimationFrame(tick);
+    };
+    const onScroll = () => {
+      if (frame) return;
+      const r = band.getBoundingClientRect();
+      if (r.bottom < -200 || r.top > window.innerHeight + 200) { last = window.scrollY; return; }
+      frame = requestAnimationFrame(tick);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
     };
   }, [pathname]);
 

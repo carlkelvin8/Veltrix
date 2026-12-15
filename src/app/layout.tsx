@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Anton, Nunito } from "next/font/google";
 import "./globals.css";
+import "./scroll.css";
 import { site } from "@/data/site";
 import { shareImage, siteDescription, siteUrl } from "@/lib/seo";
 import { Effects } from "@/components/Effects";
