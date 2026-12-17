@@ -6,6 +6,7 @@ export const site = {
   // Social profiles, shown in the footer and listed as `sameAs` in the structured data.
   links: [
     { label: "Facebook", href: "https://www.facebook.com/profile.php?id=61597658210098" },
+    { label: "LinkedIn", href: "https://www.linkedin.com/in/izip-core-166338456/" },
     { label: "X", href: "https://x.com/IzipCore" },
   ],
   hero: {
